@@ -1,0 +1,184 @@
+import Foundation
+import UIKit
+
+/// 主屏视图模型：持有当前方案、当天进度与记录，编排触发/清空/排程。
+/// 不直接访问存储实现，全部经 AppContainer 的用例。
+@MainActor
+public final class PlanViewModel: ObservableObject {
+    public struct ActionProgress: Identifiable, Sendable {
+        public let id: String
+        public let name: String
+        public let note: String
+        public let count: Int
+        public let total: Int?
+        public let timeWindowText: String
+
+        public var isDone: Bool {
+            guard let total else { return false }
+            return count >= total
+        }
+    }
+
+    public struct Snapshot: Sendable {
+        public let plan: Plan?
+        public let allPlans: [Plan]
+        public let actions: [ActionProgress]
+        public let todayRecords: [ExecutionRecord]
+        public let doneCount: Int
+        public let totalCount: Int?
+        public let unlimitedRecorded: Int
+        public let allComplete: Bool
+
+        public static let empty = Snapshot(
+            plan: nil, allPlans: [], actions: [], todayRecords: [],
+            doneCount: 0, totalCount: nil, unlimitedRecorded: 0, allComplete: false
+        )
+    }
+
+    @Published public private(set) var snapshot: Snapshot = .empty
+    @Published public private(set) var triggerHint: String?
+    @Published public private(set) var toast: String?
+    @Published public private(set) var isBusy = false
+
+    private let container: AppContainer
+    private let clock: any ClockProviding
+
+    public init(container: AppContainer, clock: any ClockProviding = SystemClock()) {
+        self.container = container
+        self.clock = clock
+    }
+
+    // MARK: - 加载
+
+    public func reload() async {
+        do {
+            let plans = try await container.planRepo.loadAll()
+            let activeID = try await container.activeStore.loadID()
+            let plan = plans.first(where: { $0.id == activeID }) ?? plans.first
+            let context = TriggerContext(now: clock.now, calendar: clock.calendar)
+            let records = try await container.recordRepo.records(on: context.dayKey)
+
+            let counters = ExecutionRecord.counters(from: records)
+            var actionProgress: [ActionProgress] = []
+            var done = 0
+            var total = 0
+            var hasFinite = false
+            var unlimitedRecorded = 0
+
+            if let plan {
+                for action in plan.actions where action.isEnabled && action.config.channel == .trigger {
+                    let count = counters[action.id] ?? 0
+                    let actionTotal = action.config.displayTotal
+                    actionProgress.append(ActionProgress(
+                        id: action.id,
+                        name: action.name,
+                        note: action.note,
+                        count: count,
+                        total: actionTotal,
+                        timeWindowText: Self.windowText(action.config.window)
+                    ))
+                    if let actionTotal {
+                        hasFinite = true
+                        total += actionTotal
+                        done += min(count, actionTotal)
+                    } else {
+                        unlimitedRecorded += count
+                    }
+                }
+            }
+
+            snapshot = Snapshot(
+                plan: plan,
+                allPlans: plans,
+                actions: actionProgress,
+                todayRecords: records,
+                doneCount: done,
+                totalCount: hasFinite ? total : nil,
+                unlimitedRecorded: unlimitedRecorded,
+                allComplete: plan?.isComplete(counters: counters) ?? false
+            )
+        } catch {
+            toast = error.localizedDescription
+        }
+    }
+
+    // MARK: - 触发
+
+    /// 主按钮 / 侧边按钮共用的触发：用例只管判定与落盘，本层负责反馈与通知补齐。
+    public func trigger() async {
+        guard !isBusy else { return }
+        isBusy = true
+        defer { isBusy = false }
+        do {
+            let outcome = try await container.triggerPlan.execute()
+            switch outcome {
+            case .recorded(let plan, let feedbacks, let event):
+                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                await container.reminderCoordinator.handle(event, plan: plan)
+                // 先刷新快照，灵动岛副行读到的是本轮落盘后的真实进度。
+                await reload()
+                announce(plan: plan, feedbacks: feedbacks)
+                toast = nil
+                triggerHint = nil
+            case .ignored:
+                // App 内按钮被刻意按下却不满足条件：一次轻触感 + 一行短提示。
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                triggerHint = String(localized: "Try again later")
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
+                    self?.triggerHint = nil
+                }
+            }
+        } catch {
+            toast = error.localizedDescription
+        }
+    }
+
+    /// 灵动岛反馈：取数组顺序最靠前的命中动作反馈，构造纯值 payload。
+    private func announce(plan: Plan, feedbacks: [ActionFeedback]) {
+        let counters = snapshot.actions.reduce(into: [String: Int]()) { $0[$1.id] = $1.count }
+        guard let payload = FeedbackPayloadBuilder.build(
+            plan: plan,
+            feedbacks: feedbacks,
+            counters: counters,
+            overwrites: FeedbackPayloadBuilder.overwrites(from: feedbacks)
+        ) else { return }
+        RoundRecordAnnouncer.announce(payload)
+    }
+
+    // MARK: - 方案
+
+    /// 切换当前启用方案（即时生效，不涉及草稿），随后刷新快照。
+    public func activatePlan(id: String) async {
+        guard !isBusy else { return }
+        isBusy = true
+        defer { isBusy = false }
+        do {
+            try await container.managePlan.activate(id: id)
+            await reload()
+        } catch {
+            toast = error.localizedDescription
+        }
+    }
+
+    // MARK: - 清空
+
+    public func clearRecords() async {
+        guard !isBusy else { return }
+        isBusy = true
+        defer { isBusy = false }
+        do {
+            try await container.clearRecords.execute()
+            toast = String(localized: "Today's records cleared.")
+            await reload()
+        } catch {
+            toast = error.localizedDescription
+        }
+    }
+
+    // MARK: - 辅助
+
+    private static func windowText(_ window: TimeWindow?) -> String {
+        guard let window else { return String(localized: "All day") }
+        return String(localized: "\(window.startMinutes) – \(window.endMinutes)")
+    }
+}

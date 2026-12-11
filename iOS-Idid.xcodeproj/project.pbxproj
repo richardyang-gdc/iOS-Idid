@@ -1,0 +1,779 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		BB0000000000000000001047 /* iOS_IdidApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000101A /* iOS_IdidApp.swift */; };
+		BB0000000000000000001048 /* AppRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000101B /* AppRootView.swift */; };
+		BB0000000000000000001049 /* CommonTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000101C /* CommonTypes.swift */; };
+		BB000000000000000000104A /* ActionConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000101D /* ActionConfig.swift */; };
+		BB000000000000000000104B /* PlanModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000101E /* PlanModel.swift */; };
+		BB000000000000000000104C /* PlanDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000101F /* PlanDraft.swift */; };
+		BB000000000000000000104D /* ClockProviding.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001020 /* ClockProviding.swift */; };
+		BB000000000000000000104E /* NotificationScheduling.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001021 /* NotificationScheduling.swift */; };
+		BB000000000000000000104F /* PlanRepositories.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001022 /* PlanRepositories.swift */; };
+		BB0000000000000000001050 /* ActionsExecuted.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001023 /* ActionsExecuted.swift */; };
+		BB0000000000000000001051 /* TriggerContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001024 /* TriggerContext.swift */; };
+		BB0000000000000000001052 /* TriggerPlanUseCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001025 /* TriggerPlanUseCase.swift */; };
+		BB0000000000000000001053 /* ManagePlanUseCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001026 /* ManagePlanUseCase.swift */; };
+		BB0000000000000000001054 /* ClearRecordsUseCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001027 /* ClearRecordsUseCase.swift */; };
+		BB0000000000000000001055 /* ActionExecutorRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001028 /* ActionExecutorRegistry.swift */; };
+		BB0000000000000000001056 /* ReminderCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001029 /* ReminderCoordinator.swift */; };
+		BB0000000000000000001057 /* ReminderTextResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000102A /* ReminderTextResolver.swift */; };
+		BB0000000000000000001058 /* TriggerActionExecutor.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000102B /* TriggerActionExecutor.swift */; };
+		BB0000000000000000001059 /* ScheduleAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000102C /* ScheduleAction.swift */; };
+		BB000000000000000000105A /* CheckInExecutor.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000102D /* CheckInExecutor.swift */; };
+		BB000000000000000000105B /* CounterExecutor.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000102E /* CounterExecutor.swift */; };
+		BB000000000000000000105C /* ReminderExecutor.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000102F /* ReminderExecutor.swift */; };
+		BB000000000000000000105D /* NotificationScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001030 /* NotificationScheduler.swift */; };
+		BB000000000000000000105E /* UserDefaultsPlanRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001031 /* UserDefaultsPlanRepository.swift */; };
+		BB0000000000000000001060 /* AppContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001033 /* AppContainer.swift */; };
+		BB0000000000000000001061 /* DoneIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001034 /* DoneIntent.swift */; };
+		BB0000000000000000001062 /* ClearScenarioIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001035 /* ClearScenarioIntent.swift */; };
+		BB0000000000000000001063 /* CheckInShortcutsProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001036 /* CheckInShortcutsProvider.swift */; };
+		BB0000000000000000001064 /* RoundRecordAnnouncer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001037 /* RoundRecordAnnouncer.swift */; };
+		BB0000000000000000001065 /* FeedbackPayloadBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001038 /* FeedbackPayloadBuilder.swift */; };
+		BB0000000000000000001066 /* PlanViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001039 /* PlanViewModel.swift */; };
+		BB0000000000000000001067 /* PlanMainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000103A /* PlanMainView.swift */; };
+		BB0000000000000000001068 /* ActionEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000103B /* ActionEditorView.swift */; };
+		BB0000000000000000001069 /* PlanEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000103C /* PlanEditorView.swift */; };
+		BB000000000000000000106B /* CalendarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000103E /* CalendarView.swift */; };
+		BB000000000000000000106D /* RoundRecordAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001040 /* RoundRecordAttributes.swift */; };
+		BB000000000000000000106E /* FeedbackTextFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001041 /* FeedbackTextFormatter.swift */; };
+		BB000000000000000000106F /* RoundRecordLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001042 /* RoundRecordLiveActivity.swift */; };
+		BB0000000000000000001070 /* PlanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001044 /* PlanTests.swift */; };
+		BB0000000000000000001071 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001045 /* Assets.xcassets */; };
+		BB0000000000000000001072 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001046 /* Localizable.xcstrings */; };
+		BB0000000000000000001073 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001046 /* Localizable.xcstrings */; };
+		BB0000000000000000001074 /* IDidLiveActivity.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001019 /* IDidLiveActivity.appex */; settings = {ATTRIBUTES = (RemoveFromAppExtension,); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		DD0000000000000000001081 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AA0000000000000000001001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AA000000000000000000107E;
+			remoteInfo = "iOS-Idid";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		CC0000000000000000001078 /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				BB0000000000000000001074 /* IDidLiveActivity.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		AA0000000000000000001017 /* iOS-Idid.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "iOS-Idid.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA0000000000000000001018 /* iOS-IdidTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "iOS-IdidTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA0000000000000000001019 /* IDidLiveActivity.appex */ = {isa = PBXFileReference; explicitFileType = wrapper.app-extension; includeInIndex = 0; path = "IDidLiveActivity.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA000000000000000000101A /* iOS_IdidApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "iOS_IdidApp.swift"; sourceTree = "<group>"; };
+		AA000000000000000000101B /* AppRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppRootView.swift"; sourceTree = "<group>"; };
+		AA000000000000000000101C /* CommonTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommonTypes.swift"; sourceTree = "<group>"; };
+		AA000000000000000000101D /* ActionConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ActionConfig.swift"; sourceTree = "<group>"; };
+		AA000000000000000000101E /* PlanModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PlanModel.swift"; sourceTree = "<group>"; };
+		AA000000000000000000101F /* PlanDraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PlanDraft.swift"; sourceTree = "<group>"; };
+		AA0000000000000000001020 /* ClockProviding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ClockProviding.swift"; sourceTree = "<group>"; };
+		AA0000000000000000001021 /* NotificationScheduling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NotificationScheduling.swift"; sourceTree = "<group>"; };
+		AA0000000000000000001022 /* PlanRepositories.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PlanRepositories.swift"; sourceTree = "<group>"; };
+		AA0000000000000000001023 /* ActionsExecuted.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ActionsExecuted.swift"; sourceTree = "<group>"; };
+		AA0000000000000000001024 /* TriggerContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TriggerContext.swift"; sourceTree = "<group>"; };
+		AA0000000000000000001025 /* TriggerPlanUseCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TriggerPlanUseCase.swift"; sourceTree = "<group>"; };
+		AA0000000000000000001026 /* ManagePlanUseCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ManagePlanUseCase.swift"; sourceTree = "<group>"; };
+		AA0000000000000000001027 /* ClearRecordsUseCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ClearRecordsUseCase.swift"; sourceTree = "<group>"; };
+		AA0000000000000000001028 /* ActionExecutorRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ActionExecutorRegistry.swift"; sourceTree = "<group>"; };
+		AA0000000000000000001029 /* ReminderCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReminderCoordinator.swift"; sourceTree = "<group>"; };
+		AA000000000000000000102A /* ReminderTextResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReminderTextResolver.swift"; sourceTree = "<group>"; };
+		AA000000000000000000102B /* TriggerActionExecutor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TriggerActionExecutor.swift"; sourceTree = "<group>"; };
+		AA000000000000000000102C /* ScheduleAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ScheduleAction.swift"; sourceTree = "<group>"; };
+		AA000000000000000000102D /* CheckInExecutor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CheckInExecutor.swift"; sourceTree = "<group>"; };
+		AA000000000000000000102E /* CounterExecutor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CounterExecutor.swift"; sourceTree = "<group>"; };
+		AA000000000000000000102F /* ReminderExecutor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReminderExecutor.swift"; sourceTree = "<group>"; };
+		AA0000000000000000001030 /* NotificationScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NotificationScheduler.swift"; sourceTree = "<group>"; };
+		AA0000000000000000001031 /* UserDefaultsPlanRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UserDefaultsPlanRepository.swift"; sourceTree = "<group>"; };
+		AA0000000000000000001033 /* AppContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppContainer.swift"; sourceTree = "<group>"; };
+		AA0000000000000000001034 /* DoneIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DoneIntent.swift"; sourceTree = "<group>"; };
+		AA0000000000000000001035 /* ClearScenarioIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ClearScenarioIntent.swift"; sourceTree = "<group>"; };
+		AA0000000000000000001036 /* CheckInShortcutsProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CheckInShortcutsProvider.swift"; sourceTree = "<group>"; };
+		AA0000000000000000001037 /* RoundRecordAnnouncer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RoundRecordAnnouncer.swift"; sourceTree = "<group>"; };
+		AA0000000000000000001038 /* FeedbackPayloadBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackPayloadBuilder.swift"; sourceTree = "<group>"; };
+		AA0000000000000000001039 /* PlanViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PlanViewModel.swift"; sourceTree = "<group>"; };
+		AA000000000000000000103A /* PlanMainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PlanMainView.swift"; sourceTree = "<group>"; };
+		AA000000000000000000103B /* ActionEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ActionEditorView.swift"; sourceTree = "<group>"; };
+		AA000000000000000000103C /* PlanEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PlanEditorView.swift"; sourceTree = "<group>"; };
+		AA000000000000000000103E /* CalendarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CalendarView.swift"; sourceTree = "<group>"; };
+		AA0000000000000000001040 /* RoundRecordAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RoundRecordAttributes.swift"; sourceTree = "<group>"; };
+		AA0000000000000000001041 /* FeedbackTextFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackTextFormatter.swift"; sourceTree = "<group>"; };
+		AA0000000000000000001042 /* RoundRecordLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RoundRecordLiveActivity.swift"; sourceTree = "<group>"; };
+		AA0000000000000000001043 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info.plist"; sourceTree = "<group>"; };
+		AA0000000000000000001044 /* PlanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PlanTests.swift"; sourceTree = "<group>"; };
+		AA0000000000000000001045 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Assets.xcassets"; sourceTree = "<group>"; };
+		AA0000000000000000001046 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = "Localizable.xcstrings"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		CC0000000000000000001076 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CC000000000000000000107D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CC000000000000000000107A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		AA0000000000000000001002 = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000001003,
+				AA0000000000000000001004,
+				AA0000000000000000001005,
+				AA0000000000000000001006,
+				AA0000000000000000001007,
+				AA0000000000000000001008,
+				AA0000000000000000001009,
+				AA000000000000000000100A,
+				AA000000000000000000100B,
+			);
+			sourceTree = "<group>";
+		};
+		AA0000000000000000001003 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				AA000000000000000000101A,
+				AA000000000000000000101B,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		AA000000000000000000100C /* Entities */ = {
+			isa = PBXGroup;
+			children = (
+				AA000000000000000000101F,
+				AA000000000000000000101C,
+				AA000000000000000000101D,
+				AA000000000000000000101E,
+			);
+			path = Entities;
+			sourceTree = "<group>";
+		};
+		AA000000000000000000100D /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000001020,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		AA000000000000000000100E /* Ports */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000001021,
+			);
+			path = Ports;
+			sourceTree = "<group>";
+		};
+		AA000000000000000000100F /* Repositories */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000001022,
+			);
+			path = Repositories;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000001011 /* executors */ = {
+			isa = PBXGroup;
+			children = (
+				AA000000000000000000102B,
+				AA000000000000000000102C,
+				AA000000000000000000102D,
+				AA000000000000000000102E,
+				AA000000000000000000102F,
+			);
+			path = executors;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000001010 /* UseCases */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000001023,
+				AA0000000000000000001024,
+				AA0000000000000000001025,
+				AA0000000000000000001026,
+				AA0000000000000000001027,
+				AA0000000000000000001028,
+				AA0000000000000000001029,
+				AA000000000000000000102A,
+				AA0000000000000000001011,
+			);
+			path = UseCases;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000001004 /* Domain */ = {
+			isa = PBXGroup;
+			children = (
+				AA000000000000000000100C,
+				AA000000000000000000100D,
+				AA000000000000000000100E,
+				AA000000000000000000100F,
+				AA0000000000000000001010,
+			);
+			path = Domain;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000001012 /* Repositories */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000001031,
+			);
+			path = Repositories;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000001013 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000001030,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000001014 /* DI */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000001033,
+			);
+			path = DI;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000001005 /* Data */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000001012,
+				AA0000000000000000001013,
+				AA0000000000000000001014,
+			);
+			path = Data;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000001016 /* Plan */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000001038,
+				AA0000000000000000001039,
+				AA000000000000000000103A,
+				AA000000000000000000103B,
+				AA000000000000000000103C,
+				AA000000000000000000103E,
+			);
+			path = Plan;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000001006 /* Presentation */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000001016,
+			);
+			path = Presentation;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000001007 /* Intents */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000001034,
+				AA0000000000000000001035,
+				AA0000000000000000001036,
+			);
+			path = Intents;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000001008 /* LiveActivity */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000001040,
+				AA0000000000000000001041,
+				AA0000000000000000001037,
+				AA0000000000000000001042,
+				AA0000000000000000001043,
+			);
+			path = LiveActivity;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000001009 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000001045,
+				AA0000000000000000001046,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		AA000000000000000000100A /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000001044,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		AA000000000000000000100B /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000001017 /* iOS-Idid.app */,
+				AA0000000000000000001018 /* iOS-IdidTests.xctest */,
+				AA0000000000000000001019 /* IDidLiveActivity.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		AA000000000000000000107E /* iOS-Idid */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FF000000000000000000108C /* Build configuration list for PBXNativeTarget "iOS-Idid" */;
+			buildPhases = (
+				CC0000000000000000001075,
+				CC0000000000000000001076,
+				CC0000000000000000001077,
+				CC0000000000000000001078,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = iOS-Idid;
+			productName = iOS-Idid;
+			productReference = AA0000000000000000001017 /* iOS-Idid.app */;
+			productType = "com.apple.product-type.application";
+		};
+		AA000000000000000000107F /* iOS-IdidTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FF000000000000000000108D /* Build configuration list for PBXNativeTarget "iOS-IdidTests" */;
+			buildPhases = (
+				CC000000000000000000107C,
+				CC000000000000000000107D,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				DD0000000000000000001082 /* PBXTargetDependency */,
+			);
+			name = iOS-IdidTests;
+			productName = iOS-IdidTests;
+			productReference = AA0000000000000000001018 /* iOS-IdidTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		AA0000000000000000001080 /* IDidLiveActivity */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FF000000000000000000108E /* Build configuration list for PBXNativeTarget "IDidLiveActivity" */;
+			buildPhases = (
+				CC0000000000000000001079,
+				CC000000000000000000107A,
+				CC000000000000000000107B,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = IDidLiveActivity;
+			productName = IDidLiveActivity;
+			productReference = AA0000000000000000001019 /* IDidLiveActivity.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		AA0000000000000000001001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2720;
+				TargetAttributes = {
+					AA000000000000000000107E = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					AA000000000000000000107F = {
+						TestTargetID = AA000000000000000000107E;
+					};
+					AA0000000000000000001080 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+				};
+			};
+			buildConfigurationList = FF000000000000000000108B /* Build configuration list for PBXProject "iOS-Idid" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				"zh-Hans",
+				ja,
+				fr,
+				Base,
+			);
+			mainGroup = AA0000000000000000001002;
+			productRefGroup = AA000000000000000000100B /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				AA000000000000000000107E /* iOS-Idid */,
+				AA000000000000000000107F /* iOS-IdidTests */,
+				AA0000000000000000001080 /* IDidLiveActivity */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		CC0000000000000000001077 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BB0000000000000000001071 /* Assets.xcassets in Resources */,
+				BB0000000000000000001072 /* Localizable.xcstrings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CC000000000000000000107B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BB0000000000000000001073 /* Localizable.xcstrings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		CC0000000000000000001075 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BB0000000000000000001047 /* iOS_IdidApp.swift in Sources */,
+				BB0000000000000000001048 /* AppRootView.swift in Sources */,
+				BB0000000000000000001049 /* CommonTypes.swift in Sources */,
+				BB000000000000000000104A /* ActionConfig.swift in Sources */,
+				BB000000000000000000104B /* PlanModel.swift in Sources */,
+				BB000000000000000000104C /* PlanDraft.swift in Sources */,
+				BB000000000000000000104D /* ClockProviding.swift in Sources */,
+				BB000000000000000000104E /* NotificationScheduling.swift in Sources */,
+				BB000000000000000000104F /* PlanRepositories.swift in Sources */,
+				BB0000000000000000001050 /* ActionsExecuted.swift in Sources */,
+				BB0000000000000000001051 /* TriggerContext.swift in Sources */,
+				BB0000000000000000001052 /* TriggerPlanUseCase.swift in Sources */,
+				BB0000000000000000001053 /* ManagePlanUseCase.swift in Sources */,
+				BB0000000000000000001054 /* ClearRecordsUseCase.swift in Sources */,
+				BB0000000000000000001055 /* ActionExecutorRegistry.swift in Sources */,
+				BB0000000000000000001056 /* ReminderCoordinator.swift in Sources */,
+				BB0000000000000000001057 /* ReminderTextResolver.swift in Sources */,
+				BB0000000000000000001058 /* TriggerActionExecutor.swift in Sources */,
+				BB0000000000000000001059 /* ScheduleAction.swift in Sources */,
+				BB000000000000000000105A /* CheckInExecutor.swift in Sources */,
+				BB000000000000000000105B /* CounterExecutor.swift in Sources */,
+				BB000000000000000000105C /* ReminderExecutor.swift in Sources */,
+				BB000000000000000000105D /* NotificationScheduler.swift in Sources */,
+				BB000000000000000000105E /* UserDefaultsPlanRepository.swift in Sources */,
+				BB0000000000000000001060 /* AppContainer.swift in Sources */,
+				BB0000000000000000001061 /* DoneIntent.swift in Sources */,
+				BB0000000000000000001062 /* ClearScenarioIntent.swift in Sources */,
+				BB0000000000000000001063 /* CheckInShortcutsProvider.swift in Sources */,
+				BB0000000000000000001064 /* RoundRecordAnnouncer.swift in Sources */,
+				BB0000000000000000001065 /* FeedbackPayloadBuilder.swift in Sources */,
+				BB0000000000000000001066 /* PlanViewModel.swift in Sources */,
+				BB0000000000000000001067 /* PlanMainView.swift in Sources */,
+				BB0000000000000000001068 /* ActionEditorView.swift in Sources */,
+				BB0000000000000000001069 /* PlanEditorView.swift in Sources */,
+				BB000000000000000000106B /* CalendarView.swift in Sources */,
+				BB000000000000000000106D /* RoundRecordAttributes.swift in Sources */,
+				BB000000000000000000106E /* FeedbackTextFormatter.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CC0000000000000000001079 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BB000000000000000000106D /* RoundRecordAttributes.swift in Sources */,
+				BB000000000000000000106E /* FeedbackTextFormatter.swift in Sources */,
+				BB000000000000000000106F /* RoundRecordLiveActivity.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CC000000000000000000107C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BB0000000000000000001070 /* PlanTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		DD0000000000000000001082 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AA000000000000000000107E /* iOS-Idid */;
+			targetProxy = DD0000000000000000001081 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		EE0000000000000000001083 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		EE0000000000000000001084 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				ONLY_ACTIVE_ARCH = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		EE0000000000000000001085 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = P4XWW67FDQ;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = IDid;
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIRequiredDeviceCapabilities = arm64;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.richard.idid;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Debug;
+		};
+		EE0000000000000000001086 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = P4XWW67FDQ;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = IDid;
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIRequiredDeviceCapabilities = arm64;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.richard.idid;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
+		};
+		EE0000000000000000001087 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"$(DEVELOPER_FRAMEWORKS_DIR)",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.richard.idid.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/iOS-Idid.app/iOS-Idid";
+			};
+			name = Debug;
+		};
+		EE0000000000000000001088 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"$(DEVELOPER_FRAMEWORKS_DIR)",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.richard.idid.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/iOS-Idid.app/iOS-Idid";
+			};
+			name = Release;
+		};
+		EE0000000000000000001089 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = P4XWW67FDQ;
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = LiveActivity/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.richard.idid.liveactivity;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Debug;
+		};
+		EE000000000000000000108A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = P4XWW67FDQ;
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = LiveActivity/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.richard.idid.liveactivity;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		FF000000000000000000108B /* Build configuration list for PBXProject "iOS-Idid" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EE0000000000000000001083,
+				EE0000000000000000001084,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FF000000000000000000108C /* Build configuration list for PBXNativeTarget "iOS-Idid" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EE0000000000000000001085,
+				EE0000000000000000001086,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FF000000000000000000108D /* Build configuration list for PBXNativeTarget "iOS-IdidTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EE0000000000000000001087,
+				EE0000000000000000001088,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FF000000000000000000108E /* Build configuration list for PBXNativeTarget "IDidLiveActivity" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EE0000000000000000001089,
+				EE000000000000000000108A,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = AA0000000000000000001001 /* Project object */;
+}
