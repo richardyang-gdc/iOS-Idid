@@ -26,7 +26,7 @@ struct AppRootView: View {
         var title: String {
             switch self {
             case .plan: return String(localized: "Plans")
-            case .history: return String(localized: "History")
+            case .history: return String(localized: "Footprints")
             }
         }
     }
@@ -79,16 +79,33 @@ struct AppRootView: View {
         // 覆盖层宽度=胶囊宽度，胶囊右侧没有视图，横滑切页手势不受阻。
         // 不要再给父层加 .allowsHitTesting(false)——它会连胶囊点击一起关掉，
         // 且子层的 .allowsHitTesting(true) 无法覆盖祖先已关闭的命中测试。
-        HStack(spacing: 2) {
-            ForEach(Tab.allCases) { tab in
-                tabButton(for: tab)
+        // 透明 Text 锚点 + 胶囊共用左边缘（ZStack .leading 对齐）：
+        // 让 tab 左边缘与页面标题（我的计划 / 我的足印）、卡片共用一条基准线。
+        // 20pt 来自真机截图测量：标题胶囊与卡片左边缘均落在 x≈60px @3x = 20pt。
+        ZStack(alignment: .leading) {
+            // 透明标题锚点：结构上定义左边缘组；不显示、不参与无障碍。
+            Text(String(localized: "My Footprints"))
+                .font(.headline)
+                .fixedSize()
+                .opacity(0)
+                .accessibilityHidden(true)
+
+            HStack(spacing: 2) {
+                ForEach(Tab.allCases) { tab in
+                    tabButton(for: tab)
+                }
             }
+            .padding(5)
+            // iOS 26 系统液态玻璃：与 toolbar 标题按钮同源，边缘高光由系统按光学折射
+            // 实时渲染（随光线/位置变化，而非手写 strokeBorder 那种均匀死白线）。
+            // 不再手写材质与描边——统一交给系统样式，观感才能和标题按钮一致。
+            // 注意：glassEffect 会捕获之前的外观修饰，必须放在 padding 之后。
+            .glassEffect(.regular, in: Capsule())
         }
-        .padding(5)
-        // 毛玻璃材质：ultraThin 比 regular 更通透，接近健康 App 的半透明悬浮胶囊。
-        .background(.ultraThinMaterial, in: Capsule())
-        .padding(.leading, 16)
+        .padding(.leading, 20)
         .padding(.bottom, 10)
+        // 去掉旧的 .opacity(0.95)：整体淡化会削弱玻璃高光，
+        // 与系统标题按钮的原生观感不一致。Liquid Glass 由系统控制通透度。
     }
 
     private func tabButton(for tab: Tab) -> some View {

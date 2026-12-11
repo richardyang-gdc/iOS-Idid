@@ -149,10 +149,10 @@ struct PlanMainView: View {
             } label: {
                 Image(systemName: "plus")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 26, height: 26)
-                    .background(Color.accentColor, in: Circle())
+                    // 无底色，加号用主色（浅色模式黑、深色模式白）。
+                    .foregroundStyle(.primary)
             }
+            .frame(width: 28, height: 28)
             .accessibilityLabel(Text(String(localized: "New plan")))
             .buttonStyle(.plain)
         }

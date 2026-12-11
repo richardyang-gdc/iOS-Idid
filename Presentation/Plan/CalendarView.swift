@@ -45,8 +45,12 @@ struct CalendarView: View {
             .toolbarBackground(.hidden, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Text(String(localized: "History"))
+                    Text(String(localized: "My Footprints"))
                         .font(.headline)
+                        // 按内容宽度自适应，避免被 toolbar 压缩成原来「历史」2 字的宽度。
+                        .fixedSize()
+                        // 与主页「我的计划」Menu 的按钮内边距对齐，两个标题左边缘一致。
+                        .padding(.horizontal, 8)
                 }
             }
             .task { await reloadStates() }

@@ -1931,6 +1931,29 @@
         }
       }
     },
+    "Footprints" : {
+      "comment" : "底部 tab：足印（原「历史」）",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empreintes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "足跡"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "足印"
+          }
+        }
+      }
+    },
     "From a deleted plan; records are kept for reference only." : {
       "comment" : "删除方案与历史来源标记",
       "localizations" : {
@@ -1956,6 +1979,7 @@
     },
     "History" : {
       "comment" : "架构重构新增文案",
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -2285,6 +2309,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更多操作"
+          }
+        }
+      }
+    },
+    "My Footprints" : {
+      "comment" : "历史页标题：我的足印",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mes empreintes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "私の足跡"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我的足印"
           }
         }
       }
