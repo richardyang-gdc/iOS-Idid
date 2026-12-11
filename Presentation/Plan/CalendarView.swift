@@ -40,8 +40,7 @@ struct CalendarView: View {
                     dayDetail
                 }
             }
-            // 底部悬浮 tab 会盖住内容，留出滚动空间。
-            .contentMargins(.bottom, 92, for: .scrollContent)
+            // 系统原生 tab 自动管理底部安全区，无需手动留出悬浮 tab 空间。
             .toolbarBackground(.hidden, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {

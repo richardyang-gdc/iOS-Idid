@@ -170,6 +170,7 @@
     },
     "%lld – %lld" : {
       "comment" : "架构重构 UI 插值文案",
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {

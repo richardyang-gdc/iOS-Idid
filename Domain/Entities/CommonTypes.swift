@@ -65,6 +65,16 @@ public struct TimeWindow: Codable, Hashable, Sendable {
         )
     }
 
+    /// 展示用文本：HH:mm–HH:mm（24 小时制）。主页与编辑页共用，
+    /// 避免两处各自格式化导致格式不一致（曾出现主页直接显示分钟数 390–485）。
+    public var displayText: String {
+        String(
+            format: "%02d:%02d–%02d:%02d",
+            startMinutes / 60, startMinutes % 60,
+            endMinutes / 60, endMinutes % 60
+        )
+    }
+
     public func contains(_ date: Date, calendar: Calendar) -> Bool {
         let components = calendar.dateComponents([.hour, .minute], from: date)
         guard let hour = components.hour, let minute = components.minute else { return false }

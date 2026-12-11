@@ -120,12 +120,24 @@ struct ActionEditorView: View {
             .navigationTitle(String(localized: "Action settings"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                // 系统原生圆形玻璃按钮：只放普通图标，系统自动渲染圆形底+细边框，
+                // 图标颜色跟随主题。不加 .plain、不用 circle.fill。
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(String(localized: "Cancel")) { dismiss() }
+                    Button {
+                        dismiss()
+                    } label: {
+                        Image(systemName: "xmark")
+                    }
+                    .accessibilityLabel(Text(String(localized: "Cancel")))
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(String(localized: "Save")) { Task { await save() } }
-                        .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+                    Button {
+                        Task { await save() }
+                    } label: {
+                        Image(systemName: "checkmark")
+                    }
+                    .accessibilityLabel(Text(String(localized: "Save")))
+                    .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
         }

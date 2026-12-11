@@ -82,11 +82,23 @@ struct PlanEditorView: View {
                 : String(localized: "Plan settings"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                // 系统原生圆形玻璃按钮：只放普通图标，系统自动渲染圆形底+细边框，
+                // 图标颜色跟随主题。不加 .plain、不用 circle.fill。
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(String(localized: "Cancel")) { dismiss() }
+                    Button {
+                        dismiss()
+                    } label: {
+                        Image(systemName: "xmark")
+                    }
+                    .accessibilityLabel(Text(String(localized: "Cancel")))
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(String(localized: "Save")) { Task { await saveAndDismiss() } }
+                    Button {
+                        Task { await saveAndDismiss() }
+                    } label: {
+                        Image(systemName: "checkmark")
+                    }
+                    .accessibilityLabel(Text(String(localized: "Save")))
                 }
             }
             .sheet(item: $editingAction) { action in
@@ -185,7 +197,7 @@ struct PlanEditorView: View {
 
     private func actionRow(_ action: ActionInstance, draft: PlanDraft) -> some View {
         let hasReminder = draft.hasReminder(for: action.id)
-        // 用 Button 而非 onTapGesture：套共享按压样式，让整行按下时有反馈；
+        // 用 Button 而非 onTapGesture：整行系统原生按压反馈；
         // 外层 swipeActions / onMove 不受影响。
         return Button {
             editingAction = action
@@ -198,18 +210,20 @@ struct PlanEditorView: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                // 铃铛、状态、拖拽三个图标统一放进等高框里居中：
-                // 不同 SF Symbol 的 glyph 度量不一致（尤其 switch.2 停用态），
-                // 单靠外层 HStack 居中仍会看出纵向错位。
+                // 三个固定宽度槽位：铃铛 / 启用 / 拖拽，同类图标跨行严格对齐同一竖列。
+                // 铃铛槽位无提醒时留空但仍占位，避免启用图标左移错位。
                 HStack(spacing: 10) {
-                    if hasReminder {
-                        Image(systemName: "bell")
-                            .font(.caption)
-                            .foregroundStyle(Color.accentColor)
-                            .accessibilityLabel(Text(String(localized: "Reminder")))
-                            .frame(height: 20, alignment: .center)
+                    Group {
+                        if hasReminder {
+                            Image(systemName: "bell")
+                                .foregroundStyle(.secondary) // 和小字同色，跟随主题。
+                                .accessibilityLabel(Text(String(localized: "Reminder")))
+                        }
                     }
-                    // 启用/停用状态：开关图标（实心=启用、空心=停用）。
+                    .font(.caption)
+                    .frame(width: 16, height: 20, alignment: .center)
+
+                    // 启用状态：每行始终显示（实心=启用、空心=停用）。
                     // 刻意不用勾，避免与主页「已完成」绿勾混淆。
                     Image(systemName: action.isEnabled ? "switch.2.fill" : "switch.2")
                         .font(.caption)
@@ -217,18 +231,23 @@ struct PlanEditorView: View {
                         .accessibilityLabel(Text(action.isEnabled
                             ? String(localized: "Enabled")
                             : String(localized: "Disabled")))
-                        .frame(height: 20, alignment: .center)
-                    // 三行拖拽图标：提示可长按调整顺序（拖动由系统 .onMove 提供）。
+                        .frame(width: 16, height: 20, alignment: .center)
+
+                    // 拖拽图标：提示可长按调整顺序（拖动由系统 .onMove 提供）。
                     Image(systemName: "line.3.horizontal")
                         .font(.caption)
                         .foregroundStyle(.tertiary)
                         .accessibilityHidden(true)
-                        .frame(height: 20, alignment: .center)
+                        .frame(width: 16, height: 20, alignment: .center)
                 }
             }
+            // 动作名跟随主题（浅黑/深白）；小字 .secondary、
+            // 铃铛/开关/拖拽图标在内部各自覆盖。
+            .foregroundStyle(.primary)
             .contentShape(Rectangle())
         }
-        .buttonStyle(RowPressButtonStyle())
+        // .plain 去掉系统 List 按钮的蓝色 tint，让上面的语义色生效。
+        .buttonStyle(.plain)
     }
 
     /// 第二行只显示有效时段：无时段=全天；星期为空=每天。
@@ -236,9 +255,7 @@ struct PlanEditorView: View {
         guard let window = action.config.window else {
             return String(localized: "All day")
         }
-        let start = String(format: "%02d:%02d", window.startMinutes / 60, window.startMinutes % 60)
-        let end = String(format: "%02d:%02d", window.endMinutes / 60, window.endMinutes % 60)
-        return "\(start)–\(end) · \(weekdayText(action.config.weekdays))"
+        return "\(window.displayText) · \(weekdayText(action.config.weekdays))"
     }
 
     private static func weekdayText(_ weekdays: Set<Weekday>) -> String {

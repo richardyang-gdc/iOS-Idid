@@ -12,6 +12,8 @@ public final class PlanViewModel: ObservableObject {
         public let count: Int
         public let total: Int?
         public let timeWindowText: String
+        /// 该动作是否挂了至少一个提醒（供主页小字行显示铃铛）。
+        public let hasReminder: Bool
 
         public var isDone: Bool {
             guard let total else { return false }
@@ -66,6 +68,11 @@ public final class PlanViewModel: ObservableObject {
             var unlimitedRecorded = 0
 
             if let plan {
+                // 被提醒监视的动作 ID 集合：任一提醒的 targetActionID 命中即为「有提醒」。
+                let remindedIDs = Set(plan.actions.compactMap { action -> String? in
+                    guard case .reminder(let target, _, _) = action.config else { return nil }
+                    return target
+                })
                 for action in plan.actions where action.isEnabled && action.config.channel == .trigger {
                     let count = counters[action.id] ?? 0
                     let actionTotal = action.config.displayTotal
@@ -75,7 +82,8 @@ public final class PlanViewModel: ObservableObject {
                         note: action.note,
                         count: count,
                         total: actionTotal,
-                        timeWindowText: Self.windowText(action.config.window)
+                        timeWindowText: Self.windowText(action.config.window),
+                        hasReminder: remindedIDs.contains(action.id)
                     ))
                     if let actionTotal {
                         hasFinite = true
@@ -179,6 +187,6 @@ public final class PlanViewModel: ObservableObject {
 
     private static func windowText(_ window: TimeWindow?) -> String {
         guard let window else { return String(localized: "All day") }
-        return String(localized: "\(window.startMinutes) – \(window.endMinutes)")
+        return window.displayText
     }
 }
