@@ -83,6 +83,7 @@ public struct TriggerPlanUseCase: Sendable {
 
             let record = ExecutionRecord(
                 planID: plan.id,
+                planName: plan.name,
                 actionID: action.id,
                 actionName: action.name,
                 kind: action.config.kind,

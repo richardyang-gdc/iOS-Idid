@@ -46,10 +46,16 @@
 		BB000000000000000000106E /* FeedbackTextFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001041 /* FeedbackTextFormatter.swift */; };
 		BB000000000000000000106F /* RoundRecordLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001042 /* RoundRecordLiveActivity.swift */; };
 		BB0000000000000000001070 /* PlanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001044 /* PlanTests.swift */; };
+		BB0000000000000000001078 /* FeelingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001049 /* FeelingTests.swift */; };
+		BB0000000000000000001079 /* Color+Hex.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001050 /* Color+Hex.swift */; };
+		BB0000000000000000001080 /* FeelingEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001051 /* FeelingEditorView.swift */; };
 		BB0000000000000000001071 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001045 /* Assets.xcassets */; };
 		BB0000000000000000001072 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001046 /* Localizable.xcstrings */; };
 		BB0000000000000000001073 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001046 /* Localizable.xcstrings */; };
 		BB0000000000000000001074 /* IDidLiveActivity.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001019 /* IDidLiveActivity.appex */; settings = {ATTRIBUTES = (RemoveFromAppExtension,); }; };
+		BB0000000000000000001075 /* DailyFeeling.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001047 /* DailyFeeling.swift */; };
+		BB0000000000000000001076 /* GRDBStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001048 /* GRDBStore.swift */; };
+		BB0000000000000000001077 /* GRDB in Frameworks */ = {isa = PBXBuildFile; productRef = EE0000000000000000001091 /* GRDB */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -122,6 +128,11 @@
 		AA0000000000000000001044 /* PlanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PlanTests.swift"; sourceTree = "<group>"; };
 		AA0000000000000000001045 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Assets.xcassets"; sourceTree = "<group>"; };
 		AA0000000000000000001046 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = "Localizable.xcstrings"; sourceTree = "<group>"; };
+		AA0000000000000000001047 /* DailyFeeling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyFeeling.swift; sourceTree = "<group>"; };
+		AA0000000000000000001048 /* GRDBStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GRDBStore.swift; sourceTree = "<group>"; };
+		AA0000000000000000001049 /* FeelingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeelingTests.swift; sourceTree = "<group>"; };
+		AA0000000000000000001050 /* Color+Hex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Color+Hex.swift"; sourceTree = "<group>"; };
+		AA0000000000000000001051 /* FeelingEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeelingEditorView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -129,6 +140,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BB0000000000000000001077 /* GRDB in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -176,6 +188,7 @@
 		AA000000000000000000100C /* Entities */ = {
 			isa = PBXGroup;
 			children = (
+				AA0000000000000000001047, /* DailyFeeling.swift */
 				AA000000000000000000101F,
 				AA000000000000000000101C,
 				AA000000000000000000101D,
@@ -252,6 +265,7 @@
 			isa = PBXGroup;
 			children = (
 				AA0000000000000000001031,
+				AA0000000000000000001048, /* GRDBStore.swift */
 			);
 			path = Repositories;
 			sourceTree = "<group>";
@@ -291,6 +305,8 @@
 				AA000000000000000000103B,
 				AA000000000000000000103C,
 				AA000000000000000000103E,
+				AA0000000000000000001050, /* Color+Hex.swift */
+				AA0000000000000000001051, /* FeelingEditorView.swift */
 			);
 			path = Plan;
 			sourceTree = "<group>";
@@ -338,6 +354,7 @@
 			isa = PBXGroup;
 			children = (
 				AA0000000000000000001044,
+				AA0000000000000000001049, /* FeelingTests.swift */
 			);
 			path = Tests;
 			sourceTree = "<group>";
@@ -369,6 +386,9 @@
 			dependencies = (
 			);
 			name = iOS-Idid;
+			packageProductDependencies = (
+				EE0000000000000000001091 /* GRDB */,
+			);
 			productName = iOS-Idid;
 			productReference = AA0000000000000000001017 /* iOS-Idid.app */;
 			productType = "com.apple.product-type.application";
@@ -409,6 +429,21 @@
 		};
 /* End PBXNativeTarget section */
 
+/* Begin XCLocalSwiftPackageReference section */
+		EE0000000000000000001090 /* XCLocalSwiftPackageReference "GRDB.swift" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "../Vendor/GRDB.swift";
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		EE0000000000000000001091 /* GRDB */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = EE0000000000000000001090 /* XCLocalSwiftPackageReference "GRDB.swift" */;
+			productName = GRDB;
+		};
+/* End XCSwiftPackageProductDependency section */
+
 /* Begin PBXProject section */
 		AA0000000000000000001001 /* Project object */ = {
 			isa = PBXProject;
@@ -430,6 +465,9 @@
 			buildConfigurationList = FF000000000000000000108B /* Build configuration list for PBXProject "iOS-Idid" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
+			packageReferences = (
+				EE0000000000000000001090 /* XCLocalSwiftPackageReference "GRDB.swift" */,
+			);
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
@@ -475,6 +513,10 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BB0000000000000000001075 /* DailyFeeling.swift in Sources */,
+				BB0000000000000000001076 /* GRDBStore.swift in Sources */,
+				BB0000000000000000001079 /* Color+Hex.swift in Sources */,
+				BB0000000000000000001080 /* FeelingEditorView.swift in Sources */,
 				BB0000000000000000001047 /* iOS_IdidApp.swift in Sources */,
 				BB0000000000000000001048 /* AppRootView.swift in Sources */,
 				BB0000000000000000001049 /* CommonTypes.swift in Sources */,
@@ -530,6 +572,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				BB0000000000000000001070 /* PlanTests.swift in Sources */,
+				BB0000000000000000001078 /* FeelingTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -182,7 +182,7 @@ final class PlanTests: XCTestCase {
         let reminder = ActionInstance(name: "R", config: .reminder(targetActionID: trigger.id, leadMinutes: 15, sound: nil))
         let plan = Plan(name: "P", actions: [trigger, reminder])
         let record = ExecutionRecord(
-            planID: plan.id, actionID: trigger.id, actionName: "A", kind: .checkIn,
+            planID: plan.id, planName: plan.name, actionID: trigger.id, actionName: "A", kind: .checkIn,
             timestamp: date(9, 0), dayKey: "2026-12-07", delta: nil, sequence: 1
         )
         await coordinator.handle(ActionsExecuted(records: [record], dayKey: "2026-12-07"), plan: plan)
@@ -287,9 +287,9 @@ final class PlanTests: XCTestCase {
     // 计数动作按 step 增量累计，不按记录条数累计。
     func testCountersUseDelta() {
         let records = [
-            ExecutionRecord(planID: "p", actionID: "a", actionName: "A", kind: .counter,
+            ExecutionRecord(planID: "p", planName: "P", actionID: "a", actionName: "A", kind: .counter,
                             timestamp: date(9, 0), dayKey: "2026-12-07", delta: 2, sequence: nil),
-            ExecutionRecord(planID: "p", actionID: "a", actionName: "A", kind: .counter,
+            ExecutionRecord(planID: "p", planName: "P", actionID: "a", actionName: "A", kind: .counter,
                             timestamp: date(10, 0), dayKey: "2026-12-07", delta: 3, sequence: nil)
         ]
         XCTAssertEqual(ExecutionRecord.counters(from: records)["a"], 5)

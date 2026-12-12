@@ -28,3 +28,10 @@ public protocol ExecutionRecordRepository: Sendable {
     func allRecords() async throws -> [ExecutionRecord]
     func clear(dayKey: String) async throws
 }
+
+/// 当日感受的持久化抽象。一天最多一份，save 为 upsert（同 dayKey 覆盖）。
+public protocol FeelingRepository: Sendable {
+    func feeling(on dayKey: String) async throws -> DailyFeeling?
+    func save(_ feeling: DailyFeeling) async throws
+    func delete(dayKey: String) async throws
+}

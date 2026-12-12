@@ -11,6 +11,9 @@ struct CalendarView: View {
     @State private var dayStates: [String: DayState] = [:]
     /// 现存方案 ID；记录的 planID 不在其中即来自已删除方案。
     @State private var existingPlanIDs: Set<String> = []
+    /// 所选日期的当日感受（一天最多一份）。
+    @State private var feeling: DailyFeeling?
+    @State private var showFeelingEditor = false
 
     enum DayState {
         case none, partial, full
@@ -58,6 +61,17 @@ struct CalendarView: View {
             .onChange(of: monthAnchor) { _, _ in Task { await reloadStates() } }
             .onChange(of: selectedDate) { _, _ in Task { await reloadRecords() } }
             .sheet(item: $selectedRecord) { record in recordDetail(record) }
+            .navigationDestination(isPresented: $showFeelingEditor) {
+                FeelingEditorView(
+                    container: container,
+                    dayKey: selectedDate.dayKey(calendar: .current),
+                    existing: feeling
+                )
+            }
+            // 保存或清除感受后，feelingRepo 会发 .planDidChange，据此刷新摘要。
+            .onReceive(NotificationCenter.default.publisher(for: .planDidChange)) { _ in
+                Task { await reloadFeeling() }
+            }
         }
     }
 
@@ -199,8 +213,46 @@ struct CalendarView: View {
                     .accessibilityLabel(Text("\(record.actionName), \(detailLabel(record))\(fromDeletedPlan ? ", " + String(localized: "Deleted plan") : "")"))
                 }
             }
+
+            // 当日感受摘要 + 入口（挂整天，与打卡记录分开）。
+            feelingSummary
+            recordFeelingButton
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// 当天已有感受时显示一行摘要：情绪色小圆点 + 档位词 + 文本。
+    @ViewBuilder
+    private var feelingSummary: some View {
+        if let feeling {
+            let hex = MoodPalette.interpolatedHex(at: feeling.moodValue)
+            HStack(spacing: 8) {
+                Circle()
+                    .fill(Color(hex: hex))
+                    .frame(width: 10, height: 10)
+                Text(LocalizedStringKey(MoodBand(moodValue: feeling.moodValue).localizationKey))
+                if !feeling.text.isEmpty {
+                    Text("· \(feeling.text)")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
+            .padding(.top, 4)
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    /// 通栏入口按钮，点开 push 情绪页。
+    private var recordFeelingButton: some View {
+        Button {
+            showFeelingEditor = true
+        } label: {
+            let key = feeling == nil ? "Record how you feel now" : "Edit how you feel"
+            Text(LocalizedStringKey(key))
+                .frame(maxWidth: .infinity, alignment: .center)
+        }
+        .padding(.top, 4)
     }
 
     private func recordDetail(_ record: ExecutionRecord) -> some View {
@@ -270,6 +322,11 @@ struct CalendarView: View {
         async let plans = container.planRepo.loadAll()
         records = (try? await dayRecords) ?? []
         existingPlanIDs = Set((try? await plans)?.map(\.id) ?? [])
+        await reloadFeeling()
+    }
+
+    private func reloadFeeling() async {
+        feeling = try? await container.feelingRepo.feeling(on: selectedDate.dayKey(calendar: .current))
     }
 
     // MARK: - 辅助

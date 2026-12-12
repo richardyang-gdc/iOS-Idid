@@ -1,0 +1,336 @@
+import Foundation
+import GRDB
+
+/// GRDB(SQLite) 实现：执行记录 + 当日感受。
+/// - 执行记录是不可变事实层；当日感受一天一份。
+/// - 写入后继续发 `.planDidChange`，保持上层 ViewModel 零改动。
+/// - schema 走 DatabaseMigrator；UserDefaults 旧数据用一次性 DTO 迁移，幂等。
+public actor GRDBStore: ExecutionRecordRepository, FeelingRepository {
+    private let dbQueue: DatabaseQueue
+    private let defaults: UserDefaults
+
+    private static let migratedKey = "idid.db.migrated.v1"
+    private static let legacyRecordsKey = "idid.records.v2"
+    /// 库内固定占位，不随系统语言变化；展示层再本地化。
+    private static let legacyPlanName = "Name not recorded"
+
+    private static let isoFormatter: ISO8601DateFormatter = {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        formatter.timeZone = TimeZone(secondsFromGMT: 0)
+        return formatter
+    }()
+
+    // MARK: - 初始化与迁移
+
+    /// - Parameter dbURL: sqlite 文件完整路径（含文件名）。
+    /// - Parameter defaults: 旧数据所在的 UserDefaults，测试可传独立 suite。
+    public init(dbURL: URL, defaults: UserDefaults = .standard) throws {
+        self.defaults = defaults
+        let fileManager = FileManager.default
+        try fileManager.createDirectory(
+            at: dbURL.deletingLastPathComponent(),
+            withIntermediateDirectories: true
+        )
+        self.dbQueue = try DatabaseQueue(path: dbURL.path)
+
+        try Self.migrator.migrate(dbQueue)
+
+        // 只认 migratedKey 作为「迁移完成」的唯一真相源：
+        // 迁移中途崩溃时标记未写，下次启动必须重试（INSERT OR REPLACE 幂等，不会重复）。
+        // 不能用「数据库文件是否存在」判断——migrator 已先建表，文件必然存在，
+        // 那样会把失败后的重试路径永久堵死，导致历史数据残留丢失。
+        if !defaults.bool(forKey: Self.migratedKey) {
+            try Self.migrateLegacyRecordsIfNeeded(dbQueue: dbQueue, defaults: defaults)
+        }
+    }
+
+    private static let migrator: DatabaseMigrator = {
+        var migrator = DatabaseMigrator()
+        migrator.registerMigration("v1_createTables") { db in
+            try db.create(table: "execution_records", ifNotExists: true) { table in
+                table.column("id", .text).primaryKey()
+                table.column("plan_id", .text).notNull()
+                table.column("plan_name", .text).notNull()
+                table.column("action_id", .text).notNull()
+                table.column("action_name", .text).notNull()
+                table.column("kind_raw", .text).notNull()
+                table.column("timestamp", .text).notNull()
+                table.column("day_key", .text).notNull()
+                table.column("delta", .integer)
+                table.column("sequence", .integer)
+                table.column("note", .text).notNull().defaults(to: "")
+            }
+            try db.create(index: "idx_exec_records_day", on: "execution_records", columns: ["day_key"], ifNotExists: true)
+            try db.create(index: "idx_exec_records_plan", on: "execution_records", columns: ["plan_id"], ifNotExists: true)
+
+            try db.create(table: "daily_feelings", ifNotExists: true) { table in
+                table.column("day_key", .text).primaryKey()
+                table.column("mood_value", .double).notNull()
+                table.column("text", .text).notNull().defaults(to: "")
+                table.column("updated_at", .text).notNull()
+            }
+
+            try db.create(table: "tags", ifNotExists: true) { table in
+                table.column("id", .text).primaryKey()
+                table.column("name", .text).notNull()
+                table.column("color", .text)
+            }
+            try db.create(table: "record_tags", ifNotExists: true) { table in
+                table.column("record_id", .text).notNull()
+                table.column("tag_id", .text).notNull()
+                table.primaryKey(["record_id", "tag_id"])
+            }
+            try db.create(table: "feeling_tags", ifNotExists: true) { table in
+                table.column("day_key", .text).notNull()
+                table.column("tag_id", .text).notNull()
+                table.primaryKey(["day_key", "tag_id"])
+            }
+        }
+        return migrator
+    }()
+
+    /// 旧 JSON 里没有 planName 字段，必须用专用 DTO 解码，否则整体解码失败、历史全丢。
+    private struct LegacyExecutionRecord: Decodable {
+        let id: String
+        let planID: String
+        let actionID: String
+        let actionName: String
+        let kindRaw: String
+        let timestamp: Date
+        let dayKey: String
+        let delta: Int?
+        let sequence: Int?
+        let note: String
+    }
+
+    /// 静态方法：从 init（非隔离上下文）调用，所有状态显式传参，避免 actor 隔离错误。
+    private static func migrateLegacyRecordsIfNeeded(dbQueue: DatabaseQueue, defaults: UserDefaults) throws {
+        guard let data = defaults.data(forKey: legacyRecordsKey) else {
+            // 没有旧数据也是一次成功迁移。
+            defaults.set(true, forKey: migratedKey)
+            return
+        }
+        let decoder = JSONDecoder()
+        guard let legacy = try? decoder.decode([LegacyExecutionRecord].self, from: data) else {
+            // 解码失败：不写完成标记，下次启动重试。
+            return
+        }
+        try dbQueue.write { db in
+            for item in legacy {
+                let record = ExecutionRecord(
+                    id: item.id,
+                    planID: item.planID,
+                    planName: Self.legacyPlanName,
+                    actionID: item.actionID,
+                    actionName: item.actionName,
+                    kind: ActionKind(rawValue: item.kindRaw) ?? .checkIn,
+                    timestamp: item.timestamp,
+                    dayKey: item.dayKey,
+                    delta: item.delta,
+                    sequence: item.sequence,
+                    note: item.note
+                )
+                try Self.insert(record, into: db)
+            }
+        }
+        defaults.set(true, forKey: migratedKey)
+    }
+
+    // MARK: - ExecutionRecordRepository
+
+    public func records(on dayKey: String) async throws -> [ExecutionRecord] {
+        try await dbQueue.read { db in
+            let rows = try DBExecutionRecord.fetchAll(
+                db,
+                sql: "SELECT * FROM execution_records WHERE day_key = ? ORDER BY timestamp ASC",
+                arguments: [dayKey]
+            )
+            return rows.map { $0.toDomain() }
+        }
+    }
+
+    public func append(_ newRecords: [ExecutionRecord]) async throws {
+        guard !newRecords.isEmpty else { return }
+        try await dbQueue.write { db in
+            for record in newRecords {
+                try Self.insert(record, into: db)
+            }
+        }
+        postChange()
+    }
+
+    public func allRecords() async throws -> [ExecutionRecord] {
+        try await dbQueue.read { db in
+            let rows = try DBExecutionRecord.fetchAll(
+                db,
+                sql: "SELECT * FROM execution_records ORDER BY timestamp ASC"
+            )
+            return rows.map { $0.toDomain() }
+        }
+    }
+
+    public func clear(dayKey: String) async throws {
+        try await dbQueue.write { db in
+            // 只删执行记录，不动当天感受（事实层边界）。
+            try db.execute(sql: "DELETE FROM execution_records WHERE day_key = ?", arguments: [dayKey])
+        }
+        postChange()
+    }
+
+    // MARK: - FeelingRepository
+
+    public func feeling(on dayKey: String) async throws -> DailyFeeling? {
+        try await dbQueue.read { db in
+            guard let row = try DBDailyFeeling.fetchOne(
+                db,
+                sql: "SELECT * FROM daily_feelings WHERE day_key = ?",
+                arguments: [dayKey]
+            ) else { return nil }
+            return row.toDomain()
+        }
+    }
+
+    public func save(_ feeling: DailyFeeling) async throws {
+        // arguments 在闭包内构造：DailyFeeling 是 Sendable，避免非 Sendable 数组被 @Sendable 闭包捕获。
+        try await dbQueue.write { db in
+            let arguments: [DatabaseValueConvertible?] = [
+                feeling.dayKey,
+                feeling.moodValue,
+                feeling.text,
+                GRDBStore.encodeDate(feeling.updatedAt),
+            ]
+            try db.execute(
+                sql: """
+                INSERT OR REPLACE INTO daily_feelings
+                    (day_key, mood_value, text, updated_at)
+                VALUES (?, ?, ?, ?)
+                """,
+                arguments: StatementArguments(arguments)
+            )
+        }
+        postChange()
+    }
+
+    public func delete(dayKey: String) async throws {
+        try await dbQueue.write { db in
+            try db.execute(sql: "DELETE FROM daily_feelings WHERE day_key = ?", arguments: [dayKey])
+        }
+        postChange()
+    }
+
+    // MARK: - 私有：写记录与编解码
+
+    private static func insert(_ record: ExecutionRecord, into db: Database) throws {
+        let arguments: [DatabaseValueConvertible?] = [
+            record.id,
+            record.planID,
+            record.planName,
+            record.actionID,
+            record.actionName,
+            record.kindRaw,
+            encodeDate(record.timestamp),
+            record.dayKey,
+            optionalInt(record.delta),
+            optionalInt(record.sequence),
+            record.note,
+        ]
+        try db.execute(
+            sql: """
+            INSERT OR REPLACE INTO execution_records
+                (id, plan_id, plan_name, action_id, action_name, kind_raw,
+                 timestamp, day_key, delta, sequence, note)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            arguments: StatementArguments(arguments)
+        )
+    }
+
+    private static func optionalInt(_ value: Int?) -> DatabaseValueConvertible? {
+        guard let value else { return nil }
+        return value as DatabaseValueConvertible
+    }
+
+    private static func encodeDate(_ date: Date) -> String {
+        isoFormatter.string(from: date)
+    }
+
+    fileprivate static func decodeDate(_ string: String) -> Date {
+        isoFormatter.date(from: string) ?? Date(timeIntervalSince1970: 0)
+    }
+
+    private func postChange() {
+        Task { @MainActor in
+            NotificationCenter.default.post(name: .planDidChange, object: self)
+        }
+    }
+}
+
+// MARK: - GRDB 记录类型（CodingKeys 显式映射 snake_case 列名）
+
+private struct DBExecutionRecord: FetchableRecord, Decodable {
+    let id: String
+    let planID: String
+    let planName: String
+    let actionID: String
+    let actionName: String
+    let kindRaw: String
+    let timestamp: String
+    let dayKey: String
+    let delta: Int?
+    let sequence: Int?
+    let note: String
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case planID = "plan_id"
+        case planName = "plan_name"
+        case actionID = "action_id"
+        case actionName = "action_name"
+        case kindRaw = "kind_raw"
+        case timestamp
+        case dayKey = "day_key"
+        case delta
+        case sequence
+        case note
+    }
+
+    func toDomain() -> ExecutionRecord {
+        ExecutionRecord(
+            id: id,
+            planID: planID,
+            planName: planName,
+            actionID: actionID,
+            actionName: actionName,
+            kind: ActionKind(rawValue: kindRaw) ?? .checkIn,
+            timestamp: GRDBStore.decodeDate(timestamp),
+            dayKey: dayKey,
+            delta: delta,
+            sequence: sequence,
+            note: note
+        )
+    }
+}
+
+private struct DBDailyFeeling: FetchableRecord, Decodable {
+    let dayKey: String
+    let moodValue: Double
+    let text: String
+    let updatedAt: String
+
+    enum CodingKeys: String, CodingKey {
+        case dayKey = "day_key"
+        case moodValue = "mood_value"
+        case text
+        case updatedAt = "updated_at"
+    }
+
+    func toDomain() -> DailyFeeling {
+        DailyFeeling(
+            dayKey: dayKey,
+            moodValue: moodValue,
+            text: text,
+            updatedAt: GRDBStore.decodeDate(updatedAt)
+        )
+    }
+}

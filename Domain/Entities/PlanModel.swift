@@ -72,6 +72,8 @@ public struct Plan: Identifiable, Codable, Sendable {
 public struct ExecutionRecord: Identifiable, Codable, Sendable, Hashable {
     public let id: String
     public let planID: String
+    /// 执行时计划名快照。新记录写真实名；迁移的旧记录写固定占位。
+    public let planName: String
     public let actionID: String
     /// 执行时快照，动作改名不影响历史。
     public let actionName: String
@@ -89,6 +91,7 @@ public struct ExecutionRecord: Identifiable, Codable, Sendable, Hashable {
     public init(
         id: String = UUID().uuidString,
         planID: String,
+        planName: String,
         actionID: String,
         actionName: String,
         kind: ActionKind,
@@ -100,6 +103,7 @@ public struct ExecutionRecord: Identifiable, Codable, Sendable, Hashable {
     ) {
         self.id = id
         self.planID = planID
+        self.planName = planName
         self.actionID = actionID
         self.actionName = actionName
         self.kindRaw = kind.rawValue
