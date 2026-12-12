@@ -188,13 +188,14 @@ struct PlanMainView: View {
         } label: {
             HStack {
                 // 完成标记放行首：固定 14pt 槽位，未完成也占位（仅隐藏对勾），
-                // 保证所有动作行的文字行首对齐。手绘对勾资源（无圆环），模板渲染为主题蓝。
+                // 保证所有动作行的文字行首对齐。手绘对勾资源（无圆环），模板渲染为完成绿，
+                // 与足印详情页同款对勾一致；用系统语义色 .green 跟随深浅主题。
                 Image("DoneCheckmark")
                     .renderingMode(.template)
                     .resizable()
                     .scaledToFit()
                     .frame(width: 14, height: 14)
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(Color.green)
                     .opacity(action.isDone ? 1 : 0)
                     .accessibilityHidden(!action.isDone)
                     .accessibilityLabel(Text(String(localized: "Completed")))
@@ -228,7 +229,7 @@ struct PlanMainView: View {
                 }
             }
             // 动作名跟随主题（浅黑/深白），小字 .secondary、计数 .secondary、
-            // 对勾 .accentColor 在内部各自覆盖。
+            // 对勾 .green 在内部各自覆盖。
             .foregroundStyle(.primary)
             .contentShape(Rectangle())
         }

@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// 足印 tab：默认显示当月整月日历，点日期看当日详细执行记录。
-/// 点标题展开年月浮层任选年月；数字下圆点三态：绿=全部完成、橙=部分完成、无点=未打卡。
+/// 点标题展开年月浮层任选年月；数字下圆点只表示已发生的事实：绿=全部完成、橙=部分完成、无点=无打卡记录。
+/// 未来/未打卡的计划不在日历里显示圆点。
 struct CalendarView: View {
     private let container: AppContainer
     @State private var monthAnchor = Date()
@@ -17,19 +18,55 @@ struct CalendarView: View {
     /// 所选日期的当日感受（一天最多一份）。
     @State private var feeling: DailyFeeling?
     @State private var showFeelingEditor = false
+    /// 右上角「清空足印」确认弹窗。
+    @State private var showClearConfirmation = false
 
-    enum DayState {
-        /// full=全部完成(绿)、partial=部分完成(橙)、scheduled=当天有计划但未打卡(主题蓝)、none=当天无计划(不显示点)。
-        case none, scheduled, partial, full
+    enum DayState: Equatable {
+        /// 日历只呈现已发生事实：full=全部完成(绿)、partial=部分完成(橙)、
+        /// feeling=当天只有感受记录(取当天感受色)、none=无打卡无感受(不显示点)。
+        case none, partial, full
+        case feeling(hex: String)
 
         var label: String {
             switch self {
             case .full: return String(localized: "All done")
             case .partial: return String(localized: "Partially done")
-            case .scheduled: return String(localized: "No check-in")
-            case .none: return String(localized: "No plan")
+            case .feeling: return String(localized: "Has feeling record")
+            case .none: return String(localized: "No check-in")
             }
         }
+    }
+
+    /// 当日记录按「计划」分组：id 用 planID，展示用当时的 planName 快照。
+    private struct PlanGroup: Identifiable {
+        let id: String
+        let name: String
+        let isDeleted: Bool
+        let records: [ExecutionRecord]
+
+        /// 计划下再按动作分组：id 用 actionID，展示用当时的 actionName 快照。
+        var actions: [ActionGroup] {
+            var groups: [String: (name: String, records: [ExecutionRecord])] = [:]
+            var order: [String] = []
+            for record in records {
+                if groups[record.actionID] == nil {
+                    groups[record.actionID] = (record.actionName, [])
+                    order.append(record.actionID)
+                }
+                groups[record.actionID]?.records.append(record)
+            }
+            return order.compactMap { id in
+                guard let group = groups[id] else { return nil }
+                let name = group.name.isEmpty ? String(localized: "Name not recorded") : group.name
+                return ActionGroup(id: id, name: name, records: group.records)
+            }
+        }
+    }
+
+    private struct ActionGroup: Identifiable {
+        let id: String
+        let name: String
+        let records: [ExecutionRecord]
     }
 
     init(container: AppContainer) {
@@ -44,9 +81,7 @@ struct CalendarView: View {
                     calendarGrid
                     legend
                 }
-                Section {
-                    dayDetail
-                }
+                dayDetail
             }
             // 系统原生 tab 自动管理底部安全区，无需手动留出悬浮 tab 空间。
             .toolbarBackground(.hidden, for: .navigationBar)
@@ -59,12 +94,31 @@ struct CalendarView: View {
                         // 与主页「我的计划」Menu 的按钮内边距对齐，两个标题左边缘一致。
                         .padding(.horizontal, 8)
                 }
+                ToolbarItem(placement: .topBarTrailing) {
+                    // 系统原生工具栏按钮：与计划页右上角 plus 一致的系统玻璃底，
+                    // 图标随主题渲染，不自绘。点击弹系统确认框。
+                    Button {
+                        showClearConfirmation = true
+                    } label: {
+                        Image(systemName: "arrow.trianglehead.counterclockwise.rotate.90")
+                    }
+                    .accessibilityLabel(Text(String(localized: "Clear footprints")))
+                }
             }
             .task { await reloadStates() }
             .task { await reloadRecords() }
             .onChange(of: monthAnchor) { _, _ in Task { await reloadStates() } }
             .onChange(of: selectedDate) { _, _ in Task { await reloadRecords() } }
             .sheet(item: $selectedRecord) { record in recordDetail(record) }
+            // 清空足印：系统原生确认弹窗，确认后整体重置并刷新当前选中日。
+            .alert(String(localized: "Clear footprints"), isPresented: $showClearConfirmation) {
+                Button(String(localized: "Clear"), role: .destructive) {
+                    Task { await clearAll() }
+                }
+                Button(String(localized: "Cancel"), role: .cancel) {}
+            } message: {
+                Text(String(localized: "Clear all footprint records?"))
+            }
             // 情绪页 push：从「记录当下感受」入口进入。
             .navigationDestination(isPresented: $showFeelingEditor) {
                 FeelingEditorView(
@@ -73,9 +127,13 @@ struct CalendarView: View {
                     existing: feeling
                 )
             }
-            // 保存或清除感受后，feelingRepo 会发 .planDidChange，据此刷新摘要。
+            // 保存或清除感受后，feelingRepo 会发 .planDidChange：刷新摘要，并重算日历状态点
+            // （感受色点随编辑后的 moodValue 变化）。
             .onReceive(NotificationCenter.default.publisher(for: .planDidChange)) { _ in
-                Task { await reloadFeeling() }
+                Task {
+                    await reloadFeeling()
+                    await reloadStates()
+                }
             }
             // 点浮层外任意位置关闭：透明遮罩垫在浮层下，只拦截浮层外的点击，
             // 模拟系统 Menu「点外部自动收起」的行为。无动画，保持现状。
@@ -228,7 +286,8 @@ struct CalendarView: View {
                             Capsule()
                                 .fill(isSelected ? Color.primary : (isToday ? Color.secondary.opacity(0.18) : Color.clear))
                         )
-                    // 圆点四态：全完成绿/部分完成橙/有计划未打卡主题蓝/无计划透明占位（保持对齐）。
+                    // 圆点只表示已发生事实：全完成绿/部分完成橙/仅有感受=感受色/无记录透明占位。
+                    // 今天不画打卡完成度点（状态看计划页），但有感受仍显示感受色点。
                     Circle()
                         .fill(dotColor(for: state))
                         .frame(width: 4, height: 4)
@@ -247,7 +306,6 @@ struct CalendarView: View {
         HStack(spacing: 14) {
             legendItem(.full, String(localized: "All done"))
             legendItem(.partial, String(localized: "Partially done"))
-            legendItem(.scheduled, String(localized: "Planned, not checked in"))
         }
         .font(.caption)
         .foregroundStyle(.secondary)
@@ -262,61 +320,98 @@ struct CalendarView: View {
         }
     }
 
+    /// 当天不入足印：选今天时不显示打卡明细（状态看计划页），但「当下感受」独立保留，随时可增删。
+    private var isTodaySelected: Bool {
+        Calendar.current.isDateInToday(selectedDate)
+    }
+
+    @ViewBuilder
     private var dayDetail: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        Section {
             Text(selectedDate.formatted(date: .long, time: .omitted))
                 .font(.headline)
-            if records.isEmpty {
-                Text(String(localized: "No records on this day."))
+            if isTodaySelected {
+                Text(String(localized: "Today's status is shown on the Plans page."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
-            } else {
-                ForEach(records) { record in
-                    let fromDeletedPlan = !existingPlanIDs.contains(record.planID)
-                    Button {
-                        selectedRecord = record
-                    } label: {
-                        HStack {
-                            // 与主页「已完成」统一用手绘对勾；颜色区分来源：
-                            // 绿=当前计划的打卡、灰=已删除计划的打卡（另有文字标注）。
-                            Image("DoneCheckmark")
-                                .renderingMode(.template)
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 14, height: 14)
-                                .foregroundStyle(fromDeletedPlan ? Color.secondary : Color.green)
-                            VStack(alignment: .leading, spacing: 2) {
-                                HStack(spacing: 6) {
-                                    Text(record.actionName)
-                                    if fromDeletedPlan {
-                                        Text(String(localized: "Deleted plan"))
-                                            .font(.caption2)
-                                            .foregroundStyle(.secondary)
-                                            .padding(.horizontal, 5)
-                                            .background(.quaternary, in: Capsule())
-                                    }
-                                }
-                                Text(record.timestamp.formatted(date: .omitted, time: .standard))
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                            Spacer()
-                            Text(detailLabel(record))
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(Text("\(record.actionName), \(detailLabel(record))\(fromDeletedPlan ? ", " + String(localized: "Deleted plan") : "")"))
-                }
             }
+        }
 
-            // 当日感受摘要 + 入口（挂整天，与打卡记录分开）。
+        if !isTodaySelected {
+            pastRecordsSections
+        }
+
+        // 感受不受「当天不入足印」限制：任何一天都可记录、编辑、删除。
+        Section {
             feelingSummary
             recordFeelingButton
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private var pastRecordsSections: some View {
+        Section {
+            if planGroups.isEmpty {
+                Text(String(localized: "No records on this day."))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+
+        ForEach(planGroups) { group in
+            Section {
+                ForEach(group.actions) { action in
+                    actionRow(action, isDeleted: group.isDeleted)
+                }
+            } header: {
+                HStack(spacing: 6) {
+                    Text(group.name)
+                    if group.isDeleted {
+                        Text(String(localized: "Deleted plan"))
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 5)
+                            .background(.quaternary, in: Capsule())
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func actionRow(_ action: ActionGroup, isDeleted: Bool) -> some View {
+        let labels = action.records.compactMap { record -> String? in
+            let label = detailLabel(record)
+            return label.isEmpty ? nil : label
+        }
+        let summary = labels.isEmpty
+            ? (action.records.last?.timestamp.formatted(date: .omitted, time: .standard) ?? "")
+            : labels.joined(separator: ", ")
+
+        Button {
+            if let record = action.records.last { selectedRecord = record }
+        } label: {
+            HStack {
+                Image("DoneCheckmark")
+                    .renderingMode(.template)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 14, height: 14)
+                    .foregroundStyle(isDeleted ? Color.secondary : Color.green)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(action.name)
+                    if !summary.isEmpty {
+                        Text(summary)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                Spacer()
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("\(action.name), \(summary)\(isDeleted ? ", " + String(localized: "Deleted plan") : "")"))
     }
 
     /// 当天已有感受时显示摘要：情绪色小圆点 + 档位词 + 文本（可换行完整显示，文本本身已是灰色小字，不再加前缀）。
@@ -389,61 +484,56 @@ struct CalendarView: View {
 
     // MARK: - 数据
 
-    private func reloadStates() async {
-        let plans = (try? await container.planRepo.loadAll()) ?? []
-        let all = (try? await container.recordRepo.allRecords()) ?? []
-
-        // 现存方案索引：历史记录的 planID 可能属于任一方案，不再只看当前激活方案。
-        let planByID = Dictionary(uniqueKeysWithValues: plans.map { ($0.id, $0) })
-
-        // 汇总「哪些星期有任务安排」：所有启用方案里启用 trigger 动作的 weekdays 并集；
-        // weekdays 为空=每天。用于判定没记录的日子算 .scheduled 还是 .none。
-        var scheduledWeekdays: Set<Weekday> = []
-        var hasEverydayAction = false
-        for plan in plans {
-            for action in plan.actions where action.isEnabled && action.config.channel == .trigger {
-                let weekdays = action.config.weekdays
-                if weekdays.isEmpty { hasEverydayAction = true }
-                else { scheduledWeekdays.formUnion(weekdays) }
+    /// 日历某天状态点的唯一决策入口（便于测试、杜绝双点/优先级回归）：
+    /// - 今天：不画打卡完成度点（当天状态看计划页）；感受是独立事实，有感受仍显示感受色点。
+    /// - 过去有打卡记录：只按完成度 full/partial；即便当天也有感受，也不用感受色覆盖。
+    /// - 无打卡记录（含今天）：有感受才显示感受色点，颜色由 moodValue 插值得到。
+    static func dotState(records: [ExecutionRecord], feeling: DailyFeeling?, isToday: Bool) -> DayState {
+        // 今天不画打卡完成度点（状态看计划页）；过去日照当天快照判定，不读当前配置、历史不随编辑变化。
+        if !isToday && !records.isEmpty {
+            switch ExecutionRecord.dayCompletion(from: records) {
+            case .full: return .full
+            case .partial: return .partial
+            case .none: return .none  // 有记录但无快照可判定：不借感受色顶替足印
             }
         }
+        // 感受是独立事实：只要没有足印完成度点占位，有感受就显示感受色点（今天同样适用）。
+        if let feeling {
+            return .feeling(hex: MoodPalette.interpolatedHex(at: feeling.moodValue))
+        }
+        return .none
+    }
 
-        // 按 dayKey 分组所有方案的记录（不过滤 planID）——与当日详情口径一致。
-        let grouped = Dictionary(grouping: all, by: \.dayKey)
+    private func reloadStates() async {
+        let all = (try? await container.recordRepo.allRecords()) ?? []
+        let feelings = (try? await container.feelingRepo.allFeelings()) ?? []
+
+        let recordsByKey = Dictionary(grouping: all, by: \.dayKey)
+        let feelingByKey = Dictionary(uniqueKeysWithValues: feelings.map { ($0.dayKey, $0) })
+        let todayKey = Date().dayKey(calendar: .current)
+        let allKeys = Set(recordsByKey.keys).union(feelingByKey.keys)
 
         var result: [String: DayState] = [:]
-
-        // 有记录的日子：按当天实际涉及的方案判定完成度（各方案用各自的动作配置）。
-        for (key, dayRecords) in grouped {
-            let involvedPlanIDs = Set(dayRecords.map(\.planID))
-            var allPlansDone = true
-            for planID in involvedPlanIDs {
-                guard let plan = planByID[planID] else { continue } // 已删除方案：有记录即可，不参与完成度判定
-                let finite = plan.actions.filter {
-                    $0.isEnabled && $0.config.channel == .trigger && $0.config.displayTotal != nil
-                }
-                if finite.isEmpty { continue }
-                let counters = ExecutionRecord.counters(from: dayRecords.filter { $0.planID == planID })
-                if !finite.allSatisfy({ (counters[$0.id] ?? 0) >= ($0.config.displayTotal ?? 0) }) {
-                    allPlansDone = false
-                }
-            }
-            result[key] = allPlansDone ? .full : .partial
-        }
-
-        // 没记录的日子：当天有任务安排 → .scheduled(主题蓝)；否则不写入 → dayCell 默认 .none(无点)。
-        let cal = Calendar.current
-        for date in monthDays.compactMap({ $0 }) {
-            let key = date.dayKey(calendar: cal)
-            if result[key] != nil { continue }
-            if hasEverydayAction {
-                result[key] = .scheduled
-            } else if let weekday = Weekday(calendar: cal, date: date), scheduledWeekdays.contains(weekday) {
-                result[key] = .scheduled
-            }
+        for key in allKeys {
+            let state = Self.dotState(
+                records: recordsByKey[key] ?? [],
+                feeling: feelingByKey[key],
+                isToday: key == todayKey
+            )
+            if state != .none { result[key] = state }
         }
 
         dayStates = result
+    }
+
+    /// 清空足印：整体重置后清掉本地选中态，再重新加载日历与详情。
+    private func clearAll() async {
+        try? await container.clearEverything.execute()
+        selectedRecord = nil
+        showFeelingEditor = false
+        feeling = nil
+        await reloadStates()
+        await reloadRecords()
     }
 
     private func reloadRecords() async {
@@ -459,6 +549,33 @@ struct CalendarView: View {
     }
 
     // MARK: - 辅助
+
+    /// 当日记录按计划分组，保持记录出现顺序；展示用执行时的 planName 快照。
+    private var planGroups: [PlanGroup] {
+        var groups: [String: (name: String, records: [ExecutionRecord])] = [:]
+        var order: [String] = []
+        for record in records {
+            if groups[record.planID] == nil {
+                groups[record.planID] = (record.planName, [])
+                order.append(record.planID)
+            }
+            groups[record.planID]?.records.append(record)
+        }
+        return order.compactMap { id in
+            guard let group = groups[id] else { return nil }
+            // 组名取当天最后一条带名字的记录快照。
+            // 旧数据迁移时 planName 是占位符、排在最前；重新打卡会写入真实 plan.name，
+            // 取最新有效值让打卡后的名字即时可见，且不改动历史记录本身（事实层保持不可变）。
+            let recordedName = group.records.last { !$0.planName.isEmpty }?.planName ?? ""
+            let name = recordedName.isEmpty ? String(localized: "Name not recorded") : recordedName
+            return PlanGroup(
+                id: id,
+                name: name,
+                isDeleted: !existingPlanIDs.contains(id),
+                records: group.records
+            )
+        }
+    }
 
     private var weekdayHeaders: [String] {
         let symbols = Calendar.current.shortWeekdaySymbols
@@ -483,7 +600,7 @@ struct CalendarView: View {
         switch state {
         case .full: return .green
         case .partial: return .orange
-        case .scheduled: return Color.accentColor
+        case .feeling(let hex): return Color(hex: hex)
         case .none: return Color.clear
         }
     }

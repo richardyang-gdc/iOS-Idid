@@ -21,6 +21,7 @@
 		BB0000000000000000001052 /* TriggerPlanUseCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001025 /* TriggerPlanUseCase.swift */; };
 		BB0000000000000000001053 /* ManagePlanUseCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001026 /* ManagePlanUseCase.swift */; };
 		BB0000000000000000001054 /* ClearRecordsUseCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001027 /* ClearRecordsUseCase.swift */; };
+		BB0000000000000000001081 /* ClearEverythingUseCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001081 /* ClearEverythingUseCase.swift */; };
 		BB0000000000000000001055 /* ActionExecutorRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001028 /* ActionExecutorRegistry.swift */; };
 		BB0000000000000000001056 /* ReminderCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001029 /* ReminderCoordinator.swift */; };
 		BB0000000000000000001057 /* ReminderTextResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000102A /* ReminderTextResolver.swift */; };
@@ -100,6 +101,7 @@
 		AA0000000000000000001025 /* TriggerPlanUseCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TriggerPlanUseCase.swift"; sourceTree = "<group>"; };
 		AA0000000000000000001026 /* ManagePlanUseCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ManagePlanUseCase.swift"; sourceTree = "<group>"; };
 		AA0000000000000000001027 /* ClearRecordsUseCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ClearRecordsUseCase.swift"; sourceTree = "<group>"; };
+		AA0000000000000000001081 /* ClearEverythingUseCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ClearEverythingUseCase.swift"; sourceTree = "<group>"; };
 		AA0000000000000000001028 /* ActionExecutorRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ActionExecutorRegistry.swift"; sourceTree = "<group>"; };
 		AA0000000000000000001029 /* ReminderCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReminderCoordinator.swift"; sourceTree = "<group>"; };
 		AA000000000000000000102A /* ReminderTextResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReminderTextResolver.swift"; sourceTree = "<group>"; };
@@ -241,6 +243,7 @@
 				AA0000000000000000001025,
 				AA0000000000000000001026,
 				AA0000000000000000001027,
+				AA0000000000000000001081, /* ClearEverythingUseCase.swift */
 				AA0000000000000000001028,
 				AA0000000000000000001029,
 				AA000000000000000000102A,
@@ -531,6 +534,7 @@
 				BB0000000000000000001052 /* TriggerPlanUseCase.swift in Sources */,
 				BB0000000000000000001053 /* ManagePlanUseCase.swift in Sources */,
 				BB0000000000000000001054 /* ClearRecordsUseCase.swift in Sources */,
+				BB0000000000000000001081 /* ClearEverythingUseCase.swift in Sources */,
 				BB0000000000000000001055 /* ActionExecutorRegistry.swift in Sources */,
 				BB0000000000000000001056 /* ReminderCoordinator.swift in Sources */,
 				BB0000000000000000001057 /* ReminderTextResolver.swift in Sources */,

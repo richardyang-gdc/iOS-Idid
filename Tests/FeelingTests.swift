@@ -137,6 +137,67 @@ final class FeelingTests: XCTestCase {
         XCTAssertNil(try await store.feeling(on: day))
     }
 
+    func testCalendarDotPrefersFootprintCompletionOverFeeling() {
+        let plan = makePlan()
+        let checkIn = plan.actions[0]
+        let feeling = DailyFeeling(dayKey: "2026-12-07", moodValue: 0.9)
+
+        // 有打卡记录：无论感受如何，状态点只按完成度，绝不用感受色（不出现双点）。
+        var fullRecords: [ExecutionRecord] = []
+        for i in 1...3 {
+            fullRecords.append(record(plan: plan, action: checkIn, at: 9 + i, sequence: i))
+        }
+        XCTAssertEqual(
+            CalendarView.dotState(records: fullRecords, feeling: feeling, isToday: false),
+            .full
+        )
+        let partialRecords = [record(plan: plan, action: checkIn, at: 9, sequence: 1)]
+        XCTAssertEqual(
+            CalendarView.dotState(records: partialRecords, feeling: feeling, isToday: false),
+            .partial
+        )
+
+        // 无打卡记录、只有感受：才用感受色点。
+        XCTAssertEqual(
+            CalendarView.dotState(records: [], feeling: feeling, isToday: false),
+            .feeling(hex: MoodPalette.interpolatedHex(at: 0.9))
+        )
+
+        // 今天：打卡完成度不画点（状态看计划页）；但感受是独立事实，有感受就显示感受色点。
+        XCTAssertEqual(
+            CalendarView.dotState(records: [], feeling: feeling, isToday: true),
+            .feeling(hex: MoodPalette.interpolatedHex(at: 0.9))
+        )
+        XCTAssertEqual(
+            CalendarView.dotState(records: partialRecords, feeling: feeling, isToday: true),
+            .feeling(hex: MoodPalette.interpolatedHex(at: 0.9))
+        )
+        // 今天无感受则无点。
+        XCTAssertEqual(
+            CalendarView.dotState(records: partialRecords, feeling: nil, isToday: true),
+            .none
+        )
+    }
+
+    func testAllFeelingsReturnsEveryDayForCalendarDots() async throws {
+        let store = try makeStore()
+        try await store.save(DailyFeeling(dayKey: "2026-12-05", moodValue: 0.2))
+        try await store.save(DailyFeeling(dayKey: "2026-12-09", moodValue: 0.9))
+        // 同一天覆盖：批量读取也应只剩一条
+        try await store.save(DailyFeeling(dayKey: "2026-12-09", moodValue: 0.4))
+
+        let all = try await store.allFeelings()
+        XCTAssertEqual(all.count, 2)
+        let byKey = Dictionary(uniqueKeysWithValues: all.map { ($0.dayKey, $0) })
+        XCTAssertEqual(byKey["2026-12-05"]?.moodValue, 0.2)
+        XCTAssertEqual(byKey["2026-12-09"]?.moodValue, 0.4, "编辑后的感受色应更新，日历点取最新 moodValue")
+        // 色点颜色由 moodValue 插值得到，不同心情得不同色
+        XCTAssertNotEqual(
+            MoodPalette.interpolatedHex(at: 0.2),
+            MoodPalette.interpolatedHex(at: 0.4)
+        )
+    }
+
     // MARK: - 派生规则
 
     func testMoodBandBoundaries() {
@@ -210,5 +271,100 @@ final class FeelingTests: XCTestCase {
         let feeling = DailyFeeling(dayKey: "2026-12-07", moodValue: 0.5)
         try await store.save(feeling)
         await fulfillment(of: [expectation], timeout: 2)
+    }
+
+    // MARK: - 打卡快照与完成度
+
+    private func makePlan() -> Plan {
+        let checkIn = ActionInstance(
+            name: "打卡", config: ActionConfig.checkIn(targetRounds: 3, window: nil, weekdays: [])
+        )
+        let counter = ActionInstance(
+            name: "计数", config: ActionConfig.counter(step: 1, targetValue: 2, window: nil, weekdays: [])
+        )
+        return Plan(name: "P", actions: [checkIn, counter])
+    }
+
+    private func record(
+        plan: Plan, action: ActionInstance, day: String = "2026-12-07", at hour: Int = 9,
+        delta: Int? = nil, sequence: Int? = 1
+    ) -> ExecutionRecord {
+        ExecutionRecord(
+            planID: plan.id, planName: plan.name,
+            actionID: action.id, actionName: action.name,
+            kind: action.config.kind, timestamp: date(hour), dayKey: day,
+            delta: delta, sequence: sequence,
+            planSnapshot: PlanSnapshot(plan: plan, at: date(hour))
+        )
+    }
+
+    func testSnapshotCapturesTargetsAtCheckIn() {
+        let plan = makePlan()
+        let snapshot = PlanSnapshot(plan: plan, at: date(9))
+        XCTAssertEqual(snapshot.actions.count, 2)
+        XCTAssertEqual(snapshot.finiteActions.count, 2)
+        XCTAssertTrue(snapshot.finiteActions.allSatisfy { $0.displayTotal != nil })
+    }
+
+    func testCompletionUsesSnapshotNotCurrentPlan() {
+        let plan = makePlan()
+        let checkIn = plan.actions[0]
+        let counter = plan.actions[1]
+        // 当天：打卡动作做满 3 次、计数做满 2 次 → full
+        var records: [ExecutionRecord] = []
+        for i in 1...3 {
+            records.append(record(plan: plan, action: checkIn, at: 9 + i, sequence: i))
+        }
+        for _ in 1...2 {
+            records.append(record(plan: plan, action: counter, at: 12, delta: 1, sequence: nil))
+        }
+        XCTAssertEqual(ExecutionRecord.dayCompletion(from: records), .full)
+
+        // 编辑计划（改目标、禁用计数动作）不影响历史记录里的快照，判定仍是 full。
+        let edited = Plan(name: "P2", actions: [
+            ActionInstance(id: checkIn.id, name: "打卡改名", config: .checkIn(targetRounds: 99, window: nil, weekdays: [])),
+            ActionInstance(id: counter.id, name: "计数", config: .counter(step: 1, targetValue: 99, window: nil, weekdays: []), isEnabled: false),
+        ])
+        XCTAssertNotEqual(edited.name, plan.name)
+        XCTAssertEqual(ExecutionRecord.dayCompletion(from: records), .full,
+                       "历史完成态只按记录快照判定，不随计划编辑变化")
+    }
+
+    func testPartialCompletion() {
+        let plan = makePlan()
+        let checkIn = plan.actions[0]
+        // 只做满打卡、计数没做 → partial
+        let records = (1...3).map { record(plan: plan, action: checkIn, at: 9 + $0, sequence: $0) }
+        XCTAssertEqual(ExecutionRecord.dayCompletion(from: records), .partial)
+    }
+
+    func testSnapshotSurvivesDatabaseRoundTrip() async throws {
+        let store = try makeStore()
+        let plan = makePlan()
+        let rec = record(plan: plan, action: plan.actions[0])
+        try await store.append([rec])
+
+        let loaded = try await store.records(on: rec.dayKey)
+        XCTAssertEqual(loaded.count, 1)
+        XCTAssertEqual(loaded.first?.planSnapshot?.planName, "P")
+        XCTAssertEqual(loaded.first?.planSnapshot?.actions.count, 2)
+        XCTAssertEqual(ExecutionRecord.dayCompletion(from: loaded), .partial)
+    }
+
+    func testClearAllRecordsAndFeelings() async throws {
+        let store = try makeStore()
+        let plan = makePlan()
+        let day1 = record(plan: plan, action: plan.actions[0], day: "2026-12-06")
+        let day2 = record(plan: plan, action: plan.actions[0], day: "2026-12-07")
+        try await store.append([day1, day2])
+        try await store.save(DailyFeeling(dayKey: "2026-12-06", moodValue: 0.5))
+        try await store.save(DailyFeeling(dayKey: "2026-12-07", moodValue: 0.7))
+
+        try await store.clearAllRecords()
+        try await store.clearAllFeelings()
+
+        XCTAssertTrue((try await store.allRecords()).isEmpty)
+        XCTAssertNil(try await store.feeling(on: "2026-12-06"))
+        XCTAssertNil(try await store.feeling(on: "2026-12-07"))
     }
 }

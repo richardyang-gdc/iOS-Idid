@@ -29,6 +29,7 @@ private actor InMemoryPlanStore: PlanRepository, ActivePlanStore, ActionRuntimeR
     func append(_ newRecords: [ExecutionRecord]) async throws { records.append(contentsOf: newRecords) }
     func allRecords() async throws -> [ExecutionRecord] { records }
     func clear(dayKey: String) async throws { records.removeAll { $0.dayKey == dayKey } }
+    func clearAllRecords() async throws { records.removeAll() }
 }
 
 private actor RecordingScheduler: NotificationScheduling {

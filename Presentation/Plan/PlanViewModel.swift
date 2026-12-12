@@ -103,11 +103,21 @@ public final class PlanViewModel: ObservableObject {
                 doneCount: done,
                 totalCount: hasFinite ? total : nil,
                 unlimitedRecorded: unlimitedRecorded,
-                allComplete: plan?.isComplete(counters: counters) ?? false
+                // 与日历共用快照判定；只看当前激活计划，避免多方案互相拉低。
+                allComplete: activePlanCompletion(
+                    planID: plan?.id, records: records
+                )
             )
         } catch {
             toast = error.localizedDescription
         }
+    }
+
+    /// 激活计划当天是否完成，口径与日历一致（记录快照判定）。
+    private func activePlanCompletion(planID: String?, records: [ExecutionRecord]) -> Bool {
+        guard let planID else { return false }
+        let own = records.filter { $0.planID == planID }
+        return ExecutionRecord.dayCompletion(from: own) == .full
     }
 
     // MARK: - 触发

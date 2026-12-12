@@ -18,10 +18,10 @@ struct AppRootView: View {
 
     var body: some View {
         TabView(selection: $selection) {
-            Tab("Plans", systemImage: "square.stack.3d.up", value: AppTab.plan) {
+            Tab("Plans", systemImage: "checklist", value: AppTab.plan) {
                 planPage
             }
-            Tab("Footprints", systemImage: "calendar", value: AppTab.history) {
+            Tab("Footprints", systemImage: "shoeprints.fill", value: AppTab.history) {
                 historyPage
             }
         }

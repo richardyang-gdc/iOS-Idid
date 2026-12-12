@@ -91,7 +91,9 @@ public struct TriggerPlanUseCase: Sendable {
                 dayKey: context.dayKey,
                 delta: action.config.kind == .counter ? action.config.step : nil,
                 sequence: action.config.kind == .checkIn ? runtime.counter : nil,
-                note: action.note
+                note: action.note,
+                // 打卡即定格：写入当时的完整计划配置，供历史完成度判定，不随后续编辑变化。
+                planSnapshot: PlanSnapshot(plan: plan, at: context.now)
             )
             newRecords.append(record)
             feedbacks.append(feedback)

@@ -21,6 +21,26 @@ public actor GRDBStore: ExecutionRecordRepository, FeelingRepository {
         return formatter
     }()
 
+    /// 计划快照与 JSON 文本互转；列可为 NULL（旧记录无快照，判定跳过）。
+    private static let snapshotEncoder: JSONEncoder = {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        return encoder
+    }()
+    private static let snapshotDecoder: JSONDecoder = {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return decoder
+    }()
+    private static func encodeSnapshot(_ snapshot: PlanSnapshot?) -> String? {
+        guard let snapshot, let data = try? snapshotEncoder.encode(snapshot) else { return nil }
+        return String(data: data, encoding: .utf8)
+    }
+    fileprivate static func decodeSnapshot(_ text: String?) -> PlanSnapshot? {
+        guard let text, let data = text.data(using: .utf8) else { return nil }
+        return try? snapshotDecoder.decode(PlanSnapshot.self, from: data)
+    }
+
     // MARK: - 初始化与迁移
 
     /// - Parameter dbURL: sqlite 文件完整路径（含文件名）。
@@ -85,6 +105,12 @@ public actor GRDBStore: ExecutionRecordRepository, FeelingRepository {
                 table.column("day_key", .text).notNull()
                 table.column("tag_id", .text).notNull()
                 table.primaryKey(["day_key", "tag_id"])
+            }
+        }
+        // v2：执行记录携带打卡当时的完整计划配置快照，完成度判定不再依赖当前计划。
+        migrator.registerMigration("v2_planSnapshot") { db in
+            try db.alter(table: "execution_records") { table in
+                table.add(column: "plan_snapshot", .text)
             }
         }
         return migrator
@@ -178,6 +204,20 @@ public actor GRDBStore: ExecutionRecordRepository, FeelingRepository {
         postChange()
     }
 
+    public func clearAllRecords() async throws {
+        try await dbQueue.write { db in
+            try db.execute(sql: "DELETE FROM execution_records")
+        }
+        postChange()
+    }
+
+    public func clearAllFeelings() async throws {
+        try await dbQueue.write { db in
+            try db.execute(sql: "DELETE FROM daily_feelings")
+        }
+        postChange()
+    }
+
     // MARK: - FeelingRepository
 
     public func feeling(on dayKey: String) async throws -> DailyFeeling? {
@@ -188,6 +228,13 @@ public actor GRDBStore: ExecutionRecordRepository, FeelingRepository {
                 arguments: [dayKey]
             ) else { return nil }
             return row.toDomain()
+        }
+    }
+
+    public func allFeelings() async throws -> [DailyFeeling] {
+        try await dbQueue.read { db in
+            let rows = try DBDailyFeeling.fetchAll(db, sql: "SELECT * FROM daily_feelings")
+            return rows.map { $0.toDomain() }
         }
     }
 
@@ -234,13 +281,14 @@ public actor GRDBStore: ExecutionRecordRepository, FeelingRepository {
             optionalInt(record.delta),
             optionalInt(record.sequence),
             record.note,
+            Self.encodeSnapshot(record.planSnapshot),
         ]
         try db.execute(
             sql: """
             INSERT OR REPLACE INTO execution_records
                 (id, plan_id, plan_name, action_id, action_name, kind_raw,
-                 timestamp, day_key, delta, sequence, note)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                 timestamp, day_key, delta, sequence, note, plan_snapshot)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             arguments: StatementArguments(arguments)
         )
@@ -280,6 +328,7 @@ private struct DBExecutionRecord: FetchableRecord, Decodable {
     let delta: Int?
     let sequence: Int?
     let note: String
+    let planSnapshot: String?
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -293,6 +342,7 @@ private struct DBExecutionRecord: FetchableRecord, Decodable {
         case delta
         case sequence
         case note
+        case planSnapshot = "plan_snapshot"
     }
 
     func toDomain() -> ExecutionRecord {
@@ -307,7 +357,8 @@ private struct DBExecutionRecord: FetchableRecord, Decodable {
             dayKey: dayKey,
             delta: delta,
             sequence: sequence,
-            note: note
+            note: note,
+            planSnapshot: GRDBStore.decodeSnapshot(planSnapshot)
         )
     }
 }

@@ -943,6 +943,54 @@
         }
       }
     },
+    "Clear" : {
+      "comment" : "清空确认按钮",
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "消去"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清空"
+          }
+        }
+      }
+    },
+    "Clear all footprint records?" : {
+      "comment" : "清空足印确认正文",
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer tous les enregistrements d'empreintes ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての足跡の記録を消去しますか？"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除所有历史足印的所有记录？"
+          }
+        }
+      }
+    },
     "Clear all records for today across all plans?" : {
       "comment" : "底部三 tab 与方案管理",
       "localizations" : {
@@ -1064,6 +1112,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "清除感受"
+          }
+        }
+      }
+    },
+    "Clear footprints" : {
+      "comment" : "足印页右上角清空按钮与确认标题",
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer les empreintes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "足跡を消去"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清空足印"
           }
         }
       }
@@ -2873,6 +2945,7 @@
     },
     "No plan" : {
       "comment" : "日历日期无障碍：当天没有任务计划",
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -3352,6 +3425,7 @@
     },
     "Planned, not checked in" : {
       "comment" : "日历图例：当天有计划但未打卡",
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -4308,6 +4382,30 @@
         }
       }
     },
+    "Today's status is shown on the Plans page." : {
+      "comment" : "足印页选今天时的引导文案",
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le statut du jour est affiché sur la page Plans."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本日のステータスは「计划」ページに表示されます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天的状态请在计划页查看。"
+          }
+        }
+      }
+    },
     "total %lld" : {
       "comment" : "累计短句",
       "localizations" : {
@@ -4481,6 +4579,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "很难过"
+          }
+        }
+      }
+    },
+    "Has feeling record" : {
+      "comment" : "日历无障碍标签：当天只有感受记录",
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ressenti enregistré"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "感情の記録あり"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有感受记录"
           }
         }
       }

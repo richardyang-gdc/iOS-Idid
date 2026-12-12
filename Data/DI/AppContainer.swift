@@ -19,6 +19,7 @@ public final class AppContainer: Sendable {
     public let triggerPlan: TriggerPlanUseCase
     public let managePlan: ManagePlanUseCase
     public let clearRecords: ClearRecordsUseCase
+    public let clearEverything: ClearEverythingUseCase
 
     public init(
         planRepo: any PlanRepository,
@@ -66,6 +67,15 @@ public final class AppContainer: Sendable {
             activeStore: activeStore,
             runtimeRepo: runtimeRepo,
             recordRepo: recordRepo,
+            coordinator: coordinator,
+            clock: clock
+        )
+        self.clearEverything = ClearEverythingUseCase(
+            runtimeRepo: runtimeRepo,
+            recordRepo: recordRepo,
+            feelingRepo: feelingRepo,
+            planRepo: planRepo,
+            activeStore: activeStore,
             coordinator: coordinator,
             clock: clock
         )

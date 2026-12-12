@@ -78,6 +78,76 @@ public struct Plan: Identifiable, Codable, Sendable {
     }
 }
 
+/// 打卡当时的一个动作快照：不可变，改名/改目标都不影响已记录的足印。
+public struct ActionSnapshot: Codable, Sendable, Hashable {
+    public let actionID: String
+    public let actionName: String
+    public let kindRaw: String
+    /// nil = 无限动作，不参与完成度判定。
+    public let displayTotal: Int?
+
+    public init(
+        actionID: String,
+        actionName: String,
+        kindRaw: String,
+        displayTotal: Int?
+    ) {
+        self.actionID = actionID
+        self.actionName = actionName
+        self.kindRaw = kindRaw
+        self.displayTotal = displayTotal
+    }
+}
+
+/// 打卡当时的整份计划配置快照，是当天完成度判定的唯一依据。
+public struct PlanSnapshot: Codable, Sendable, Hashable {
+    public let planID: String
+    public let planName: String
+    public let capturedAt: Date
+    /// 该计划下所有 isEnabled && channel == .trigger 的动作。
+    public let actions: [ActionSnapshot]
+
+    public init(
+        planID: String,
+        planName: String,
+        capturedAt: Date,
+        actions: [ActionSnapshot]
+    ) {
+        self.planID = planID
+        self.planName = planName
+        self.capturedAt = capturedAt
+        self.actions = actions
+    }
+
+    /// 从当前计划定格一份快照。只在打卡时调用，之后不再随计划编辑变化。
+    public init(plan: Plan, at date: Date) {
+        self.init(
+            planID: plan.id,
+            planName: plan.name,
+            capturedAt: date,
+            actions: plan.actions.compactMap { action in
+                guard action.isEnabled, action.config.channel == .trigger else { return nil }
+                return ActionSnapshot(
+                    actionID: action.id,
+                    actionName: action.name,
+                    kindRaw: action.config.kind.rawValue,
+                    displayTotal: action.config.displayTotal
+                )
+            }
+        )
+    }
+
+    /// 有上限的动作清单；空 = 纯无限方案，不判完成。
+    var finiteActions: [ActionSnapshot] {
+        actions.filter { $0.displayTotal != nil }
+    }
+}
+
+/// 某一天的完成态。none = 当天无记录；full = 全部有上限动作达标；partial = 否则。
+public enum DayCompletion: String, Sendable, Hashable {
+    case none, partial, full
+}
+
 /// 一次动作执行的不可变记录；日历视图的数据源。
 public struct ExecutionRecord: Identifiable, Codable, Sendable, Hashable {
     public let id: String
@@ -97,6 +167,8 @@ public struct ExecutionRecord: Identifiable, Codable, Sendable, Hashable {
     public let sequence: Int?
     /// 执行时备注快照，历史详情可回看。
     public let note: String
+    /// 打卡当时的完整计划配置；完成度判定只依据它，不读当前计划。
+    public let planSnapshot: PlanSnapshot?
 
     public init(
         id: String = UUID().uuidString,
@@ -109,7 +181,8 @@ public struct ExecutionRecord: Identifiable, Codable, Sendable, Hashable {
         dayKey: String,
         delta: Int?,
         sequence: Int?,
-        note: String = ""
+        note: String = "",
+        planSnapshot: PlanSnapshot? = nil
     ) {
         self.id = id
         self.planID = planID
@@ -122,6 +195,7 @@ public struct ExecutionRecord: Identifiable, Codable, Sendable, Hashable {
         self.delta = delta
         self.sequence = sequence
         self.note = note
+        self.planSnapshot = planSnapshot
     }
 
     public var kind: ActionKind { ActionKind(rawValue: kindRaw) ?? .checkIn }
@@ -132,6 +206,37 @@ public struct ExecutionRecord: Identifiable, Codable, Sendable, Hashable {
             let value = record.kind == .counter ? max(0, record.delta ?? 0) : 1
             result[record.actionID, default: 0] += value
         }
+    }
+
+    /// 统一的完成度判定：主页与日历共用，口径一致。
+    /// - 目标依据记录自带的 `planSnapshot`，不读当前计划配置——历史不随编辑变化。
+    /// - 同一 plan 取当天最后一条记录的快照（一天内若改过配置，以最后一次为准）。
+    /// - 返回每个 planID 的完成态；无记录或无快照的 plan 不出现在结果里。
+    public static func completionByPlan(from records: [ExecutionRecord]) -> [String: DayCompletion] {
+        let grouped = Dictionary(grouping: records) { $0.planID }
+        var result: [String: DayCompletion] = [:]
+        for (planID, dayRecords) in grouped {
+            guard let snapshot = dayRecords.compactMap(\.planSnapshot).last else { continue }
+            let targets = snapshot.finiteActions
+            // 纯无限方案不判完成（与主页 isComplete 一致），记 partial 而非 full。
+            guard !targets.isEmpty else {
+                result[planID] = .partial
+                continue
+            }
+            let counters = counters(from: dayRecords)
+            let done = targets.allSatisfy { action in
+                (counters[action.actionID] ?? 0) >= (action.displayTotal ?? 0)
+            }
+            result[planID] = done ? .full : .partial
+        }
+        return result
+    }
+
+    /// 某天整体完成态：涉及的 plan 全部 full 才 full；有任一 partial 则 partial；无记录 none。
+    public static func dayCompletion(from records: [ExecutionRecord]) -> DayCompletion {
+        let byPlan = completionByPlan(from: records)
+        if byPlan.isEmpty { return .none }
+        return byPlan.values.allSatisfy { $0 == .full } ? .full : .partial
     }
 }
 
