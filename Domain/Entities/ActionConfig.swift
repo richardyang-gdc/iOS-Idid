@@ -22,6 +22,14 @@ public enum ActionKind: String, Codable, Sendable, CaseIterable {
     case checkIn, counter, reminder
 }
 
+/// 提醒相对被监视动作有效时段的时机基准。
+/// 单独作为 ActionInstance 的可选字段存储（见 reminderTiming），
+/// 老数据缺字段时按 .beforeEnd 处理，无需数据迁移。
+public enum ReminderTiming: String, Codable, Sendable, CaseIterable {
+    case afterStart   // 开始后 N 分钟
+    case beforeEnd    // 结束前 N 分钟（历史默认）
+}
+
 public enum ActionChannel: String, Codable, Sendable {
     /// 打卡、计数：按按钮时判定并执行。
     case trigger

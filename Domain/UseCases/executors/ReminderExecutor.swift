@@ -31,9 +31,11 @@ public struct ReminderExecutor: ScheduleAction, Sendable {
             return
         }
         guard let window = monitored.config.window else {
-            // 全天动作没有明确结束时刻，无法计算「结束前 N 分钟」，跳过。
+            // 全天动作没有明确的开始/结束时刻，无法按「开始后 / 结束前 N 分钟」计算，跳过。
             return
         }
+        // 时机基准：老数据缺 reminderTiming 时 resolvedReminderTiming 回退「结束前」。
+        let timing = action.resolvedReminderTiming
         let weekdays = monitored.config.weekdays
         // 文本优先级：提醒自身 > 被监视动作 > 方案 > 默认（方案名 · 动作名）。
         let text = ReminderTextResolver.resolve(plan: plan, monitored: monitored, reminder: action)
@@ -54,15 +56,23 @@ public struct ReminderExecutor: ScheduleAction, Sendable {
             }
             let dayKey = day.dayKey(calendar: calendar)
             if completedDayKeys.contains(dayKey) { continue }
-            guard let windowEnd = window.endDate(on: day, calendar: calendar),
-                  let fireDate = calendar.date(byAdding: .minute, value: -leadMinutes, to: windowEnd),
+            // 开始后 = 窗口开始 + N 分钟；结束前 = 窗口结束 − N 分钟。
+            let anchor: Date?
+            switch timing {
+            case .afterStart: anchor = window.startDate(on: day, calendar: calendar)
+            case .beforeEnd: anchor = window.endDate(on: day, calendar: calendar)
+            }
+            let offset = timing == .afterStart ? leadMinutes : -leadMinutes
+            guard let anchor,
+                  let fireDate = calendar.date(byAdding: .minute, value: offset, to: anchor),
                   fireDate > today else {
                 continue
             }
 
             let request = NotificationRequest(
                 identifier: Self.identifier(reminderID: action.id, dayKey: dayKey),
-                title: text,
+                // 标题固定用 App 名；内容才是定义文本，避免标题/内容两行重复。
+                title: "I did",
                 body: text,
                 fireDate: fireDate,
                 sound: sound
