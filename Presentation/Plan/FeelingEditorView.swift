@@ -3,8 +3,8 @@ import SwiftUI
 /// 当日「当下感受」编辑页。以 push 方式从历史页进入。
 /// - 顶部圆形：圆心实色 + 向外光晕，颜色随情绪值连续渐变（已授权自绘）。
 /// - 圆形下方情绪词：按五档跳变，跟随 `.primary`。
-/// - 系统 Slider：浅灰轨道 + 白色圆滑块，不随情绪变色、不吸附五档。
-/// - 右上角打勾保存；系统返回 / 左缘右划均不保存。
+/// - 系统 Slider：浅灰轨道 + 系统默认滑块，不随情绪变色、不吸附五档。
+/// - 文本可换行；右上角打勾保存，系统返回 / 左缘右划均不保存。
 struct FeelingEditorView: View {
     private let container: AppContainer
     private let dayKey: String
@@ -20,8 +20,16 @@ struct FeelingEditorView: View {
         self.container = container
         self.dayKey = dayKey
         self._moodValue = State(initialValue: existing?.moodValue ?? 0.5)
-        self._text = State(initialValue: existing?.text ?? "")
+        self._text = State(initialValue: DailyFeeling.truncatedText(existing?.text ?? ""))
         self.initialHadFeeling = existing != nil
+    }
+
+    /// 粘贴进来的内容在这一层统一截断到上限，输入时计数也会同步更新。
+    private var textBinding: Binding<String> {
+        Binding(
+            get: { text },
+            set: { text = DailyFeeling.truncatedText($0) }
+        )
     }
 
     var body: some View {
@@ -37,8 +45,20 @@ struct FeelingEditorView: View {
             }
 
             Section {
-                TextField(String(localized: "A thought about now (optional)"), text: $text)
-                    .textFieldStyle(.plain)
+                // 系统原生多行输入框：与计划/动作里的备注写法一致，允许手动换行。
+                VStack(alignment: .leading, spacing: 4) {
+                    TextField(String(localized: "A thought about now (optional)"), text: textBinding, axis: .vertical)
+                        .textFieldStyle(.plain)
+                        .lineLimit(3...8)
+
+                    // 计数放在输入框下方、框外右对齐，不占用输入区宽度。
+                    Text(verbatim: "(\(text.count) / \(DailyFeeling.maxTextLength))")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .accessibilityHidden(true)
+                }
             }
 
             if initialHadFeeling {
@@ -55,6 +75,7 @@ struct FeelingEditorView: View {
         .navigationTitle(String(localized: "How you feel"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            // 与其它页一致：系统对勾按钮，图标颜色由系统按主题渲染，不写死颜色。
             ToolbarItem(placement: .confirmationAction) {
                 Button {
                     Task { await save() }
@@ -64,7 +85,6 @@ struct FeelingEditorView: View {
                         .resizable()
                         .scaledToFit()
                         .frame(width: 20, height: 20)
-                        .foregroundStyle(Color.accentColor)
                 }
                 .accessibilityLabel(Text(String(localized: "Save")))
             }
@@ -110,8 +130,9 @@ struct FeelingEditorView: View {
 
     private var sliderRow: some View {
         VStack(spacing: 8) {
+            // 系统 Slider：tint 只改轨道填充色，把系统默认蓝色改成浅灰，不改白色 thumb。
+            // iOS 26 无改 thumb 形状的原生 API，thumb 保持系统样式。
             Slider(value: $moodValue, in: 0...1)
-                // 浅灰轨道：系统 tint 覆盖填充色；白色圆滑块由系统默认渲染。
                 .tint(Color(uiColor: .systemGray4))
             HStack {
                 Text(String(localized: "Very sad"))

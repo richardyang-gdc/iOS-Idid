@@ -110,6 +110,24 @@ final class FeelingTests: XCTestCase {
         XCTAssertEqual(feeling?.text, "second")
     }
 
+    func testFeelingTextTruncatesToMaxLength() {
+        let longText = String(repeating: "字", count: DailyFeeling.maxTextLength + 5)
+        let feeling = DailyFeeling(dayKey: "2026-12-09", moodValue: 0.5, text: longText)
+
+        XCTAssertEqual(feeling.text.count, DailyFeeling.maxTextLength)
+        XCTAssertEqual(feeling.text, String(longText.prefix(DailyFeeling.maxTextLength)))
+    }
+
+    func testFeelingPreservesMultilineText() async throws {
+        let store = try makeStore()
+        let day = "2026-12-08"
+        let text = "第一行\n第二行\n\n第四行"
+        try await store.save(DailyFeeling(dayKey: day, moodValue: 0.6, text: text))
+
+        let feeling = try await store.feeling(on: day)
+        XCTAssertEqual(feeling?.text, text, "多行文本与换行符应原样保留")
+    }
+
     func testFeelingDeleteRemovesWholeRow() async throws {
         let store = try makeStore()
         let day = "2026-12-07"

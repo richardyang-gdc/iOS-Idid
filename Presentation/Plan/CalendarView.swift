@@ -319,21 +319,20 @@ struct CalendarView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// 当天已有感受时显示一行摘要：情绪色小圆点 + 档位词 + 文本。
+    /// 当天已有感受时显示摘要：情绪色小圆点 + 档位词 + 文本（可换行完整显示，文本本身已是灰色小字，不再加前缀）。
     @ViewBuilder
     private var feelingSummary: some View {
         if let feeling {
             let hex = MoodPalette.interpolatedHex(at: feeling.moodValue)
-            HStack(spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Circle()
                     .fill(Color(hex: hex))
                     .frame(width: 10, height: 10)
                 Text(LocalizedStringKey(MoodBand(moodValue: feeling.moodValue).localizationKey))
                 if !feeling.text.isEmpty {
-                    Text("· \(feeling.text)")
+                    Text(feeling.text)
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                        .lineLimit(1)
                 }
             }
             .padding(.top, 4)
@@ -341,7 +340,7 @@ struct CalendarView: View {
         }
     }
 
-    /// 通栏入口按钮，点开 push 情绪页。
+    /// 通栏系统默认按钮，点开 push 情绪页；颜色由系统按主题渲染，不写死。
     private var recordFeelingButton: some View {
         Button {
             showFeelingEditor = true
@@ -375,8 +374,14 @@ struct CalendarView: View {
             .navigationTitle(String(localized: "Record detail"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(String(localized: "Done")) { selectedRecord = nil }
+                // 与其它页一致：左上角系统 X 关闭按钮，图标颜色由系统按主题渲染，不写死颜色。
+                ToolbarItem(placement: .cancellationAction) {
+                    Button {
+                        selectedRecord = nil
+                    } label: {
+                        Image(systemName: "xmark")
+                    }
+                    .accessibilityLabel(Text(String(localized: "Cancel")))
                 }
             }
         }

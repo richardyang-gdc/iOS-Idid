@@ -3,6 +3,9 @@ import Foundation
 /// 一天的「当下感受」。dayKey 是唯一键：一天最多一份。
 /// moodValue 是唯一真相源（0...1 连续值）；档位文案与颜色都从它派生，不单独存库。
 public struct DailyFeeling: Codable, Sendable, Hashable {
+    /// 「当下感受」文本上限，按用户可见字符（Character）计：中文一字、emoji 一个都算 1。
+    public static let maxTextLength = 200
+
     public let dayKey: String
     public var moodValue: Double
     public var text: String
@@ -17,8 +20,13 @@ public struct DailyFeeling: Codable, Sendable, Hashable {
         self.dayKey = dayKey
         // 裁剪到闭区间，仓库层不重复处理。
         self.moodValue = min(1, max(0, moodValue))
-        self.text = text
+        self.text = Self.truncatedText(text)
         self.updatedAt = updatedAt
+    }
+
+    /// 粘贴或程序写入时统一截断，避免 UI 与仓库层规则不一致。
+    public static func truncatedText(_ text: String) -> String {
+        String(text.prefix(maxTextLength))
     }
 }
 
