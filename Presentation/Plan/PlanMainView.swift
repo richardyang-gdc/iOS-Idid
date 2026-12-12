@@ -1,18 +1,5 @@
 import SwiftUI
 
-/// 列表行通用按压反馈：按下时显示浅色圆角底，让用户明确知道当前按的是哪一行。
-/// 主页计划名、主页动作行、计划设置页动作行共用，保证三处手感一致。
-struct RowPressButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .background(
-                RoundedRectangle(cornerRadius: 8)
-                    .fill(configuration.isPressed ? Color.accentColor.opacity(0.12) : Color.clear)
-            )
-            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
-    }
-}
-
 /// 「计划设置」sheet 的呈现目标。用单一 Identifiable 值直接驱动 sheet，
 /// 避免 showPlanEditor + editorIsNew 两个状态在同一点击中赋值时闭包读到旧值。
 private enum EditorTarget: Identifiable {
@@ -70,8 +57,7 @@ struct PlanMainView: View {
                     }
                 }
             }
-            // 底部悬浮 tab 会盖住内容，留出滚动空间；内联标题下再加一点顶部间距。
-            .contentMargins(.bottom, 92, for: .scrollContent)
+            // 系统原生 tab 自动管理底部安全区，无需手动留出悬浮 tab 空间。
             .navigationBarTitleDisplayMode(.inline)
             // 隐藏导航栏材质背景，让标题按钮悬浮在浅灰内容上（健康 App 风格）。
             .toolbarBackground(.hidden, for: .navigationBar)
@@ -144,17 +130,14 @@ struct PlanMainView: View {
         }
 
         ToolbarItem(placement: .topBarTrailing) {
+            // 系统原生工具栏按钮：只放普通图标，系统自动渲染圆形玻璃底+细边框，
+            // 图标颜色跟随主题。不加 .plain（会去掉系统底），不用 circle.fill（会双层圆）。
             Button {
                 editorTarget = .new
             } label: {
                 Image(systemName: "plus")
-                    .font(.footnote.weight(.semibold))
-                    // 无底色，加号用主色（浅色模式黑、深色模式白）。
-                    .foregroundStyle(.primary)
             }
-            .frame(width: 28, height: 28)
             .accessibilityLabel(Text(String(localized: "New plan")))
-            .buttonStyle(.plain)
         }
     }
 
@@ -174,11 +157,16 @@ struct PlanMainView: View {
                         .foregroundStyle(.secondary)
                     Spacer()
                 }
+                // 显式语义色覆盖系统 Button 的蓝色 tint：大字跟随主题（浅黑/深白），
+                // 小字 .secondary 在内部覆盖为灰。不写死颜色。
+                .foregroundStyle(.primary)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(RowPressButtonStyle())
             .accessibilityLabel(Text(viewModel.snapshot.plan?.name ?? ""))
             .accessibilityHint(Text(String(localized: "Plan settings")))
+            // .plain 去掉系统 List 按钮的蓝色 tint，让上面的语义色生效；
+            // 系统 List 行点击仍自带高亮反馈，不是自绘按压样式。
+            .buttonStyle(.plain)
 
             if !viewModel.snapshot.actions.isEmpty {
                 Divider()
@@ -199,12 +187,29 @@ struct PlanMainView: View {
             openAction(action.id)
         } label: {
             HStack {
+                // 完成标记放行首：固定 14pt 槽位，未完成也占位（仅隐藏对勾），
+                // 保证所有动作行的文字行首对齐。手绘对勾资源（无圆环），模板渲染为完成绿，
+                // 与足印详情页同款对勾一致；用系统语义色 .green 跟随深浅主题。
+                Image("DoneCheckmark")
+                    .renderingMode(.template)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 14, height: 14)
+                    .foregroundStyle(Color.green)
+                    .opacity(action.isDone ? 1 : 0)
+                    .accessibilityHidden(!action.isDone)
+                    .accessibilityLabel(Text(String(localized: "Completed")))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(action.name)
                         .font(.headline)
                     HStack(spacing: 6) {
                         if !action.note.isEmpty { Text(action.note) }
                         Text(action.timeWindowText)
+                        // 挂了至少一个提醒就显示铃铛；继承小字行的 .secondary 灰，跟随主题。
+                        if action.hasReminder {
+                            Image(systemName: "bell")
+                                .accessibilityLabel(Text(String(localized: "Reminder")))
+                        }
                     }
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -222,28 +227,23 @@ struct PlanMainView: View {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
-                if action.isDone {
-                    // 手绘对勾资源（无圆环），模板渲染染绿：深色模式可见，
-                    // 且保持「完成=绿」语义，与设置页的开关图标区分。
-                    Image("DoneCheckmark")
-                        .renderingMode(.template)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 14, height: 14)
-                        .foregroundStyle(.green)
-                        .accessibilityLabel(Text(String(localized: "Completed")))
-                }
             }
+            // 动作名跟随主题（浅黑/深白），小字 .secondary、计数 .secondary、
+            // 对勾 .green 在内部各自覆盖。
+            .foregroundStyle(.primary)
             .contentShape(Rectangle())
         }
-        .buttonStyle(RowPressButtonStyle())
+        // .plain 去掉系统 List 按钮的蓝色 tint，让上面的语义色生效；
+        // 系统 List 行点击仍自带高亮反馈，不是自绘按压样式。
+        .buttonStyle(.plain)
     }
 
     // MARK: - 操作块
 
     private var actionBlock: some View {
         VStack(alignment: .leading, spacing: 10) {
-            // 两个按钮严格等宽：自定义 capsule 背景 + frame(maxWidth:.infinity) 各占一半。
+            // 两个按钮严格等宽：系统原生 buttonStyle，各占一半。
+            // 用系统样式（不做自绘 Capsule/颜色/透明度），禁用态外观也由系统处理。
             HStack(spacing: 10) {
                 Button {
                     Task { await viewModel.trigger() }
@@ -251,37 +251,24 @@ struct PlanMainView: View {
                     HStack(spacing: 6) {
                         if viewModel.isBusy {
                             ProgressView()
-                        } else {
-                            Image(systemName: "checkmark.circle.fill")
                         }
                         Text(String(localized: "Record this time"))
                     }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity, minHeight: 32)
-                    .background(Color.accentColor, in: Capsule())
+                    .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.borderedProminent)
                 .disabled(viewModel.isBusy || viewModel.snapshot.plan == nil)
-                .opacity(viewModel.snapshot.plan == nil ? 0.5 : 1)
                 .frame(maxWidth: .infinity)
                 .accessibilityLabel(Text(String(localized: "Record this time")))
 
-                Button {
+                Button(role: .destructive) {
                     showClearConfirm = true
                 } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "xmark.circle")
-                        Text(String(localized: "Clear records"))
-                    }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.red)
-                    .frame(maxWidth: .infinity, minHeight: 32)
-                    .background(Color.red.opacity(0.12), in: Capsule())
+                    Text(String(localized: "Clear records"))
+                        .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.bordered)
                 .disabled(viewModel.isBusy || viewModel.snapshot.plan == nil)
-                .opacity(viewModel.snapshot.plan == nil ? 0.5 : 1)
                 .frame(maxWidth: .infinity)
             }
 

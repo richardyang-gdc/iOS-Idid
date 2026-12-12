@@ -106,6 +106,11 @@ public actor UserDefaultsPlanRepository:
         postChange()
     }
 
+    public func clearAllRecords() async throws {
+        defaults.removeObject(forKey: recordsKey)
+        postChange()
+    }
+
     // MARK: - Private
 
     private func persist(_ list: [Plan]) {

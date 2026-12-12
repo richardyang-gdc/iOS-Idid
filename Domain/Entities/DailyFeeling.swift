@@ -1,0 +1,111 @@
+import Foundation
+
+/// 一天的「当下感受」。dayKey 是唯一键：一天最多一份。
+/// moodValue 是唯一真相源（0...1 连续值）；档位文案与颜色都从它派生，不单独存库。
+public struct DailyFeeling: Codable, Sendable, Hashable {
+    /// 「当下感受」文本上限，按用户可见字符（Character）计：中文一字、emoji 一个都算 1。
+    public static let maxTextLength = 200
+
+    public let dayKey: String
+    public var moodValue: Double
+    public var text: String
+    public let updatedAt: Date
+
+    public init(
+        dayKey: String,
+        moodValue: Double,
+        text: String = "",
+        updatedAt: Date = Date()
+    ) {
+        self.dayKey = dayKey
+        // 裁剪到闭区间，仓库层不重复处理。
+        self.moodValue = min(1, max(0, moodValue))
+        self.text = Self.truncatedText(text)
+        self.updatedAt = updatedAt
+    }
+
+    /// 粘贴或程序写入时统一截断，避免 UI 与仓库层规则不一致。
+    public static func truncatedText(_ text: String) -> String {
+        String(text.prefix(maxTextLength))
+    }
+}
+
+/// 情绪档位：由 moodValue 按区间派生，文案用英文原句 key（与 xcstrings 一致）。
+public enum MoodBand: Sendable, Hashable {
+    case verySad
+    case sad
+    case neutral
+    case happy
+    case veryHappy
+
+    public init(moodValue: Double) {
+        switch moodValue {
+        case ..<0.2:  self = .verySad
+        case ..<0.4:  self = .sad
+        case ..<0.6:  self = .neutral
+        case ..<0.8:  self = .happy
+        default:      self = .veryHappy
+        }
+    }
+
+    /// 本地化 key，直接用英文原句，与 Localizable.xcstrings 保持一致。
+    public var localizationKey: String {
+        switch self {
+        case .verySad:   return "Very sad"
+        case .sad:       return "Sad"
+        case .neutral:   return "Neutral"
+        case .happy:     return "Happy"
+        case .veryHappy: return "Very happy"
+        }
+    }
+}
+
+/// 情绪档位对应的锚点色（低饱和柔和色）。存 HEX 字符串，展示层转成 Color。
+public enum MoodPalette {
+    /// 插值锚点：(位置, HEX)。位置从 0 到 1 递增。
+    public static let anchors: [(position: Double, hex: String)] = [
+        (0.00, "A08AA8"), // 灰紫 · 很难过
+        (0.25, "8FA6C4"), // 雾蓝 · 难过
+        (0.50, "8FC4BE"), // 雾青 · 平静
+        (0.75, "E6C98C"), // 柔黄 · 愉快
+        (1.00, "E8A47C"), // 柔橙 · 很愉快
+    ]
+
+    /// 在相邻锚点间做 RGB 线性插值，返回插值后的 HEX（大写 6 位）。
+    /// 用于圆形与其光晕；滑条轨道不受影响。
+    public static func interpolatedHex(at value: Double) -> String {
+        let v = min(1, max(0, value))
+        let points = anchors
+        if v <= points.first!.position { return points.first!.hex }
+        if v >= points.last!.position { return points.last!.hex }
+
+        for index in 0..<(points.count - 1) {
+            let lower = points[index]
+            let upper = points[index + 1]
+            if v >= lower.position && v <= upper.position {
+                let span = upper.position - lower.position
+                let t = span == 0 ? 0 : (v - lower.position) / span
+                let l = rgb(lower.hex)
+                let u = rgb(upper.hex)
+                let r = Int((Double(l.0) + Double(u.0 - l.0) * t).rounded())
+                let g = Int((Double(l.1) + Double(u.1 - l.1) * t).rounded())
+                let b = Int((Double(l.2) + Double(u.2 - l.2) * t).rounded())
+                return String(format: "%02X%02X%02X", r, g, b)
+            }
+        }
+        return points.last!.hex
+    }
+
+    /// HEX 字符串转 (r, g, b)，每个分量 0...255。
+    public static func rgb(_ hex: String) -> (Int, Int, Int) {
+        let cleaned = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+        guard cleaned.count == 6 else { return (0, 0, 0) }
+        var number: UInt64 = 0
+        guard Scanner(string: cleaned).scanHexInt64(&number) else { return (0, 0, 0) }
+        return (
+            Int((number >> 16) & 0xFF),
+            Int((number >> 8) & 0xFF),
+            Int(number & 0xFF)
+        )
+    }
+}

@@ -8,6 +8,8 @@ public final class AppContainer: Sendable {
     public let activeStore: any ActivePlanStore
     public let runtimeRepo: any ActionRuntimeRepository
     public let recordRepo: any ExecutionRecordRepository
+    /// 当日感受仓储。GRDB 与执行记录共用同一个 store 实例。
+    public let feelingRepo: any FeelingRepository
 
     public let scheduling: any NotificationScheduling
     public let registry: ActionExecutorRegistry
@@ -17,12 +19,14 @@ public final class AppContainer: Sendable {
     public let triggerPlan: TriggerPlanUseCase
     public let managePlan: ManagePlanUseCase
     public let clearRecords: ClearRecordsUseCase
+    public let clearEverything: ClearEverythingUseCase
 
     public init(
         planRepo: any PlanRepository,
         activeStore: any ActivePlanStore,
         runtimeRepo: any ActionRuntimeRepository,
         recordRepo: any ExecutionRecordRepository,
+        feelingRepo: any FeelingRepository,
         scheduling: any NotificationScheduling,
         clock: any ClockProviding = SystemClock()
     ) {
@@ -30,6 +34,7 @@ public final class AppContainer: Sendable {
         self.activeStore = activeStore
         self.runtimeRepo = runtimeRepo
         self.recordRepo = recordRepo
+        self.feelingRepo = feelingRepo
         self.scheduling = scheduling
 
         let registry = ActionExecutorRegistry([CheckInExecutor(), CounterExecutor()])
@@ -65,16 +70,40 @@ public final class AppContainer: Sendable {
             coordinator: coordinator,
             clock: clock
         )
+        self.clearEverything = ClearEverythingUseCase(
+            runtimeRepo: runtimeRepo,
+            recordRepo: recordRepo,
+            feelingRepo: feelingRepo,
+            planRepo: planRepo,
+            activeStore: activeStore,
+            coordinator: coordinator,
+            clock: clock
+        )
     }
 
     public convenience init() {
-        let store = UserDefaultsPlanRepository()
+        let userDefaults = UserDefaultsPlanRepository()
+        // 执行记录与感受统一落在 Application Support/idid.sqlite。
+        // 该目录在 App 沙盒内一定可写；建库/迁移失败属于严重错误，快速失败比静默丢历史安全。
+        let databaseURL = Self.databaseURL()
+        let grdb: GRDBStore
+        do {
+            grdb = try GRDBStore(dbURL: databaseURL)
+        } catch {
+            fatalError("无法初始化历史数据库 \(databaseURL.path): \(error)")
+        }
         self.init(
-            planRepo: store,
-            activeStore: store,
-            runtimeRepo: store,
-            recordRepo: store,
+            planRepo: userDefaults,
+            activeStore: userDefaults,
+            runtimeRepo: userDefaults,
+            recordRepo: grdb,
+            feelingRepo: grdb,
             scheduling: NotificationScheduler()
         )
+    }
+
+    private static func databaseURL() -> URL {
+        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        return support.appendingPathComponent("idid.sqlite")
     }
 }

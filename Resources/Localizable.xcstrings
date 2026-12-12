@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "" : {
+
+    },
     "%@ completed" : {
       "comment" : "灵动岛打卡成功反馈",
       "extractionState" : "manual",
@@ -170,6 +173,7 @@
     },
     "%lld – %lld" : {
       "comment" : "架构重构 UI 插值文案",
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -187,6 +191,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld – %lld"
+          }
+        }
+      }
+    },
+    "%lld %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld %2$@"
           }
         }
       }
@@ -378,8 +392,35 @@
         }
       }
     },
-    "1" : {
-
+    "A thought about now (optional)" : {
+      "comment" : "感受输入框占位",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A thought about now (optional)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une pensée pour maintenant (facultatif)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今の気持ち（任意）"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此刻的想法（可选）"
+          }
+        }
+      }
     },
     "Accumulate a value per trigger" : {
       "comment" : "架构重构新增文案",
@@ -668,6 +709,29 @@
         }
       }
     },
+    "After start" : {
+      "comment" : "提醒时机：有效时段开始后",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après le début"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開始後"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始后"
+          }
+        }
+      }
+    },
     "All day" : {
       "comment" : "架构重构新增文案",
       "localizations" : {
@@ -734,6 +798,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "基本信息"
+          }
+        }
+      }
+    },
+    "Before end" : {
+      "comment" : "提醒时机：有效时段结束前",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avant la fin"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "終了前"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "结束前"
           }
         }
       }
@@ -833,6 +920,77 @@
         }
       }
     },
+    "Choose year and month" : {
+      "comment" : "足印页日历标题的无障碍提示",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir l’année et le mois"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年と月を選択"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择年份和月份"
+          }
+        }
+      }
+    },
+    "Clear" : {
+      "comment" : "清空确认按钮",
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "消去"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清空"
+          }
+        }
+      }
+    },
+    "Clear all footprint records?" : {
+      "comment" : "清空足印确认正文",
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer tous les enregistrements d'empreintes ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての足跡の記録を消去しますか？"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除所有历史足印的所有记录？"
+          }
+        }
+      }
+    },
     "Clear all records for today across all plans?" : {
       "comment" : "底部三 tab 与方案管理",
       "localizations" : {
@@ -924,6 +1082,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在 %@ 清空当前场景"
+          }
+        }
+      }
+    },
+    "Clear feeling" : {
+      "comment" : "清除当日感受按钮",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear feeling"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer le ressenti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "気持ちを消去"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除感受"
+          }
+        }
+      }
+    },
+    "Clear footprints" : {
+      "comment" : "足印页右上角清空按钮与确认标题",
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer les empreintes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "足跡を消去"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清空足印"
           }
         }
       }
@@ -1074,6 +1286,7 @@
     },
     "Collapsed" : {
       "comment" : "提醒行无障碍状态",
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -1380,6 +1593,7 @@
     },
     "Delete reminder" : {
       "comment" : "动作内嵌提醒",
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -1665,8 +1879,32 @@
         }
       }
     },
+    "Each reminder fires at the chosen time relative to the action's window." : {
+      "comment" : "提醒区脚注：支持开始后/结束前",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque rappel se déclenche à l'heure choisie par rapport à la plage de l'action."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各リマインダーは、アクションの期間に対して選択した時刻に通知されます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每条提醒在相对动作时段所选的时刻触发。"
+          }
+        }
+      }
+    },
     "Each reminder notifies before this action's window ends." : {
       "comment" : "动作内嵌提醒",
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -1732,6 +1970,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "编辑动作"
+          }
+        }
+      }
+    },
+    "Edit how you feel" : {
+      "comment" : "已有感受时的编辑入口",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit how you feel"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier votre ressenti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今の気持ちを編集"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑当下感受"
           }
         }
       }
@@ -1910,6 +2178,7 @@
     },
     "Expanded" : {
       "comment" : "提醒行无障碍状态",
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -1977,6 +2246,36 @@
         }
       }
     },
+    "Happy" : {
+      "comment" : "情绪档位",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Happy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heureux"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "楽しい"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "愉快"
+          }
+        }
+      }
+    },
     "History" : {
       "comment" : "架构重构新增文案",
       "extractionState" : "stale",
@@ -1997,6 +2296,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "历史"
+          }
+        }
+      }
+    },
+    "How you feel" : {
+      "comment" : "情绪页标题",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How you feel"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre ressenti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今の気持ち"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当下感受"
           }
         }
       }
@@ -2093,6 +2422,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "提前量"
+          }
+        }
+      }
+    },
+    "Leave empty for default: %@" : {
+      "comment" : "提醒文本占位",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laissez vide pour la valeur par défaut : %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空欄でデフォルト: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "留空默认：%@"
           }
         }
       }
@@ -2389,6 +2741,66 @@
         }
       }
     },
+    "Name not recorded" : {
+      "comment" : "迁移旧记录的计划名占位",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name not recorded"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom non enregistré"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名称未記録"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名称未记录"
+          }
+        }
+      }
+    },
+    "Neutral" : {
+      "comment" : "情绪档位",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neutral"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neutre"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平静"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平静"
+          }
+        }
+      }
+    },
     "New" : {
       "comment" : "新建按钮",
       "extractionState" : "manual",
@@ -2527,6 +2939,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不会排程任何通知。"
+          }
+        }
+      }
+    },
+    "No plan" : {
+      "comment" : "日历日期无障碍：当天没有任务计划",
+      "extractionState" : "stale",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun programme"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予定なし"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无计划"
           }
         }
       }
@@ -2728,6 +3164,7 @@
     },
     "Notify %lld min before end" : {
       "comment" : "提醒摘要",
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -2775,6 +3212,7 @@
     },
     "Notify before window ends" : {
       "comment" : "架构重构新增文案",
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -2798,6 +3236,7 @@
     },
     "Off" : {
       "comment" : "架构重构新增文案",
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -2869,6 +3308,7 @@
     },
     "Optional, leave empty for default" : {
       "comment" : "架构重构新增文案",
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -2983,6 +3423,30 @@
         }
       }
     },
+    "Planned, not checked in" : {
+      "comment" : "日历图例：当天有计划但未打卡",
+      "extractionState" : "stale",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prévu, non effectué"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予定あり・未記録"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有计划未打卡"
+          }
+        }
+      }
+    },
     "Plans" : {
       "comment" : "底部 tab：计划（与主页标题「我的计划」一致）",
       "localizations" : {
@@ -3049,6 +3513,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "记录详情"
+          }
+        }
+      }
+    },
+    "Record how you feel now" : {
+      "comment" : "历史页记录当下感受入口",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record how you feel now"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notez ce que vous ressentez"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今の気持ちを記録"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记录当下感受"
           }
         }
       }
@@ -3218,6 +3712,29 @@
         }
       }
     },
+    "Reminder text" : {
+      "comment" : "提醒自定义文本二级页标题与字段",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texte du rappel"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リマインダー文本"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提醒文本"
+          }
+        }
+      }
+    },
     "Reminders" : {
       "comment" : "动作内嵌提醒",
       "localizations" : {
@@ -3356,6 +3873,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今天完成 %lld 轮，不限轮数"
+          }
+        }
+      }
+    },
+    "Sad" : {
+      "comment" : "情绪档位",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Triste"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "悲しい"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "难过"
           }
         }
       }
@@ -3835,6 +4382,30 @@
         }
       }
     },
+    "Today's status is shown on the Plans page." : {
+      "comment" : "足印页选今天时的引导文案",
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le statut du jour est affiché sur la page Plans."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本日のステータスは「计划」ページに表示されます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天的状态请在计划页查看。"
+          }
+        }
+      }
+    },
     "total %lld" : {
       "comment" : "累计短句",
       "localizations" : {
@@ -3948,6 +4519,90 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "有效时段"
+          }
+        }
+      }
+    },
+    "Very happy" : {
+      "comment" : "情绪档位",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Very happy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Très heureux"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "とても楽しい"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "很愉快"
+          }
+        }
+      }
+    },
+    "Very sad" : {
+      "comment" : "情绪档位",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Very sad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Très triste"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "とても悲しい"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "很难过"
+          }
+        }
+      }
+    },
+    "Has feeling record" : {
+      "comment" : "日历无障碍标签：当天只有感受记录",
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ressenti enregistré"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "感情の記録あり"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有感受记录"
           }
         }
       }

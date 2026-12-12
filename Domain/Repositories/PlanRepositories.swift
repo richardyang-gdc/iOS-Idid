@@ -27,4 +27,17 @@ public protocol ExecutionRecordRepository: Sendable {
     /// 全量记录，供协调器统计「哪些动作哪天已完成」。
     func allRecords() async throws -> [ExecutionRecord]
     func clear(dayKey: String) async throws
+    /// 清空全部执行记录（「清空足印」，开发阶段测试用）。
+    func clearAllRecords() async throws
+}
+
+/// 当日感受的持久化抽象。一天最多一份，save 为 upsert（同 dayKey 覆盖）。
+public protocol FeelingRepository: Sendable {
+    func feeling(on dayKey: String) async throws -> DailyFeeling?
+    /// 全部感受，供日历给「仅有感受」的日期上色。
+    func allFeelings() async throws -> [DailyFeeling]
+    func save(_ feeling: DailyFeeling) async throws
+    func delete(dayKey: String) async throws
+    /// 清空全部当日感受（「清空足印」，开发阶段测试用）。
+    func clearAllFeelings() async throws
 }
