@@ -9,6 +9,9 @@ public struct ActionInstance: Identifiable, Codable, Sendable {
     public var config: ActionConfig
     /// 动作级提醒文本，nil/空白 = 未定义。
     public var reminderText: String?
+    /// 提醒时机基准：相对有效时段的开始后 / 结束前。
+    /// 可选以兼容老数据——缺失时按 .beforeEnd（历史唯一行为）处理。
+    public var reminderTiming: ReminderTiming?
     public var isEnabled: Bool
 
     public init(
@@ -17,6 +20,7 @@ public struct ActionInstance: Identifiable, Codable, Sendable {
         note: String = "",
         config: ActionConfig = ActionConfig(),
         reminderText: String? = nil,
+        reminderTiming: ReminderTiming? = nil,
         isEnabled: Bool = true
     ) {
         self.id = id
@@ -24,7 +28,13 @@ public struct ActionInstance: Identifiable, Codable, Sendable {
         self.note = note
         self.config = config
         self.reminderText = reminderText
+        self.reminderTiming = reminderTiming
         self.isEnabled = isEnabled
+    }
+
+    /// 解析后的提醒时机；老数据缺字段时回退「结束前」。
+    public var resolvedReminderTiming: ReminderTiming {
+        reminderTiming ?? .beforeEnd
     }
 }
 

@@ -65,7 +65,11 @@ struct PlanEditorView: View {
                         showNewAction = true
                     } label: {
                         Label(String(localized: "Add action"), systemImage: "plus")
+                            .foregroundStyle(.primary)
                     }
+                    // 系统 List 的 Button 会在外层套蓝色 tint，盖掉 label 的语义色；
+                    // .plain 拆掉该层，让 .primary 生效（浅黑深白、跟随主题）。
+                    .buttonStyle(.plain)
                 }
 
                 if !isNew {
@@ -99,6 +103,8 @@ struct PlanEditorView: View {
                         Image(systemName: "checkmark")
                     }
                     .accessibilityLabel(Text(String(localized: "Save")))
+                    // 计划名为空（含纯空格）不可保存；与动作设置页的保存规则一致。
+                    .disabled((draft?.name.trimmingCharacters(in: .whitespaces).isEmpty ?? true))
                 }
             }
             .sheet(item: $editingAction) { action in

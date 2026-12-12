@@ -24,7 +24,8 @@ struct ActionEditorView: View {
     @State private var weekdays: Set<Weekday>
     @State private var isEnabled: Bool
     @State private var reminders: [ReminderDraft]
-    @State private var expandedReminderID: String?
+    /// 点提醒行进入二级页编辑自定义文本（文本保留，但不占主行空间）。
+    @State private var editingTextID: String?
 
     init(
         action: ActionInstance?,
@@ -71,16 +72,15 @@ struct ActionEditorView: View {
                       target == action.id else { return nil }
                 return ReminderDraft(
                     id: other.id,
+                    timing: other.resolvedReminderTiming,
                     leadMinutes: lead,
-                    text: other.reminderText ?? "",
-                    isEnabled: other.isEnabled
+                    text: other.reminderText ?? ""
                 )
             }
             _reminders = State(initialValue: drafts)
         } else {
             _reminders = State(initialValue: [])
         }
-        _expandedReminderID = State(initialValue: nil)
     }
 
     var body: some View {
@@ -115,6 +115,7 @@ struct ActionEditorView: View {
 
                 Section(String(localized: "State")) {
                     Toggle(String(localized: "Enabled"), isOn: $isEnabled)
+                        .tint(.accentColor) // 开启态主题蓝（系统强调色），关闭态系统原生灰。
                 }
             }
             .navigationTitle(String(localized: "Action settings"))
@@ -140,6 +141,10 @@ struct ActionEditorView: View {
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
+            // 点提醒行的文本图标进入二级页编辑自定义文本。
+            .navigationDestination(item: $editingTextID) { id in
+                reminderTextEditor(id)
+            }
         }
     }
 
@@ -159,8 +164,9 @@ struct ActionEditorView: View {
                 : String(localized: "Upper limit")) {
                 HStack(spacing: 12) {
                     Button { stepTotal(by: -1) } label: {
-                        Image(systemName: "minus.circle.fill").font(.title2)
+                        Image(systemName: "minus")
                     }
+                    .tint(.primary)
                     .buttonStyle(.borderless)
                     .disabled(totalValue == 0)
                     .accessibilityLabel(Text(String(localized: "Decrease rounds")))
@@ -175,8 +181,9 @@ struct ActionEditorView: View {
                         }
 
                     Button { stepTotal(by: 1) } label: {
-                        Image(systemName: "plus.circle.fill").font(.title2)
+                        Image(systemName: "plus")
                     }
+                    .tint(.primary)
                     .buttonStyle(.borderless)
                     .accessibilityLabel(Text(String(localized: "Increase rounds")))
                 }
@@ -192,6 +199,7 @@ struct ActionEditorView: View {
     private var windowSection: some View {
         Section(String(localized: "Valid Time Window")) {
             Toggle(String(localized: "Only within the time window"), isOn: $windowEnabled)
+                .tint(.accentColor) // 开启态主题蓝（系统强调色），关闭态系统原生灰。
                 .onChange(of: windowEnabled) { _, enabled in
                     // 关掉时段就失去触发时刻，同步清掉提醒草稿，避免留下永不触发的死提醒。
                     if !enabled { reminders.removeAll() }
@@ -231,7 +239,8 @@ struct ActionEditorView: View {
                     selected ? Color.accentColor : Color.secondary.opacity(0.15),
                     in: Capsule()
                 )
-                .foregroundStyle(selected ? Color.white : Color.primary)
+                // 选中=主题蓝底（与 Toggle 开启态同色）+ 反色字；未选中=主题主色字。语义色跟随主题。
+                .foregroundStyle(selected ? Color(uiColor: .systemBackground) : Color.primary)
         }
         .buttonStyle(.borderless)
         .accessibilityLabel(Text(day.fullLabel))
@@ -259,12 +268,23 @@ struct ActionEditorView: View {
             if windowEnabled {
                 ForEach(reminders) { reminder in
                     reminderRow(reminder)
+                        // 左滑删除（系统原生 swipeActions）。
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            Button(role: .destructive) {
+                                removeReminder(id: reminder.id)
+                            } label: {
+                                Image(systemName: "trash")
+                            }
+                        }
                 }
                 Button {
                     addReminder()
                 } label: {
-                    Label(String(localized: "Add reminder"), systemImage: "plus.circle")
+                    Label(String(localized: "Add reminder"), systemImage: "plus")
+                        .foregroundStyle(.primary)
                 }
+                // .plain 拆掉 List 外层蓝色 tint，让 .primary 跟随主题生效。
+                .buttonStyle(.plain)
             } else {
                 Text(String(localized: "Enable a valid time window first to set a reminder."))
                     .font(.caption)
@@ -274,107 +294,111 @@ struct ActionEditorView: View {
             Text(String(localized: "Reminders"))
         } footer: {
             if windowEnabled {
-                Text(String(localized: "Each reminder notifies before this action's window ends."))
+                Text(String(localized: "Each reminder fires at the chosen time relative to the action's window."))
                     .font(.caption)
             }
         }
     }
 
-    @ViewBuilder
+    /// 单条提醒：一行放「时机下拉 + 分钟下拉 + 启用开关」，点箭头进二级页编辑文本。
     private func reminderRow(_ reminder: ReminderDraft) -> some View {
-        let expanded = expandedReminderID == reminder.id
-        VStack(alignment: .leading, spacing: 8) {
+        HStack(spacing: 8) {
+            // 系统原生 Picker（.menu 下拉），和动作类型选择同源，只放图标不写死颜色。
+            // .menu 下拉默认用蓝色 tint；.tint(.primary) 让文字跟随主题（浅黑深白）。
+            Picker("", selection: binding(timingFor: reminder.id)) {
+                Text(String(localized: "After start")).tag(ReminderTiming.afterStart)
+                Text(String(localized: "Before end")).tag(ReminderTiming.beforeEnd)
+            }
+            .pickerStyle(.menu)
+            .labelsHidden()
+            .tint(.primary)
+            .frame(minWidth: 0)
+
+            Picker("", selection: binding(for: reminder.id)) {
+                ForEach([0, 5, 10, 15, 30], id: \.self) { minute in
+                    Text(String(format: NSLocalizedString("%lld min", comment: "分钟"), minute)).tag(minute)
+                }
+            }
+            .pickerStyle(.menu)
+            .labelsHidden()
+            .tint(.primary)
+            .frame(minWidth: 0)
+
+            Spacer(minLength: 4)
+
+            // 进二级页编辑自定义文本：有文本时用实心气泡图标提示，否则空心。
             Button {
-                withAnimation(.easeInOut(duration: 0.2)) {
-                    expandedReminderID = expanded ? nil : reminder.id
-                }
+                editingTextID = reminder.id
             } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: expanded ? "chevron.down" : "chevron.right")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Text(reminderSummary(reminder))
-                        .foregroundStyle(.primary)
-                    Spacer()
-                    if !reminder.isEnabled {
-                        Text(String(localized: "Off"))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .contentShape(Rectangle())
+                Image(systemName: reminder.text.isEmpty ? "bubble" : "bubble.fill")
+                    .foregroundStyle(.secondary)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(Text(reminderSummary(reminder)))
-            .accessibilityValue(Text(expanded
-                ? String(localized: "Expanded")
-                : String(localized: "Collapsed")))
-
-            if expanded {
-                Picker(String(localized: "Notify before window ends"), selection: binding(for: reminder.id)) {
-                    ForEach([5, 10, 15, 30], id: \.self) { minute in
-                        Text(String(format: NSLocalizedString("%lld min", comment: "分钟"), minute)).tag(minute)
-                    }
-                }
-                .pickerStyle(.segmented)
-
-                Toggle(String(localized: "Enabled"), isOn: binding(enabledFor: reminder.id))
-                    .onChange(of: enabledValue(for: reminder.id)) { _, enabled in
-                        // 授权在用户打开提醒开关的当下申请，不在启动时申请。
-                        if enabled {
-                            Task { _ = await container.scheduling.requestAuthorization() }
-                        }
-                    }
-
-                TextField(String(localized: "Optional, leave empty for default"), text: binding(textFor: reminder.id))
-
-                Button(role: .destructive) {
-                    removeReminder(id: reminder.id)
-                } label: {
-                    Label(String(localized: "Delete reminder"), systemImage: "trash")
-                }
-                .font(.caption)
-            }
+            .accessibilityLabel(Text(String(localized: "Reminder text")))
         }
-        .padding(.vertical, 4)
     }
 
-    private func reminderSummary(_ reminder: ReminderDraft) -> String {
-        String(format: NSLocalizedString("Notify %lld min before end", comment: "提醒摘要"), reminder.leadMinutes)
+    /// 二级页：编辑该条提醒的自定义文本；存回草稿，保存动作统一落盘。
+    @ViewBuilder
+    private func reminderTextEditor(_ id: String) -> some View {
+        if let reminder = reminders.first(where: { $0.id == id }) {
+            Form {
+                Section(String(localized: "Reminder text")) {
+                    TextField(
+                        // 留空走默认：把通知实际会用的文案作为占位提示，不写进草稿。
+                        String(format: NSLocalizedString("Leave empty for default: %@", comment: "提醒文本占位"), defaultReminderText),
+                        text: binding(textFor: reminder.id),
+                        axis: .vertical
+                    )
+                    .lineLimit(1...3)
+                }
+            }
+            .navigationTitle(String(localized: "Reminder"))
+            .navigationBarTitleDisplayMode(.inline)
+        }
+    }
+
+    /// 提醒留空时的默认文本：与通知实际文案同一条覆盖链，用作 TextField 占位提示。
+    private var defaultReminderText: String {
+        if let action = original {
+            return ReminderTextResolver.resolve(plan: plan, monitored: action)
+        }
+        // 新建动作：动作名取当前输入框的实时值。
+        let monitored = ActionInstance(name: name, config: .checkIn(targetRounds: 1, window: nil, weekdays: []))
+        return ReminderTextResolver.resolve(plan: plan, monitored: monitored)
     }
 
     private func addReminder() {
         let draft = ReminderDraft(
             id: UUID().uuidString,
-            leadMinutes: 15,
-            text: "",
-            isEnabled: true
+            timing: .afterStart,
+            leadMinutes: 0,
+            text: ""
         )
         reminders.append(draft)
-        expandedReminderID = draft.id
         Task { _ = await container.scheduling.requestAuthorization() }
     }
 
     private func removeReminder(id: String) {
         reminders.removeAll { $0.id == id }
-        if expandedReminderID == id { expandedReminderID = nil }
+        if editingTextID == id { editingTextID = nil }
     }
 
     private func index(of id: String) -> Int? {
         reminders.firstIndex { $0.id == id }
     }
 
+    private func binding(timingFor id: String) -> Binding<ReminderTiming> {
+        Binding(
+            get: { reminders.first { $0.id == id }?.timing ?? .beforeEnd },
+            set: { value in if let i = index(of: id) { reminders[i].timing = value } }
+        )
+    }
+
     private func binding(for id: String) -> Binding<Int> {
         Binding(
             get: { reminders.first { $0.id == id }?.leadMinutes ?? 15 },
             set: { value in if let i = index(of: id) { reminders[i].leadMinutes = value } }
-        )
-    }
-
-    private func binding(enabledFor id: String) -> Binding<Bool> {
-        Binding(
-            get: { reminders.first { $0.id == id }?.isEnabled ?? false },
-            set: { value in if let i = index(of: id) { reminders[i].isEnabled = value } }
         )
     }
 
@@ -385,15 +409,11 @@ struct ActionEditorView: View {
         )
     }
 
-    private func enabledValue(for id: String) -> Bool {
-        reminders.first { $0.id == id }?.isEnabled ?? false
-    }
-
     // MARK: - 保存
 
     private func save() async {
         let (trigger, reminderActions) = buildActions()
-        if windowEnabled && reminders.contains(where: { $0.isEnabled }) {
+        if windowEnabled && !reminders.isEmpty {
             await container.scheduling.requestAuthorization()
         }
         // 回写上层草稿；落盘统一由「方案设置」的保存动作完成。
@@ -439,7 +459,9 @@ struct ActionEditorView: View {
                     name: "\(trigger.name) · \(String(localized: "Reminder"))",
                     config: .reminder(targetActionID: actionID, leadMinutes: draft.leadMinutes, sound: nil),
                     reminderText: draft.text.isEmpty ? nil : draft.text,
-                    isEnabled: draft.isEnabled
+                    reminderTiming: draft.timing,
+                    // 提醒不再有独立启用开关：存在即启用，取消靠左滑删除。
+                    isEnabled: true
                 )
                 reminderActions.append(reminder)
             }
@@ -466,7 +488,7 @@ struct ActionEditorView: View {
 
 private struct ReminderDraft: Identifiable {
     let id: String
+    var timing: ReminderTiming
     var leadMinutes: Int
     var text: String
-    var isEnabled: Bool
 }

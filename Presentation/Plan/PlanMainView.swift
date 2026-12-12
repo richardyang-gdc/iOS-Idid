@@ -187,6 +187,17 @@ struct PlanMainView: View {
             openAction(action.id)
         } label: {
             HStack {
+                // 完成标记放行首：固定 14pt 槽位，未完成也占位（仅隐藏对勾），
+                // 保证所有动作行的文字行首对齐。手绘对勾资源（无圆环），模板渲染为主题蓝。
+                Image("DoneCheckmark")
+                    .renderingMode(.template)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 14, height: 14)
+                    .foregroundStyle(Color.accentColor)
+                    .opacity(action.isDone ? 1 : 0)
+                    .accessibilityHidden(!action.isDone)
+                    .accessibilityLabel(Text(String(localized: "Completed")))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(action.name)
                         .font(.headline)
@@ -215,20 +226,9 @@ struct PlanMainView: View {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
-                if action.isDone {
-                    // 手绘对勾资源（无圆环），模板渲染染绿：深色模式可见，
-                    // 且保持「完成=绿」语义，与设置页的开关图标区分。
-                    Image("DoneCheckmark")
-                        .renderingMode(.template)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 14, height: 14)
-                        .foregroundStyle(.green)
-                        .accessibilityLabel(Text(String(localized: "Completed")))
-                }
             }
             // 动作名跟随主题（浅黑/深白），小字 .secondary、计数 .secondary、
-            // 对勾 .green 在内部各自覆盖。
+            // 对勾 .accentColor 在内部各自覆盖。
             .foregroundStyle(.primary)
             .contentShape(Rectangle())
         }
@@ -250,8 +250,6 @@ struct PlanMainView: View {
                     HStack(spacing: 6) {
                         if viewModel.isBusy {
                             ProgressView()
-                        } else {
-                            Image(systemName: "checkmark.circle.fill")
                         }
                         Text(String(localized: "Record this time"))
                     }
@@ -265,11 +263,8 @@ struct PlanMainView: View {
                 Button(role: .destructive) {
                     showClearConfirm = true
                 } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "xmark.circle")
-                        Text(String(localized: "Clear records"))
-                    }
-                    .frame(maxWidth: .infinity)
+                    Text(String(localized: "Clear records"))
+                        .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
                 .disabled(viewModel.isBusy || viewModel.snapshot.plan == nil)

@@ -326,4 +326,72 @@ final class PlanTests: XCTestCase {
         XCTAssertEqual(reminderIDs.count, 4)
         XCTAssertEqual(Set(reminderIDs).count, 4)
     }
+
+    // 时机基准：开始后 = 窗口开始 + N 分钟；结束前 = 窗口结束 − N 分钟。
+    func testReminderTimingAfterStartAndBeforeEnd() async throws {
+        let window = TimeWindow(startHour: 8, startMinute: 0, endHour: 9, endMinute: 0)!
+
+        func fireDate(timing: ReminderTiming?) async -> Date? {
+            let scheduler = RecordingScheduler()
+            let trigger = ActionInstance(
+                name: "A", config: .checkIn(targetRounds: 1, window: window, weekdays: [])
+            )
+            let reminder = ActionInstance(
+                name: "R",
+                config: .reminder(targetActionID: trigger.id, leadMinutes: 15, sound: nil),
+                reminderTiming: timing
+            )
+            let plan = Plan(name: "P", actions: [trigger, reminder])
+            let context = TriggerContext(now: date(0, 1), calendar: FixedClock(now: date(0, 1)).calendar)
+            try? await ReminderExecutor().reschedule(
+                plan: plan, action: reminder, scheduling: scheduler,
+                context: context, completedDayKeys: [], capacity: 1
+            )
+            let requests = await scheduler.scheduled
+            return requests.first?.fireDate
+        }
+
+        let afterStart = await fireDate(timing: .afterStart)
+        let beforeEnd = await fireDate(timing: .beforeEnd)
+        let legacy = await fireDate(timing: nil)
+        // 开始后 15 分钟 → 08:15
+        XCTAssertEqual(afterStart, date(8, 15))
+        // 结束前 15 分钟 → 08:45
+        XCTAssertEqual(beforeEnd, date(8, 45))
+        // 老数据缺字段 → 回退结束前 08:45
+        XCTAssertEqual(legacy, date(8, 45))
+    }
+
+    // 通知标题固定 App 名，内容才是定义文本，不出现两行重复。
+    func testReminderNotificationTitleAndBody() async throws {
+        let scheduler = RecordingScheduler()
+        let window = TimeWindow(startHour: 8, startMinute: 0, endHour: 9, endMinute: 0)!
+        let trigger = ActionInstance(
+            name: "A", config: .checkIn(targetRounds: 1, window: window, weekdays: [])
+        )
+        let reminder = ActionInstance(
+            name: "R",
+            config: .reminder(targetActionID: trigger.id, leadMinutes: 15, sound: nil),
+            reminderText: "Time to read"
+        )
+        let plan = Plan(name: "P", actions: [trigger, reminder])
+        let context = TriggerContext(now: date(0, 1), calendar: FixedClock(now: date(0, 1)).calendar)
+        try await ReminderExecutor().reschedule(
+            plan: plan, action: reminder, scheduling: scheduler,
+            context: context, completedDayKeys: [], capacity: 1
+        )
+        let requests = await scheduler.scheduled
+        XCTAssertEqual(requests.first?.title, "I did")
+        XCTAssertEqual(requests.first?.body, "Time to read")
+    }
+
+    // 老数据 JSON 无 reminderTiming 字段时必须能解码，并按「结束前」回退。
+    func testLegacyReminderWithoutTimingDecodes() throws {
+        let json = """
+        {"id":"a","name":"R","note":"","config":{"reminder":{"targetActionID":"t","leadMinutes":10}},"isEnabled":true}
+        """.data(using: .utf8)!
+        let action = try JSONDecoder().decode(ActionInstance.self, from: json)
+        XCTAssertNil(action.reminderTiming)
+        XCTAssertEqual(action.resolvedReminderTiming, .beforeEnd)
+    }
 }

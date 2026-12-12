@@ -93,6 +93,15 @@ public struct TimeWindow: Codable, Hashable, Sendable {
         components.second = 0
         return calendar.date(from: components)
     }
+
+    /// 窗口开始时刻（当天）。供提醒计算「开始后 N 分钟」。
+    public func startDate(on date: Date, calendar: Calendar) -> Date? {
+        var components = calendar.dateComponents([.year, .month, .day], from: date)
+        components.hour = startMinutes / 60
+        components.minute = startMinutes % 60
+        components.second = 0
+        return calendar.date(from: components)
+    }
 }
 
 public extension Date {

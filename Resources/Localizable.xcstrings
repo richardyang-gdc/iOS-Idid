@@ -1,3958 +1,4082 @@
 {
-  "sourceLanguage" : "en",
-  "strings" : {
-    "%@ completed" : {
-      "comment" : "灵动岛打卡成功反馈",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ terminé"
+  "sourceLanguage": "en",
+  "strings": {
+    "": {},
+    "%@ completed": {
+      "comment": "灵动岛打卡成功反馈",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ terminé"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 完了"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 完了"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@已完成"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@已完成"
           }
         }
       }
     },
-    "%@ round %lld" : {
-      "comment" : "灵动岛未完成打卡反馈：场景名 + 第N轮",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ — tour %lld"
+    "%@ round %lld": {
+      "comment": "灵动岛未完成打卡反馈：场景名 + 第N轮",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ — tour %lld"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 第 %lld 回"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 第 %lld 回"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 第 %lld 轮"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 第 %lld 轮"
           }
         }
       }
     },
-    "%@ round %lld done." : {
-      "comment" : "快捷指令返回值",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ — tour %lld enregistré."
+    "%@ round %lld done.": {
+      "comment": "快捷指令返回值",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ — tour %lld enregistré."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ の第 %lld 回を記録しました。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ の第 %lld 回を記録しました。"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 第 %lld 轮已完成。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 第 %lld 轮已完成。"
           }
         }
       }
     },
-    "%@ round %lld recorded." : {
-      "comment" : "手动触发后的轻提示",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ — tour %lld enregistré."
+    "%@ round %lld recorded.": {
+      "comment": "手动触发后的轻提示",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ — tour %lld enregistré."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ の第 %lld 回を記録しました。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ の第 %lld 回を記録しました。"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 第 %lld 轮已记录。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 第 %lld 轮已记录。"
           }
         }
       }
     },
-    "%@, %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@, %2$@"
+    "%@, %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@, %2$@"
           }
         }
       }
     },
-    "%@, %@%@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@, %2$@%3$@"
+    "%@, %@%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@, %2$@%3$@"
           }
         }
       }
     },
-    "%@, current plan" : {
-      "comment" : "底部三 tab 与方案管理",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, plan actuel"
+    "%@, current plan": {
+      "comment": "底部三 tab 与方案管理",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, plan actuel"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@、現在のプラン"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@、現在のプラン"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@，当前启用"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@，当前启用"
           }
         }
       }
     },
-    "%@, not current" : {
-      "comment" : "底部三 tab 与方案管理",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, pas actuel"
+    "%@, not current": {
+      "comment": "底部三 tab 与方案管理",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, pas actuel"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@、現在のプランではない"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@、現在のプランではない"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@，未启用"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@，未启用"
           }
         }
       }
     },
-    "%lld" : {
-
-    },
-    "%lld – %lld" : {
-      "comment" : "架构重构 UI 插值文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld – %lld"
+    "%lld": {},
+    "%lld – %lld": {
+      "comment": "架构重构 UI 插值文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld – %lld"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld ～ %lld"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ～ %lld"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld – %lld"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld – %lld"
           }
         }
       }
     },
-    "%lld actions" : {
-      "comment" : "架构重构 UI 插值文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld actions"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld 件のアクション"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld 个动作"
+    "%lld %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld %2$@"
           }
         }
       }
     },
-    "%lld min" : {
-      "comment" : "分钟",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld min"
+    "%lld actions": {
+      "comment": "架构重构 UI 插值文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld actions"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld 分"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 件のアクション"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld 分钟"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个动作"
           }
         }
       }
     },
-    "%lld of %lld done today" : {
-      "comment" : "架构重构 UI 插值文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld sur %lld effectués aujourd’hui"
+    "%lld min": {
+      "comment": "分钟",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今日 %lld / %lld 完了"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 分"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今日已完成 %lld / %lld"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 分钟"
           }
         }
       }
     },
-    "%lld rounds" : {
-      "comment" : "轮数：N 轮",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld round"
+    "%lld of %lld done today": {
+      "comment": "架构重构 UI 插值文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sur %lld effectués aujourd’hui"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日 %lld / %lld 完了"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日已完成 %lld / %lld"
+          }
+        }
+      }
+    },
+    "%lld rounds": {
+      "comment": "轮数：N 轮",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld round"
                 }
               },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld rounds"
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld rounds"
                 }
               }
             }
           }
         },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld tour"
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld tour"
                 }
               },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld tours"
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld tours"
                 }
               }
             }
           }
         },
-        "ja" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld 回"
+        "ja": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld 回"
                 }
               }
             }
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld 轮"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 轮"
           }
         }
       }
     },
-    "%lld times" : {
-      "comment" : "架构重构 UI 插值文案",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld fois"
+    "%lld times": {
+      "comment": "架构重构 UI 插值文案",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld fois"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld 回"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 回"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld 次"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 次"
           }
         }
       }
     },
-    "%lld/%lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld/%2$lld"
+    "%lld/%lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld/%2$lld"
           }
         }
       }
     },
-    "+%lld" : {
-      "comment" : "架构重构 UI 插值文案",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+%lld"
+    "+%lld": {
+      "comment": "架构重构 UI 插值文案",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+%lld"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "增加 %lld"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "增加 %lld"
           }
         }
       }
     },
-    "1" : {
-
+    "Accumulate a value per trigger": {
+      "comment": "架构重构新增文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accumuler une valeur à chaque déclenchement"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トリガーごとに値を加算"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每次触发累加一个数值"
+          }
+        }
+      }
+    },
+    "Action": {
+      "comment": "架构重构新增文案",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Action"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アクション"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "动作"
+          }
+        }
+      }
     },
-    "Accumulate a value per trigger" : {
-      "comment" : "架构重构新增文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Accumuler une valeur à chaque déclenchement"
+    "Action library": {
+      "comment": "架构重构新增文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bibliothèque d'actions"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "トリガーごとに値を加算"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アクションライブラリ"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "每次触发累加一个数值"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "动作库"
           }
         }
       }
     },
-    "Action" : {
-      "comment" : "架构重构新增文案",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Action"
+    "Action name": {
+      "comment": "架构重构新增文案",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom de l'action"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アクション"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アクション名"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "动作"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "动作名称"
           }
         }
       }
     },
-    "Action library" : {
-      "comment" : "架构重构新增文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bibliothèque d'actions"
+    "Action settings": {
+      "comment": "动作编辑页标题",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Action Settings"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages de l’action"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アクションライブラリ"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アクション設定"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "动作库"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "动作设置"
           }
         }
       }
     },
-    "Action name" : {
-      "comment" : "架构重构新增文案",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nom de l'action"
+    "Action type": {
+      "comment": "架构重构新增文案",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type d'action"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アクション名"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アクションの種類"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "动作名称"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "动作类型"
           }
         }
       }
     },
-    "Action settings" : {
-      "comment" : "动作编辑页标题",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Action Settings"
+    "Actions": {
+      "comment": "架构重构新增文案",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actions"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アクション"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réglages de l’action"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "动作"
           }
+        }
+      }
+    },
+    "Add a check-in or counter action first.": {
+      "comment": "架构重构新增文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoutez d'abord une action de pointage ou de comptage."
+          }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アクション設定"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先にチェックインまたはカウンターを追加してください。"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "动作设置"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先添加一个打卡或计数动作。"
           }
         }
       }
     },
-    "Action type" : {
-      "comment" : "架构重构新增文案",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Type d'action"
+    "Add action": {
+      "comment": "架构重构新增文案",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter une action"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アクションの種類"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アクションを追加"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "动作类型"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加动作"
           }
         }
       }
     },
-    "Actions" : {
-      "comment" : "架构重构新增文案",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Actions"
+    "Add reminder": {
+      "comment": "动作内嵌提醒",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un rappel"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アクション"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リマインダーを追加"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "动作"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加提醒"
           }
         }
       }
     },
-    "Add a check-in or counter action first." : {
-      "comment" : "架构重构新增文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajoutez d'abord une action de pointage ou de comptage."
+    "After breakfast": {
+      "comment": "架构重构新增文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Après le petit-déjeuner"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "先にチェックインまたはカウンターを追加してください。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "朝食後"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "请先添加一个打卡或计数动作。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "早餐后"
           }
         }
       }
     },
-    "Add action" : {
-      "comment" : "架构重构新增文案",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajouter une action"
+    "After dinner": {
+      "comment": "架构重构新增文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Après le dîner"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アクションを追加"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "夕食後"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "添加动作"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "晚餐后"
           }
         }
       }
     },
-    "Add reminder" : {
-      "comment" : "动作内嵌提醒",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajouter un rappel"
+    "After start": {
+      "comment": "提醒时机：有效时段开始后",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Après le début"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "リマインダーを追加"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始後"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "添加提醒"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始后"
           }
         }
       }
     },
-    "After breakfast" : {
-      "comment" : "架构重构新增文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Après le petit-déjeuner"
+    "All day": {
+      "comment": "架构重构新增文案",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toute la journée"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "朝食後"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "終日"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "早餐后"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全天"
           }
         }
       }
     },
-    "After dinner" : {
-      "comment" : "架构重构新增文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Après le dîner"
+    "All done": {
+      "comment": "底部三 tab 与方案管理",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout terminé"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "夕食後"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべて完了"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "晚餐后"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部完成"
           }
         }
       }
     },
-    "All day" : {
-      "comment" : "架构重构新增文案",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toute la journée"
+    "Basic Info": {
+      "comment": "表单分组",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informations de base"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "終日"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "基本情報"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "全天"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "基本信息"
           }
         }
       }
     },
-    "All done" : {
-      "comment" : "底部三 tab 与方案管理",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tout terminé"
+    "Before end": {
+      "comment": "提醒时机：有效时段结束前",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avant la fin"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "すべて完了"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "終了前"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "全部完成"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "结束前"
           }
         }
       }
     },
-    "Basic Info" : {
-      "comment" : "表单分组",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Informations de base"
+    "Breakfast dose": {
+      "comment": "架构重构新增文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dose du matin"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "基本情報"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "朝の服薬"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "基本信息"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "早餐服药"
           }
         }
       }
     },
-    "Breakfast dose" : {
-      "comment" : "架构重构新增文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dose du matin"
+    "Cancel": {
+      "comment": "编辑页取消",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "朝の服薬"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャンセル"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "早餐服药"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消"
           }
         }
       }
     },
-    "Cancel" : {
-      "comment" : "编辑页取消",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Annuler"
+    "Check in": {
+      "comment": "架构重构新增文案",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pointage"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "キャンセル"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "チェックイン"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "取消"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打卡"
           }
         }
       }
     },
-    "Check in" : {
-      "comment" : "架构重构新增文案",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pointage"
+    "Check In": {
+      "comment": "默认场景名",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pointage"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "チェックイン"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "チェックイン"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "打卡"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打卡"
           }
         }
       }
     },
-    "Check In" : {
-      "comment" : "默认场景名",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pointage"
+    "Choose year and month": {
+      "comment": "足印页日历标题的无障碍提示",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir l’année et le mois"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "チェックイン"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "年と月を選択"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "打卡"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择年份和月份"
           }
         }
       }
     },
-    "Clear all records for today across all plans?" : {
-      "comment" : "底部三 tab 与方案管理",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Effacer tous les enregistrements du jour pour tous les plans ?"
+    "Clear all records for today across all plans?": {
+      "comment": "底部三 tab 与方案管理",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer tous les enregistrements du jour pour tous les plans ?"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今日のすべてのプランの記録を削除しますか？"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日のすべてのプランの記録を削除しますか？"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "清除今天全部计划的所有记录？"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除今天全部计划的所有记录？"
           }
         }
       }
     },
-    "Clear Current Records" : {
-      "comment" : "清空快捷指令标题",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Effacer les enregistrements actuels"
+    "Clear Current Records": {
+      "comment": "清空快捷指令标题",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer les enregistrements actuels"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "現在の記録を消去"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在の記録を消去"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "清空当前场景记录"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清空当前场景记录"
           }
         }
       }
     },
-    "Clear current scenario in \\(.applicationName)" : {
-      "comment" : "Siri 短语（App 名占位符形式）",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Effacer le scénario actuel dans %@"
+    "Clear current scenario in \\(.applicationName)": {
+      "comment": "Siri 短语（App 名占位符形式）",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer le scénario actuel dans %@"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ で現在のシナリオを消去"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ で現在のシナリオを消去"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在 %@ 清空当前场景"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 %@ 清空当前场景"
           }
         }
       }
     },
-    "Clear current scenario in %@" : {
-      "comment" : "Siri 短语",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Effacer le scénario actuel dans %@"
+    "Clear current scenario in %@": {
+      "comment": "Siri 短语",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer le scénario actuel dans %@"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ で現在のシナリオを消去"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ で現在のシナリオを消去"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在 %@ 清空当前场景"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 %@ 清空当前场景"
           }
         }
       }
     },
-    "Clear records" : {
-      "comment" : "清空按钮",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Effacer les enregistrements"
+    "Clear records": {
+      "comment": "清空按钮",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer les enregistrements"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "記録を消去"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録を消去"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "清空记录"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清空记录"
           }
         }
       }
     },
-    "Clear records in \\(.applicationName)" : {
-      "comment" : "Siri 短语（App 名占位符形式）",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Effacer les enregistrements dans %@"
+    "Clear records in \\(.applicationName)": {
+      "comment": "Siri 短语（App 名占位符形式）",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer les enregistrements dans %@"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ で記録を消去"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ で記録を消去"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "用 %@ 清空记录"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用 %@ 清空记录"
           }
         }
       }
     },
-    "Clear records in %@" : {
-      "comment" : "Siri 短语",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Effacer les enregistrements dans %@"
+    "Clear records in %@": {
+      "comment": "Siri 短语",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer les enregistrements dans %@"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ で記録を消去"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ で記録を消去"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "用 %@ 清空记录"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用 %@ 清空记录"
           }
         }
       }
     },
-    "Clear the current scenario's records" : {
-      "comment" : "清空按钮无障碍标签",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Effacer les enregistrements du scénario actuel"
+    "Clear the current scenario's records": {
+      "comment": "清空按钮无障碍标签",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer les enregistrements du scénario actuel"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "現在のシナリオの記録を消去"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在のシナリオの記録を消去"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "清空当前场景记录"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清空当前场景记录"
           }
         }
       }
     },
-    "Clear today's records" : {
-      "comment" : "架构重构新增文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Effacer les enregistrements du jour"
+    "Clear today's records": {
+      "comment": "架构重构新增文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer les enregistrements du jour"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今日の記録を消去"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日の記録を消去"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "清空今日记录"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清空今日记录"
           }
         }
       }
     },
-    "Collapse details" : {
-      "comment" : "架构重构新增文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réduire les détails"
+    "Collapse details": {
+      "comment": "架构重构新增文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réduire les détails"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "詳細を閉じる"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "詳細を閉じる"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "收起明细"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收起明细"
           }
         }
       }
     },
-    "Collapsed" : {
-      "comment" : "提醒行无障碍状态",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réduit"
+    "Collapsed": {
+      "comment": "提醒行无障碍状态",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réduit"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "折りたたみ済み"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "折りたたみ済み"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已收起"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已收起"
           }
         }
       }
     },
-    "Completed" : {
-      "comment" : "灵动岛：已完成",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terminé"
+    "Completed": {
+      "comment": "灵动岛：已完成",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminé"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "完了"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已完成"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已完成"
           }
         }
       }
     },
-    "Counted action" : {
-      "comment" : "架构重构新增文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Action comptée"
+    "Counted action": {
+      "comment": "架构重构新增文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Action comptée"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "カウントアクション"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カウントアクション"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "计数动作"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "计数动作"
           }
         }
       }
     },
-    "Counter" : {
-      "comment" : "架构重构新增文案",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compteur"
+    "Counter": {
+      "comment": "架构重构新增文案",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compteur"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "カウンター"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カウンター"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "计数"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "计数"
           }
         }
       }
     },
-    "Create" : {
-      "comment" : "架构重构新增文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Créer"
+    "Create": {
+      "comment": "架构重构新增文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "作成"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "作成"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "创建"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "创建"
           }
         }
       }
     },
-    "Create a new scenario" : {
-      "comment" : "新建按钮无障碍标签",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Créer un nouveau scénario"
+    "Create a new scenario": {
+      "comment": "新建按钮无障碍标签",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer un nouveau scénario"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新しいシナリオを作成"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいシナリオを作成"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新建场景"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新建场景"
           }
         }
       }
     },
-    "Create a plan first, then add actions." : {
-      "comment" : "架构重构新增文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Créez d'abord un plan, puis ajoutez des actions."
+    "Create a plan first, then add actions.": {
+      "comment": "架构重构新增文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créez d'abord un plan, puis ajoutez des actions."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "先にプランを作成してからアクションを追加してください。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先にプランを作成してからアクションを追加してください。"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "请先创建计划，再添加动作。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先创建计划，再添加动作。"
           }
         }
       }
     },
-    "Current scenario records cleared." : {
-      "comment" : "清空后的轻提示",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrements du scénario actuel effacés."
+    "Current scenario records cleared.": {
+      "comment": "清空后的轻提示",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrements du scénario actuel effacés."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "現在のシナリオの記録を消去しました。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在のシナリオの記録を消去しました。"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已清空当前场景记录。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已清空当前场景记录。"
           }
         }
       }
     },
-    "Date" : {
-      "comment" : "架构重构新增文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Date"
+    "Date": {
+      "comment": "架构重构新增文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "日付"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日付"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "日期"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日期"
           }
         }
       }
     },
-    "Decrease rounds" : {
-      "comment" : "轮数减号无障碍标签",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diminuer le nombre de tours"
+    "Decrease rounds": {
+      "comment": "轮数减号无障碍标签",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diminuer le nombre de tours"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "回数を減らす"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回数を減らす"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "减少轮数"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "减少轮数"
           }
         }
       }
     },
-    "Default reminder text (optional)" : {
-      "comment" : "架构重构新增文案",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Texte de rappel par défaut (facultatif)"
+    "Default reminder text (optional)": {
+      "comment": "架构重构新增文案",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texte de rappel par défaut (facultatif)"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "デフォルトの通知テキスト（任意）"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デフォルトの通知テキスト（任意）"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "默认提醒文本（可选）"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "默认提醒文本（可选）"
           }
         }
       }
     },
-    "Delete" : {
-      "comment" : "架构重构新增文案",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supprimer"
+    "Delete": {
+      "comment": "架构重构新增文案",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "削除"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "削除"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "删除"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除"
           }
         }
       }
     },
-    "Delete plan" : {
-      "comment" : "底部三 tab 与方案管理",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supprimer le plan"
+    "Delete plan": {
+      "comment": "底部三 tab 与方案管理",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer le plan"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "プランを削除"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プランを削除"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "删除计划"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除计划"
           }
         }
       }
     },
-    "Delete reminder" : {
-      "comment" : "动作内嵌提醒",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supprimer le rappel"
+    "Delete reminder": {
+      "comment": "动作内嵌提醒",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer le rappel"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "リマインダーを削除"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リマインダーを削除"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "删除提醒"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除提醒"
           }
         }
       }
     },
-    "Delete this plan" : {
-      "comment" : "架构重构新增文案",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supprimer ce plan"
+    "Delete this plan": {
+      "comment": "架构重构新增文案",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer ce plan"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このプランを削除"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このプランを削除"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "删除此计划"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除此计划"
           }
         }
       }
     },
-    "Delete this plan? Past records remain in history but cannot be reused." : {
-      "comment" : "删除方案与历史来源标记",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supprimer ce plan ? Les enregistrements passés restent dans l'historique mais ne peuvent pas être réutilisés."
+    "Delete this plan? Past records remain in history but cannot be reused.": {
+      "comment": "删除方案与历史来源标记",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer ce plan ? Les enregistrements passés restent dans l'historique mais ne peuvent pas être réutilisés."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このプランを削除しますか？過去の記録は履歴に残りますが、再利用はできません。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このプランを削除しますか？過去の記録は履歴に残りますが、再利用はできません。"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "删除此计划？历史记录会保留，但无法重新启用。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除此计划？历史记录会保留，但无法重新启用。"
           }
         }
       }
     },
-    "Deleted plan" : {
-      "comment" : "删除方案与历史来源标记",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plan supprimé"
+    "Deleted plan": {
+      "comment": "删除方案与历史来源标记",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan supprimé"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "削除されたプラン"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "削除されたプラン"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已删除计划"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已删除计划"
           }
         }
       }
     },
-    "Detail" : {
-      "comment" : "架构重构新增文案",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Détail"
+    "Detail": {
+      "comment": "架构重构新增文案",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Détail"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "詳細"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "詳細"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "明细"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "明细"
           }
         }
       }
     },
-    "Dinner dose" : {
-      "comment" : "架构重构新增文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dose du soir"
+    "Dinner dose": {
+      "comment": "架构重构新增文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dose du soir"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "夕の服薬"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "夕の服薬"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "晚餐服药"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "晚餐服药"
           }
         }
       }
     },
-    "Disabled" : {
-      "comment" : "动作停用状态无障碍标签",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Disabled"
+    "Disabled": {
+      "comment": "动作停用状态无障碍标签",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disabled"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Désactivé"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactivé"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無効"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無効"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已停用"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已停用"
           }
         }
       }
     },
-    "Display name" : {
-      "comment" : "表单字段",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nom affiché"
+    "Display name": {
+      "comment": "表单字段",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom affiché"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "表示名"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "表示名"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "显示名称"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示名称"
           }
         }
       }
     },
-    "Done" : {
-      "comment" : "主按钮 / 状态徽章",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terminé"
+    "Done": {
+      "comment": "主按钮 / 状态徽章",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminé"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "完了"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已完成"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已完成"
           }
         }
       }
     },
-    "Dose reminder" : {
-      "comment" : "架构重构新增文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rappel de dose"
+    "Dose reminder": {
+      "comment": "架构重构新增文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rappel de dose"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "服薬リマインダー"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服薬リマインダー"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "服药提醒"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服药提醒"
           }
         }
       }
     },
-    "Double-tap the back of your iPhone or press the Action button to trigger silently." : {
-      "comment" : "主按钮下方说明",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Double-touchez l'arrière de l'iPhone ou appuyez sur le bouton d'action pour enregistrer sans ouvrir l'écran."
+    "Double-tap the back of your iPhone or press the Action button to trigger silently.": {
+      "comment": "主按钮下方说明",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Double-touchez l'arrière de l'iPhone ou appuyez sur le bouton d'action pour enregistrer sans ouvrir l'écran."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iPhone の背面を 2 回タップするか、アクションボタンを押すと、画面を開かずに記録できます。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone の背面を 2 回タップするか、アクションボタンを押すと、画面を開かずに記録できます。"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "轻点 iPhone 背面 2 下或按操作按钮，可静默触发。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点 iPhone 背面 2 下或按操作按钮，可静默触发。"
           }
         }
       }
     },
-    "Double-tap the back or press the Action button to record silently." : {
-      "comment" : "架构重构新增文案",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Double-tapez l'arrière ou appuyez sur le bouton d'action pour enregistrer silencieusement."
+    "Double-tap the back or press the Action button to record silently.": {
+      "comment": "架构重构新增文案",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Double-tapez l'arrière ou appuyez sur le bouton d'action pour enregistrer silencieusement."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iPhone の背面を 2 回タップするかアクションボタンで、静かに記録できます。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone の背面を 2 回タップするかアクションボタンで、静かに記録できます。"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "轻点 iPhone 背面两下或按操作按钮，可静默记录。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点 iPhone 背面两下或按操作按钮，可静默记录。"
           }
         }
       }
     },
-    "Each reminder notifies before this action's window ends." : {
-      "comment" : "动作内嵌提醒",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chaque rappel prévient avant la fin de la plage horaire de cette action."
+    "Each reminder fires at the chosen time relative to the action's window.": {
+      "comment": "提醒区脚注：支持开始后/结束前",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque rappel se déclenche à l'heure choisie par rapport à la plage de l'action."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "各リマインダーはこのアクションの有効時間帯の終了前に通知します。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "各リマインダーは、アクションの期間に対して選択した時刻に通知されます。"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "每个提醒会在该动作的有效时段结束前通知。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每条提醒在相对动作时段所选的时刻触发。"
           }
         }
       }
     },
-    "Edit %@" : {
-      "comment" : "编辑按钮无障碍标签",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modifier %@"
+    "Edit %@": {
+      "comment": "编辑按钮无障碍标签",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier %@"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ を編集"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ を編集"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "编辑 %@"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑 %@"
           }
         }
       }
     },
-    "Edit action" : {
-      "comment" : "架构重构新增文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modifier l'action"
+    "Edit action": {
+      "comment": "架构重构新增文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier l'action"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アクションを編集"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アクションを編集"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "编辑动作"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑动作"
           }
         }
       }
     },
-    "Edit plan" : {
-      "comment" : "架构重构新增文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modifier le plan"
+    "Edit plan": {
+      "comment": "架构重构新增文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier le plan"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "プランを編集"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プランを編集"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "编辑计划"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑计划"
           }
         }
       }
     },
-    "Effective text: %@" : {
-      "comment" : "架构重构 UI 插值文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Texte appliqué : %@"
+    "Effective text: %@": {
+      "comment": "架构重构 UI 插值文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texte appliqué : %@"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "適用テキスト：%@"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "適用テキスト：%@"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "生效文本：%@"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生效文本：%@"
           }
         }
       }
     },
-    "Enable a valid time window first to set a reminder." : {
-      "comment" : "提醒需先启用有效时段",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enable a valid time window first to set a reminder."
+    "Enable a valid time window first to set a reminder.": {
+      "comment": "提醒需先启用有效时段",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable a valid time window first to set a reminder."
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activez d'abord une plage horaire valide pour définir un rappel."
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activez d'abord une plage horaire valide pour définir un rappel."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リマインダーを設定するには、まず有効な時間帯を有効にしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先开启有效时段，才能设置提醒。"
+          }
+        }
+      }
+    },
+    "Enabled": {
+      "comment": "架构重构新增文案",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activé"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "リマインダーを設定するには、まず有効な時間帯を有効にしてください。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有効"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "请先开启有效时段，才能设置提醒。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已启用"
           }
         }
       }
     },
-    "Enabled" : {
-      "comment" : "架构重构新增文案",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activé"
+    "End": {
+      "comment": "时段终点",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fin"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "有効"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "終了"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已启用"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "结束"
           }
         }
       }
     },
-    "End" : {
-      "comment" : "时段终点",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fin"
+    "Every day": {
+      "comment": "星期：每天",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque jour"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "終了"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "毎日"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "结束"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每天"
           }
         }
       }
     },
-    "Every day" : {
-      "comment" : "星期：每天",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chaque jour"
+    "Expand details": {
+      "comment": "架构重构新增文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher les détails"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "毎日"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "詳細を展開"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "每天"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "展开明细"
           }
         }
       }
     },
-    "Expand details" : {
-      "comment" : "架构重构新增文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Afficher les détails"
+    "Expanded": {
+      "comment": "提醒行无障碍状态",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Développé"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "詳細を展開"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "展開済み"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "展开明细"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已展开"
           }
         }
       }
     },
-    "Expanded" : {
-      "comment" : "提醒行无障碍状态",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Développé"
+    "Footprints": {
+      "comment": "底部 tab：足印（原「历史」）",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empreintes"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "展開済み"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "足跡"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已展开"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "足印"
           }
         }
       }
     },
-    "Footprints" : {
-      "comment" : "底部 tab：足印（原「历史」）",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empreintes"
+    "From a deleted plan; records are kept for reference only.": {
+      "comment": "删除方案与历史来源标记",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Provenant d'un plan supprimé ; enregistrement conservé à titre de référence uniquement."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "足跡"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "削除されたプランからの記録です。参照用に保持され、再利用はできません。"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "足印"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "来自已删除的计划，记录仅供回看，无法重新启用。"
           }
         }
       }
     },
-    "From a deleted plan; records are kept for reference only." : {
-      "comment" : "删除方案与历史来源标记",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Provenant d'un plan supprimé ; enregistrement conservé à titre de référence uniquement."
+    "History": {
+      "comment": "架构重构新增文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historique"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "削除されたプランからの記録です。参照用に保持され、再利用はできません。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "履歴"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "来自已删除的计划，记录仅供回看，无法重新启用。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "历史"
           }
         }
       }
     },
-    "History" : {
-      "comment" : "架构重构新增文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Historique"
+    "IDid": {
+      "comment": "架构重构新增文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IDid"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "履歴"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IDid"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "历史"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IDid"
           }
         }
       }
     },
-    "IDid" : {
-      "comment" : "架构重构新增文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "IDid"
+    "Increase rounds": {
+      "comment": "轮数加号无障碍标签",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Augmenter le nombre de tours"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "IDid"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回数を増やす"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "IDid"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "增加轮数"
           }
         }
       }
     },
-    "Increase rounds" : {
-      "comment" : "轮数加号无障碍标签",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Augmenter le nombre de tours"
+    "Last: %@": {
+      "comment": "最近一次时间",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dernier : %@"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "回数を増やす"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最新：%@"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "增加轮数"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近：%@"
           }
         }
       }
     },
-    "Last: %@" : {
-      "comment" : "最近一次时间",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dernier : %@"
+    "Lead time": {
+      "comment": "架构重构新增文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Délai d'avance"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最新：%@"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先行時間"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最近：%@"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提前量"
           }
         }
       }
     },
-    "Lead time" : {
-      "comment" : "架构重构新增文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Délai d'avance"
+    "Leave empty for default: %@": {
+      "comment": "提醒文本占位",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laissez vide pour la valeur par défaut : %@"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "先行時間"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空欄でデフォルト: %@"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "提前量"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "留空默认：%@"
           }
         }
       }
     },
-    "Leave empty for unlimited; any number is allowed." : {
-      "comment" : "轮数控件说明",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Laissez vide pour illimité ; tout nombre est autorisé."
+    "Leave empty for unlimited; any number is allowed.": {
+      "comment": "轮数控件说明",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laissez vide pour illimité ; tout nombre est autorisé."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "空欄で無制限。任意の回数を指定できます。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空欄で無制限。任意の回数を指定できます。"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "留空为不限；可填任意回数。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "留空为不限；可填任意回数。"
           }
         }
       }
     },
-    "Log one in \\(.applicationName)" : {
-      "comment" : "Siri 短语（App 名占位符形式）",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrer une fois dans %@"
+    "Log one in \\(.applicationName)": {
+      "comment": "Siri 短语（App 名占位符形式）",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer une fois dans %@"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ で 1 回記録"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ で 1 回記録"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在 %@ 记一次"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 %@ 记一次"
           }
         }
       }
     },
-    "Log one in %@" : {
-      "comment" : "Siri 短语",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrer une fois dans %@"
+    "Log one in %@": {
+      "comment": "Siri 短语",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer une fois dans %@"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ で 1 回記録"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ で 1 回記録"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在 %@ 记一次"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 %@ 记一次"
           }
         }
       }
     },
-    "Mark done in \\(.applicationName)" : {
-      "comment" : "Siri 短语（App 名占位符形式）",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Marquer comme terminé dans %@"
+    "Mark done in \\(.applicationName)": {
+      "comment": "Siri 短语（App 名占位符形式）",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marquer comme terminé dans %@"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ で完了にする"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ で完了にする"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "用 %@ 标记已完成"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用 %@ 标记已完成"
           }
         }
       }
     },
-    "Mark done in %@" : {
-      "comment" : "Siri 短语",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Marquer comme terminé dans %@"
+    "Mark done in %@": {
+      "comment": "Siri 短语",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marquer comme terminé dans %@"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ で完了にする"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ で完了にする"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "用 %@ 标记已完成"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用 %@ 标记已完成"
           }
         }
       }
     },
-    "Medication" : {
-      "comment" : "架构重构新增文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Médication"
+    "Medication": {
+      "comment": "架构重构新增文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Médication"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "服薬"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服薬"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "吃药"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "吃药"
           }
         }
       }
     },
-    "Monitor" : {
-      "comment" : "架构重构新增文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Surveillance"
+    "Monitor": {
+      "comment": "架构重构新增文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Surveillance"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "監視対象"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "監視対象"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "监视对象"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "监视对象"
           }
         }
       }
     },
-    "Monitored action" : {
-      "comment" : "架构重构新增文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Action surveillée"
+    "Monitored action": {
+      "comment": "架构重构新增文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Action surveillée"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "監視するアクション"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "監視するアクション"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "被监视的动作"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "被监视的动作"
           }
         }
       }
     },
-    "More actions" : {
-      "comment" : "架构重构新增文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plus d'actions"
+    "More actions": {
+      "comment": "架构重构新增文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus d'actions"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "その他の操作"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "その他の操作"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "更多操作"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更多操作"
           }
         }
       }
     },
-    "My Footprints" : {
-      "comment" : "历史页标题：我的足印",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mes empreintes"
+    "My Footprints": {
+      "comment": "历史页标题：我的足印",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mes empreintes"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "私の足跡"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "私の足跡"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "我的足印"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我的足印"
           }
         }
       }
     },
-    "My plan" : {
-      "comment" : "主页标题：点按切换方案",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "My Plan"
+    "My plan": {
+      "comment": "主页标题：点按切换方案",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My Plan"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mon plan"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mon plan"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "マイプラン"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイプラン"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "我的计划"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我的计划"
           }
         }
       }
     },
-    "My Scenarios" : {
-      "comment" : "场景列表标题",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mes scénarios"
+    "My Scenarios": {
+      "comment": "场景列表标题",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mes scénarios"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "マイシナリオ"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイシナリオ"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "我的场景"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我的场景"
           }
         }
       }
     },
-    "New" : {
-      "comment" : "新建按钮",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nouveau"
+    "New": {
+      "comment": "新建按钮",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新規"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新規"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新建"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新建"
           }
         }
       }
     },
-    "New action" : {
-      "comment" : "架构重构新增文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nouvelle action"
+    "New action": {
+      "comment": "架构重构新增文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvelle action"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新しいアクション"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいアクション"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新建动作"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新建动作"
           }
         }
       }
     },
-    "New plan" : {
-      "comment" : "架构重构新增文案",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nouveau plan"
+    "New plan": {
+      "comment": "架构重构新增文案",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau plan"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新しいプラン"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいプラン"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新建计划"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新建计划"
           }
         }
       }
     },
-    "New Scenario" : {
-      "comment" : "新建场景的默认名称",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nouveau scénario"
+    "New Scenario": {
+      "comment": "新建场景的默认名称",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau scénario"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新しいシナリオ"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいシナリオ"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新场景"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新场景"
           }
         }
       }
     },
-    "No check-in" : {
-      "comment" : "底部三 tab 与方案管理",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non effectué"
+    "No check-in": {
+      "comment": "底部三 tab 与方案管理",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non effectué"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未記録"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未記録"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未打卡"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未打卡"
           }
         }
       }
     },
-    "No notifications will be scheduled." : {
-      "comment" : "架构重构新增文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucune notification ne sera programmée."
+    "No notifications will be scheduled.": {
+      "comment": "架构重构新增文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune notification ne sera programmée."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "通知は一切スケジュールされません。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知は一切スケジュールされません。"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "不会排程任何通知。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不会排程任何通知。"
           }
         }
       }
     },
-    "No plan yet. Create one to get started." : {
-      "comment" : "主页空态",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No plan yet. Create one to get started."
+    "No plan yet. Create one to get started.": {
+      "comment": "主页空态",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No plan yet. Create one to get started."
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun plan. Créez-en un pour commencer."
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun plan. Créez-en un pour commencer."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "まだプランがありません。作成して始めましょう。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだプランがありません。作成して始めましょう。"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "还没有计划，新建一个开始吧。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有计划，新建一个开始吧。"
           }
         }
       }
     },
-    "No recordable actions yet." : {
-      "comment" : "架构重构新增文案",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucune action enregistrable pour l'instant."
+    "No recordable actions yet.": {
+      "comment": "架构重构新增文案",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune action enregistrable pour l'instant."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "記録できるアクションがまだありません。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録できるアクションがまだありません。"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "还没有可记录的动作。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有可记录的动作。"
           }
         }
       }
     },
-    "No records on this day." : {
-      "comment" : "架构重构新增文案",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun enregistrement ce jour."
+    "No records on this day.": {
+      "comment": "架构重构新增文案",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun enregistrement ce jour."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "この日には記録がありません。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この日には記録がありません。"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这一天还没有记录。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这一天还没有记录。"
           }
         }
       }
     },
-    "No selection means every day." : {
-      "comment" : "星期说明",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucune sélection = tous les jours."
+    "No selection means every day.": {
+      "comment": "星期说明",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune sélection = tous les jours."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未選択の場合は毎日が対象です。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未選択の場合は毎日が対象です。"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "不勾选表示每天均可触发。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不勾选表示每天均可触发。"
           }
         }
       }
     },
-    "Not done" : {
-      "comment" : "状态徽章",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non terminé"
+    "Not done": {
+      "comment": "状态徽章",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non terminé"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未完了"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未完了"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未完成"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未完成"
           }
         }
       }
     },
-    "Note" : {
-      "comment" : "表单字段",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Note"
+    "Note": {
+      "comment": "表单字段",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "メモ"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メモ"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "备注"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "备注"
           }
         }
       }
     },
-    "Notification switch" : {
-      "comment" : "架构重构新增文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Interrupteur de notification"
+    "Notification switch": {
+      "comment": "架构重构新增文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interrupteur de notification"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "通知スイッチ"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知スイッチ"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "通知开关"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知开关"
           }
         }
       }
     },
-    "Notification text" : {
-      "comment" : "架构重构新增文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Texte de notification"
+    "Notification text": {
+      "comment": "架构重构新增文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texte de notification"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "通知テキスト"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知テキスト"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "通知文本"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知文本"
           }
         }
       }
     },
-    "Notify %lld min before end" : {
-      "comment" : "提醒摘要",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld min avant la fin"
+    "Notify before a monitored action's window ends": {
+      "comment": "架构重构新增文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifier avant la fin de la plage de l'action surveillée"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "終了の %lld 分前"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "監視対象の時間帯終了前に通知"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "结束前 %lld 分钟"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在被监视动作时段结束前通知"
           }
         }
       }
     },
-    "Notify before a monitored action's window ends" : {
-      "comment" : "架构重构新增文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notifier avant la fin de la plage de l'action surveillée"
+    "Notify before window ends": {
+      "comment": "架构重构新增文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifier avant la fin de la plage"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "監視対象の時間帯終了前に通知"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "時間帯終了前に通知"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在被监视动作时段结束前通知"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "时段结束前通知"
           }
         }
       }
     },
-    "Notify before window ends" : {
-      "comment" : "架构重构新增文案",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notifier avant la fin de la plage"
+    "Off": {
+      "comment": "架构重构新增文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactivé"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "時間帯終了前に通知"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オフ"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "时段结束前通知"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭"
           }
         }
       }
     },
-    "Off" : {
-      "comment" : "架构重构新增文案",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Désactivé"
+    "One-time check in": {
+      "comment": "架构重构新增文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pointage unique"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "オフ"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 回のチェックイン"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "关闭"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "单次打卡"
           }
         }
       }
     },
-    "One-time check in" : {
-      "comment" : "架构重构新增文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pointage unique"
+    "Only within the time window": {
+      "comment": "时段开关",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valide uniquement dans la plage horaire"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 回のチェックイン"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "指定した時間帯のみ有効"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "单次打卡"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅在指定时段内有效"
           }
         }
       }
     },
-    "Only within the time window" : {
-      "comment" : "时段开关",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Valide uniquement dans la plage horaire"
+    "Partially done": {
+      "comment": "底部三 tab 与方案管理",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partiellement terminé"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "指定した時間帯のみ有効"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一部完了"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "仅在指定时段内有效"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部分完成"
           }
         }
       }
     },
-    "Optional, leave empty for default" : {
-      "comment" : "架构重构新增文案",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Facultatif, vide pour la valeur par défaut"
+    "Plan": {
+      "comment": "底部三 tab 与方案管理",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "任意、空欄でデフォルト"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プラン"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "可选，留空使用默认"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "计划"
           }
         }
       }
     },
-    "Partially done" : {
-      "comment" : "底部三 tab 与方案管理",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Partiellement terminé"
+    "Plan name": {
+      "comment": "架构重构新增文案",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom du plan"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "一部完了"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プラン名"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "部分完成"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "计划名称"
           }
         }
       }
     },
-    "Plan" : {
-      "comment" : "底部三 tab 与方案管理",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plan"
+    "Plan settings": {
+      "comment": "架构重构新增文案",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages du plan"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "プラン"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プラン設定"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "计划"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "计划设置"
           }
         }
       }
     },
-    "Plan name" : {
-      "comment" : "架构重构新增文案",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nom du plan"
+    "Plans": {
+      "comment": "底部 tab：计划（与主页标题「我的计划」一致）",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plans"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "プラン名"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プラン"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "计划名称"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "计划"
           }
         }
       }
     },
-    "Plan settings" : {
-      "comment" : "架构重构新增文案",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réglages du plan"
+    "Priority: action > plan > default (plan + action).": {
+      "comment": "架构重构新增文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Priorité : action > plan > défaut (plan + action)."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "プラン設定"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "優先順位：アクション > プラン > デフォルト（プラン名 + アクション名）。"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "计划设置"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "优先级：动作 > 计划 > 默认（计划名 + 动作名）。"
           }
         }
       }
     },
-    "Plans" : {
-      "comment" : "底部 tab：计划（与主页标题「我的计划」一致）",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plans"
+    "Record detail": {
+      "comment": "架构重构新增文案",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Détail de l'enregistrement"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "プラン"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録の詳細"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "计划"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "记录详情"
           }
         }
       }
     },
-    "Priority: action > plan > default (plan + action)." : {
-      "comment" : "架构重构新增文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Priorité : action > plan > défaut (plan + action)."
+    "Record one round for the current scenario": {
+      "comment": "主按钮无障碍标签",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer un tour pour le scénario actuel"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "優先順位：アクション > プラン > デフォルト（プラン名 + アクション名）。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在のシナリオを 1 回記録"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "优先级：动作 > 计划 > 默认（计划名 + 动作名）。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成当前场景的一次触发"
           }
         }
       }
     },
-    "Record detail" : {
-      "comment" : "架构重构新增文案",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Détail de l'enregistrement"
+    "Record one round within a window": {
+      "comment": "架构重构新增文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer un tour dans la plage horaire"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "記録の詳細"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "時間帯内で 1 回記録"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "记录详情"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在时段内记录一轮"
           }
         }
       }
     },
-    "Record one round for the current scenario" : {
-      "comment" : "主按钮无障碍标签",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrer un tour pour le scénario actuel"
+    "Record this time": {
+      "comment": "架构重构新增文案",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "現在のシナリオを 1 回記録"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今回を記録"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "完成当前场景的一次触发"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "记录本次"
           }
         }
       }
     },
-    "Record one round within a window" : {
-      "comment" : "架构重构新增文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrer un tour dans la plage horaire"
+    "Recorded %lld times": {
+      "comment": "架构重构 UI 插值文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld fois enregistrées"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "時間帯内で 1 回記録"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 回記録しました"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在时段内记录一轮"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已记录 %lld 次"
           }
         }
       }
     },
-    "Record this time" : {
-      "comment" : "架构重构新增文案",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrer"
+    "Recorded %lld times today": {
+      "comment": "灵动岛副行：不限轮次",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld fois enregistrées aujourd'hui"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今回を記録"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日 %lld 回記録"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "记录本次"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日已记录 %lld 次"
           }
         }
       }
     },
-    "Recorded %lld times" : {
-      "comment" : "架构重构 UI 插值文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld fois enregistrées"
+    "Records": {
+      "comment": "架构重构新增文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrements"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld 回記録しました"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已记录 %lld 次"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "记录"
           }
         }
       }
     },
-    "Recorded %lld times today" : {
-      "comment" : "灵动岛副行：不限轮次",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld fois enregistrées aujourd'hui"
+    "Reminder": {
+      "comment": "架构重构新增文案",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rappel"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今日 %lld 回記録"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リマインダー"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今日已记录 %lld 次"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提醒"
           }
         }
       }
     },
-    "Records" : {
-      "comment" : "架构重构新增文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrements"
+    "Reminder text": {
+      "comment": "提醒自定义文本二级页标题与字段",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texte du rappel"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "記録"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リマインダー文本"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "记录"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提醒文本"
           }
         }
       }
     },
-    "Reminder" : {
-      "comment" : "架构重构新增文案",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rappel"
+    "Reminders": {
+      "comment": "动作内嵌提醒",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rappels"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "リマインダー"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リマインダー"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "提醒"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提醒"
           }
         }
       }
     },
-    "Reminders" : {
-      "comment" : "动作内嵌提醒",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rappels"
+    "Repeat Weekdays": {
+      "comment": "表单分组",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jours de répétition"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "リマインダー"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "曜日の繰り返し"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "提醒"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重复星期"
           }
         }
       }
     },
-    "Repeat Weekdays" : {
-      "comment" : "表单分组",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jours de répétition"
+    "round %lld": {
+      "comment": "轮次短句",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tour %lld"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "曜日の繰り返し"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %lld 回"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "重复星期"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %lld 轮"
           }
         }
       }
     },
-    "round %lld" : {
-      "comment" : "轮次短句",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "tour %lld"
+    "Round %lld": {
+      "comment": "单轮记录标题",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tour %lld"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "第 %lld 回"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %lld 回"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "第 %lld 轮"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %lld 轮"
           }
         }
       }
     },
-    "Round %lld" : {
-      "comment" : "单轮记录标题",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tour %lld"
+    "Rounds completed: %lld of %lld": {
+      "comment": "进度无障碍标签",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld tours terminés sur %lld aujourd'hui"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "第 %lld 回"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日 %lld / %lld 回完了"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "第 %lld 轮"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天完成 %lld 轮，共 %lld 轮"
           }
         }
       }
     },
-    "Rounds completed: %lld of %lld" : {
-      "comment" : "进度无障碍标签",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld tours terminés sur %lld aujourd'hui"
+    "Rounds completed: %lld, no limit": {
+      "comment": "进度无障碍标签",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld tours terminés, sans limite"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今日 %lld / %lld 回完了"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日 %lld 回完了（上限なし）"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今天完成 %lld 轮，共 %lld 轮"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天完成 %lld 轮，不限轮数"
           }
         }
       }
     },
-    "Rounds completed: %lld, no limit" : {
-      "comment" : "进度无障碍标签",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld tours terminés, sans limite"
+    "Save": {
+      "comment": "编辑页保存",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今日 %lld 回完了（上限なし）"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今天完成 %lld 轮，不限轮数"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存"
           }
         }
       }
     },
-    "Save" : {
-      "comment" : "编辑页保存",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrer"
+    "Scenario Settings": {
+      "comment": "编辑页标题",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages du scénario"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "保存"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "シナリオ設定"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "保存"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "场景设置"
           }
         }
       }
     },
-    "Scenario Settings" : {
-      "comment" : "编辑页标题",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réglages du scénario"
+    "Scenarios": {
+      "comment": "右上角入口",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scénarios"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "シナリオ設定"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "シナリオ"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "场景设置"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "场景"
           }
         }
       }
     },
-    "Scenarios" : {
-      "comment" : "右上角入口",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scénarios"
+    "Settings": {
+      "comment": "底部三 tab 与方案管理",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "シナリオ"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "场景"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置"
           }
         }
       }
     },
-    "Settings" : {
-      "comment" : "底部三 tab 与方案管理",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réglages"
+    "Silently clear the round records of the current scenario in IDid.": {
+      "comment": "清空快捷指令说明",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer silencieusement les enregistrements du scénario actuel dans IDid."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "設定"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IDid を開かずに、現在のシナリオの記録を静かに消去します。"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "设置"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "静默清除 IDid 当前场景的轮次记录，不打开界面。"
           }
         }
       }
     },
-    "Silently clear the round records of the current scenario in IDid." : {
-      "comment" : "清空快捷指令说明",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Effacer silencieusement les enregistrements du scénario actuel dans IDid."
+    "Silently record one round for the current plan without opening IDid.": {},
+    "Silently record one round for the current scenario without opening IDid.": {
+      "comment": "Done 快捷指令说明",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer silencieusement un tour pour le scénario actuel sans ouvrir IDid."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "IDid を開かずに、現在のシナリオの記録を静かに消去します。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IDid を開かずに、現在のシナリオを静かに 1 回記録します。"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "静默清除 IDid 当前场景的轮次记录，不打开界面。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "静默完成当前场景的一次触发，不打开 IDid 界面。"
           }
         }
       }
     },
-    "Silently record one round for the current plan without opening IDid." : {
-
+    "Source": {
+      "comment": "删除方案与历史来源标记",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Source"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ソース"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "来源"
+          }
+        }
+      }
     },
-    "Silently record one round for the current scenario without opening IDid." : {
-      "comment" : "Done 快捷指令说明",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrer silencieusement un tour pour le scénario actuel sans ouvrir IDid."
+    "Start": {
+      "comment": "时段起点",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Début"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "IDid を開かずに、現在のシナリオを静かに 1 回記録します。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "静默完成当前场景的一次触发，不打开 IDid 界面。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始"
           }
         }
       }
     },
-    "Source" : {
-      "comment" : "删除方案与历史来源标记",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Source"
+    "State": {
+      "comment": "架构重构新增文案",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "État"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ソース"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "状態"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "来源"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "状态"
           }
         }
       }
     },
-    "Start" : {
-      "comment" : "时段起点",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Début"
+    "Step": {
+      "comment": "架构重构新增文案",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "開始"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " step"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "开始"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "步长"
           }
         }
       }
     },
-    "State" : {
-      "comment" : "架构重构新增文案",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "État"
+    "Step per trigger": {
+      "comment": "架构重构新增文案",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incrément par déclenchement"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "状態"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トリガーごとの増分"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "状态"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每次触发的增量"
           }
         }
       }
     },
-    "Step" : {
-      "comment" : "架构重构新增文案",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pas"
+    "Switch plan": {
+      "comment": "架构重构新增文案",
+      "extractionState": "stale",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changer de plan"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " step"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プランを切り替え"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "步长"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换计划"
           }
         }
       }
     },
-    "Step per trigger" : {
-      "comment" : "架构重构新增文案",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Incrément par déclenchement"
+    "Switch scenario": {
+      "comment": "右上角入口无障碍标签",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changer de scénario"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "トリガーごとの増分"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "シナリオを切り替え"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "每次触发的增量"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换场景"
           }
         }
       }
     },
-    "Switch plan" : {
-      "comment" : "架构重构新增文案",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Changer de plan"
+    "Tap a scenario to make it current. The Action button triggers it.": {
+      "comment": "场景列表脚注",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez un scénario pour le définir comme actuel. Le bouton d'action le déclenche."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "プランを切り替え"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "シナリオをタップして現在に設定します。アクションボタンで記録できます。"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "切换计划"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点选场景设为当前，操作按钮将触发它。"
           }
         }
       }
     },
-    "Switch scenario" : {
-      "comment" : "右上角入口无障碍标签",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Changer de scénario"
+    "Target rounds": {
+      "comment": "架构重构新增文案",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre de tours cible"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "シナリオを切り替え"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目標回数"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "切换场景"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目标轮数"
           }
         }
       }
     },
-    "Tap a scenario to make it current. The Action button triggers it." : {
-      "comment" : "场景列表脚注",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touchez un scénario pour le définir comme actuel. Le bouton d'action le déclenche."
+    "Target Rounds": {
+      "comment": "表单分组",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre de tours cible"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "シナリオをタップして現在に設定します。アクションボタンで記録できます。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目標回数"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "点选场景设为当前，操作按钮将触发它。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目标轮数"
           }
         }
       }
     },
-    "Target rounds" : {
-      "comment" : "架构重构新增文案",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nombre de tours cible"
+    "Time": {
+      "comment": "架构重构新增文案",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heure"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "目標回数"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "時刻"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "目标轮数"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "时间"
           }
         }
       }
     },
-    "Target Rounds" : {
-      "comment" : "表单分组",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nombre de tours cible"
+    "Today %lld of %lld done": {
+      "comment": "灵动岛副行：今日进度",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld sur %2$lld aujourd'hui"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "目標回数"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日 %1$lld / %2$lld 回完了"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "目标轮数"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日完成 %1$lld / %2$lld"
           }
         }
       }
     },
-    "Time" : {
-      "comment" : "架构重构新增文案",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Heure"
+    "Today's Records": {
+      "comment": "当轮记录分区标题",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrements du jour"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "時刻"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日の記録"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "时间"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日记录"
           }
         }
       }
     },
-    "Today %lld of %lld done" : {
-      "comment" : "灵动岛副行：今日进度",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld sur %2$lld aujourd'hui"
+    "Today's records cleared.": {
+      "comment": "架构重构新增文案",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrements du jour effacés."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今日 %1$lld / %2$lld 回完了"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日の記録を消去しました。"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今日完成 %1$lld / %2$lld"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已清空今日记录。"
           }
         }
       }
     },
-    "Today's Records" : {
-      "comment" : "当轮记录分区标题",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrements du jour"
+    "total %lld": {
+      "comment": "累计短句",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "total %lld"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今日の記録"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "累計 %lld"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今日记录"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "累计 %lld"
           }
         }
       }
     },
-    "Today's records cleared." : {
-      "comment" : "架构重构新增文案",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrements du jour effacés."
+    "Try again later": {
+      "comment": "架构重构新增文案",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réessayez plus tard"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今日の記録を消去しました。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "しばらくしてからお試しください"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已清空今日记录。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "稍后再记"
           }
         }
       }
     },
-    "total %lld" : {
-      "comment" : "累计短句",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "total %lld"
+    "Unlimited": {
+      "comment": "轮数：不限",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Illimité"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "累計 %lld"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無制限"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "累计 %lld"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不限"
           }
         }
       }
     },
-    "Try again later" : {
-      "comment" : "架构重构新增文案",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réessayez plus tard"
+    "Upper limit": {
+      "comment": "架构重构新增文案",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limite"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "しばらくしてからお試しください"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上限"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "稍后再记"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上限"
           }
         }
       }
     },
-    "Unlimited" : {
-      "comment" : "轮数：不限",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Illimité"
+    "Valid Time Window": {
+      "comment": "表单分组",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plage horaire valide"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無制限"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有効な時間帯"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "不限"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有效时段"
           }
         }
       }
     },
-    "Upper limit" : {
-      "comment" : "架构重构新增文案",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Limite"
+    "No plan": {
+      "comment": "日历日期无障碍：当天没有任务计划",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无计划"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "上限"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "予定なし"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "上限"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun programme"
           }
         }
       }
     },
-    "Valid Time Window" : {
-      "comment" : "表单分组",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plage horaire valide"
+    "Planned, not checked in": {
+      "comment": "日历图例：当天有计划但未打卡",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有计划未打卡"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "有効な時間帯"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "予定あり・未記録"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "有效时段"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prévu, non effectué"
           }
         }
       }
     }
   },
-  "version" : "1.0"
+  "version": "1.0"
 }
