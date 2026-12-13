@@ -39,7 +39,7 @@ public struct CounterExecutor: TriggerActionExecutor, Sendable {
         }
         runtime.counter += max(1, step)
         let value = runtime.counter
-        let completed = target.map { value >= $0 } ?? false
+        let completed = target.map { value >= $0 } ?? true  // 无限目标：记一次即完成
         return ActionFeedback(
             actionName: "",
             kind: .counter,

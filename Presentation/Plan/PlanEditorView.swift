@@ -1,4 +1,5 @@
 import SwiftUI
+import RyUI
 
 /// 「计划设置」弹窗：点主页卡片计划名进入（编辑），或点＋进入（新建），直接是编辑态。
 ///
@@ -113,22 +114,22 @@ struct PlanEditorView: View {
             .sheet(isPresented: $showNewAction) {
                 actionEditor(action: nil)
             }
-            .alert(String(localized: "Delete plan"), isPresented: Binding(
-                get: { pendingDeleteID != nil },
-                set: { if !$0 { pendingDeleteID = nil } }
-            )) {
-                Button(String(localized: "Cancel"), role: .cancel) { pendingDeleteID = nil }
-                Button(String(localized: "Delete"), role: .destructive) {
-                    guard let id = pendingDeleteID else { return }
-                    Task {
-                        try? await container.managePlan.deletePlan(id: id)
-                        pendingDeleteID = nil
-                        onSaved()
-                        dismiss()
-                    }
+            .confirmAlert(
+                "Delete plan",
+                isPresented: Binding(
+                    get: { pendingDeleteID != nil },
+                    set: { if !$0 { pendingDeleteID = nil } }
+                ),
+                message: "Delete this plan? Past records remain in history but cannot be reused.",
+                confirmTitle: "Delete"
+            ) {
+                guard let id = pendingDeleteID else { return }
+                Task {
+                    try? await container.managePlan.deletePlan(id: id)
+                    pendingDeleteID = nil
+                    onSaved()
+                    dismiss()
                 }
-            } message: {
-                Text(String(localized: "Delete this plan? Past records remain in history but cannot be reused."))
             }
             .task { await loadDraft() }
         }

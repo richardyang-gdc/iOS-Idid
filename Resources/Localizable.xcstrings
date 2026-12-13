@@ -986,7 +986,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "清除所有历史足印的所有记录？"
+            "value" : "清除所有历史足印的计划执行和感受记录？"
           }
         }
       }
@@ -1086,6 +1086,36 @@
         }
       }
     },
+    "Clear current feeling" : {
+      "comment" : "清除当下感受确认菜单项",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear current feeling"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer le ressenti actuel"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在の気持ちを消去"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除当下感受"
+          }
+        }
+      }
+    },
     "Clear feeling" : {
       "comment" : "清除当日感受按钮",
       "extractionState" : "manual",
@@ -1112,6 +1142,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "清除感受"
+          }
+        }
+      }
+    },
+    "Confirm clear feeling?" : {
+      "comment" : "清除感受两步确认态文案",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm clear feeling?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmer la suppression du ressenti ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "気持ちの消去を確認しますか？"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "确认清除感受记录？"
           }
         }
       }
@@ -3061,7 +3121,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不勾选表示每天均可触发。"
+            "value" : "不选表示每天均可触发。"
           }
         }
       }

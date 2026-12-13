@@ -118,12 +118,14 @@ final class PlanTests: XCTestCase {
         guard case .ignored = second else { return XCTFail("短间隔应忽略") }
     }
 
-    // 不限轮次：不封顶；纯无限方案 isComplete 为 false。
-    func testUnlimitedNeverCompletes() async throws {
+    // 不限轮次：不封顶；但打一次即算完成状态。
+    func testUnlimitedCompletesAfterOne() async throws {
         let action = ActionInstance(name: "随手记", config: .checkIn(targetRounds: nil, window: nil, weekdays: []))
         let plan = Plan(name: "P", actions: [action])
-        XCTAssertFalse(plan.isComplete(counters: [action.id: 99]))
         XCTAssertNil(action.config.displayTotal)
+        XCTAssertFalse(plan.isComplete(counters: [action.id: 0]), "一次没打不算完成")
+        XCTAssertTrue(plan.isComplete(counters: [action.id: 1]), "打一次即完成")
+        XCTAssertTrue(plan.isComplete(counters: [action.id: 99]), "无限动作不封顶，多次仍完成")
     }
 
     // 部分完成判定：所有有上限动作都达上限才算完成。

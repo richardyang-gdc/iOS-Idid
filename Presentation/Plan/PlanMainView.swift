@@ -1,4 +1,5 @@
 import SwiftUI
+import RyUI
 
 /// 「计划设置」sheet 的呈现目标。用单一 Identifiable 值直接驱动 sheet，
 /// 避免 showPlanEditor + editorIsNew 两个状态在同一点击中赋值时闭包读到旧值。
@@ -70,13 +71,13 @@ struct PlanMainView: View {
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active { Task { await viewModel.reload() } }
             }
-            .alert(String(localized: "Clear records"), isPresented: $showClearConfirm) {
-                Button(String(localized: "Cancel"), role: .cancel) { showClearConfirm = false }
-                Button(String(localized: "Clear records"), role: .destructive) {
-                    Task { await viewModel.clearRecords() }
-                }
-            } message: {
-                Text(String(localized: "Clear all records for today across all plans?"))
+            .confirmAlert(
+                "Clear records",
+                isPresented: $showClearConfirm,
+                message: "Clear all records for today across all plans?",
+                confirmTitle: "Clear records"
+            ) {
+                Task { await viewModel.clearRecords() }
             }
             .sheet(item: $editorTarget) { target in
                 PlanEditorView(

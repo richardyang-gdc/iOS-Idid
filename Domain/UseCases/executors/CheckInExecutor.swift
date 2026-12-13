@@ -38,9 +38,11 @@ public struct CheckInExecutor: TriggerActionExecutor, Sendable {
     ) -> ActionFeedback {
         runtime.counter += 1
         let round = runtime.counter
-        var completed = false
+        let completed: Bool
         if case .checkIn(let target, _, _) = config, let target {
             completed = round >= target
+        } else {
+            completed = true  // 无限轮次：打一次即完成
         }
         return ActionFeedback(
             actionName: "",

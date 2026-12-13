@@ -16,7 +16,7 @@ public final class PlanViewModel: ObservableObject {
         public let hasReminder: Bool
 
         public var isDone: Bool {
-            guard let total else { return false }
+            guard let total else { return count >= 1 }  // 无限动作：打一次即完成
             return count >= total
         }
     }

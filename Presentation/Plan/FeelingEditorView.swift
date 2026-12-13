@@ -1,4 +1,5 @@
 import SwiftUI
+import RyUI
 
 /// 当日「当下感受」编辑页。以 push 方式从历史页进入。
 /// - 顶部圆形：圆心实色 + 向外光晕，颜色随情绪值连续渐变（已授权自绘）。
@@ -63,11 +64,15 @@ struct FeelingEditorView: View {
 
             if initialHadFeeling {
                 Section {
-                    Button(role: .destructive) {
+                    // 第二种确认：系统 Menu 气泡，锚定本行弹出，点气泡外即取消。
+                    ConfirmMenu(
+                        confirmTitle: "Clear current feeling"
+                    ) {
                         Task { await clearFeeling() }
                     } label: {
                         Text(String(localized: "Clear feeling"))
                             .frame(maxWidth: .infinity, alignment: .center)
+                            .contentShape(Rectangle())
                     }
                 }
             }

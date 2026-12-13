@@ -64,16 +64,15 @@ public struct Plan: Identifiable, Codable, Sendable {
         actions.contains { $0.isEnabled && $0.config.channel == .trigger }
     }
 
-    /// 方案是否「已完成」：至少一个有上限动作，且全部有上限动作都达上限。
-    /// 纯无限方案不判完成（评审 U8）。
+    /// 方案是否「已完成」：所有启用的触发动作都达标。
+    /// 有上限动作需达到上限；无限动作打一次（count ≥ 1）即算完成。
     public func isComplete(counters: [String: Int]) -> Bool {
-        let finite = actions.filter {
-            $0.isEnabled && $0.config.channel == .trigger && $0.config.displayTotal != nil
-        }
-        guard !finite.isEmpty else { return false }
-        return finite.allSatisfy { action in
-            let target = action.config.displayTotal ?? 0
-            return (counters[action.id] ?? 0) >= target
+        let triggers = actions.filter { $0.isEnabled && $0.config.channel == .trigger }
+        guard !triggers.isEmpty else { return false }
+        return triggers.allSatisfy { action in
+            let count = counters[action.id] ?? 0
+            if let target = action.config.displayTotal { return count >= target }
+            return count >= 1  // 无限动作：打一次即完成
         }
     }
 }
@@ -137,13 +136,14 @@ public struct PlanSnapshot: Codable, Sendable, Hashable {
         )
     }
 
-    /// 有上限的动作清单；空 = 纯无限方案，不判完成。
+    /// 有上限的动作清单（保留给需要区分有限/无限的展示逻辑）。
+    /// 完成度判定不再依赖此属性：无限动作打一次即完成，与有限动作一起参与判定。
     var finiteActions: [ActionSnapshot] {
         actions.filter { $0.displayTotal != nil }
     }
 }
 
-/// 某一天的完成态。none = 当天无记录；full = 全部有上限动作达标；partial = 否则。
+/// 某一天的完成态。none = 当天无记录；full = 所有动作达标（无限动作打一次即达标）；partial = 否则。
 public enum DayCompletion: String, Sendable, Hashable {
     case none, partial, full
 }
@@ -211,21 +211,23 @@ public struct ExecutionRecord: Identifiable, Codable, Sendable, Hashable {
     /// 统一的完成度判定：主页与日历共用，口径一致。
     /// - 目标依据记录自带的 `planSnapshot`，不读当前计划配置——历史不随编辑变化。
     /// - 同一 plan 取当天最后一条记录的快照（一天内若改过配置，以最后一次为准）。
+    /// - 有上限动作需达上限；无限动作打一次（count ≥ 1）即完成。
     /// - 返回每个 planID 的完成态；无记录或无快照的 plan 不出现在结果里。
     public static func completionByPlan(from records: [ExecutionRecord]) -> [String: DayCompletion] {
         let grouped = Dictionary(grouping: records) { $0.planID }
         var result: [String: DayCompletion] = [:]
         for (planID, dayRecords) in grouped {
             guard let snapshot = dayRecords.compactMap(\.planSnapshot).last else { continue }
-            let targets = snapshot.finiteActions
-            // 纯无限方案不判完成（与主页 isComplete 一致），记 partial 而非 full。
-            guard !targets.isEmpty else {
+            // 快照的 actions 已只含启用且 channel==.trigger 的动作。
+            guard !snapshot.actions.isEmpty else {
                 result[planID] = .partial
                 continue
             }
             let counters = counters(from: dayRecords)
-            let done = targets.allSatisfy { action in
-                (counters[action.actionID] ?? 0) >= (action.displayTotal ?? 0)
+            let done = snapshot.actions.allSatisfy { action in
+                let count = counters[action.actionID] ?? 0
+                if let target = action.displayTotal { return count >= target }
+                return count >= 1  // 无限动作：打一次即完成
             }
             result[planID] = done ? .full : .partial
         }

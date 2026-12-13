@@ -1,4 +1,5 @@
 import SwiftUI
+import RyUI
 
 /// 足印 tab：默认显示当月整月日历，点日期看当日详细执行记录。
 /// 点标题展开年月浮层任选年月；数字下圆点只表示已发生的事实：绿=全部完成、橙=部分完成、无点=无打卡记录。
@@ -100,7 +101,7 @@ struct CalendarView: View {
                     Button {
                         showClearConfirmation = true
                     } label: {
-                        Image(systemName: "arrow.trianglehead.counterclockwise.rotate.90")
+                        Image(systemName: "clock.arrow.trianglehead.counterclockwise.rotate.90")
                     }
                     .accessibilityLabel(Text(String(localized: "Clear footprints")))
                 }
@@ -109,15 +110,16 @@ struct CalendarView: View {
             .task { await reloadRecords() }
             .onChange(of: monthAnchor) { _, _ in Task { await reloadStates() } }
             .onChange(of: selectedDate) { _, _ in Task { await reloadRecords() } }
-            .sheet(item: $selectedRecord) { record in recordDetail(record) }
-            // 清空足印：系统原生确认弹窗，确认后整体重置并刷新当前选中日。
-            .alert(String(localized: "Clear footprints"), isPresented: $showClearConfirmation) {
-                Button(String(localized: "Clear"), role: .destructive) {
-                    Task { await clearAll() }
-                }
-                Button(String(localized: "Cancel"), role: .cancel) {}
-            } message: {
-                Text(String(localized: "Clear all footprint records?"))
+            // 动作详情 push：与「记录当下感受」统一为右侧滑入，不再用 sheet 下方弹出。
+            .navigationDestination(item: $selectedRecord) { record in recordDetail(record) }
+            // 清空足印：统一确认弹窗（系统原生 .alert），确认后整体重置并刷新当前选中日。
+            .confirmAlert(
+                "Clear footprints",
+                isPresented: $showClearConfirmation,
+                message: "Clear all footprint records?",
+                confirmTitle: "Clear"
+            ) {
+                Task { await clearAll() }
             }
             // 情绪页 push：从「记录当下感受」入口进入。
             .navigationDestination(isPresented: $showFeelingEditor) {
@@ -448,38 +450,26 @@ struct CalendarView: View {
     }
 
     private func recordDetail(_ record: ExecutionRecord) -> some View {
-        NavigationStack {
-            List {
-                Section(String(localized: "Action")) { Text(record.actionName) }
-                if !existingPlanIDs.contains(record.planID) {
-                    Section(String(localized: "Source")) {
-                        Text(String(localized: "From a deleted plan; records are kept for reference only."))
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                Section(String(localized: "Time")) {
-                    Text(record.timestamp.formatted(date: .abbreviated, time: .standard))
-                }
-                Section(String(localized: "Detail")) { Text(detailLabel(record)) }
-                if !record.note.isEmpty {
-                    Section(String(localized: "Note")) { Text(record.note) }
+        List {
+            Section(String(localized: "Action")) { Text(record.actionName) }
+            if !existingPlanIDs.contains(record.planID) {
+                Section(String(localized: "Source")) {
+                    Text(String(localized: "From a deleted plan; records are kept for reference only."))
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
                 }
             }
-            .navigationTitle(String(localized: "Record detail"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                // 与其它页一致：左上角系统 X 关闭按钮，图标颜色由系统按主题渲染，不写死颜色。
-                ToolbarItem(placement: .cancellationAction) {
-                    Button {
-                        selectedRecord = nil
-                    } label: {
-                        Image(systemName: "xmark")
-                    }
-                    .accessibilityLabel(Text(String(localized: "Cancel")))
-                }
+            Section(String(localized: "Time")) {
+                Text(record.timestamp.formatted(date: .abbreviated, time: .standard))
+            }
+            Section(String(localized: "Detail")) { Text(detailLabel(record)) }
+            if !record.note.isEmpty {
+                Section(String(localized: "Note")) { Text(record.note) }
             }
         }
+        .navigationTitle(String(localized: "Record detail"))
+        .navigationBarTitleDisplayMode(.inline)
+        // push 呈现：由外层 NavigationStack 提供系统返回按钮，不再自绘 X 关闭。
     }
 
     // MARK: - 数据

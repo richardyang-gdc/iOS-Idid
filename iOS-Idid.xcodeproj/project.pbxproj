@@ -57,6 +57,7 @@
 		BB0000000000000000001075 /* DailyFeeling.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001047 /* DailyFeeling.swift */; };
 		BB0000000000000000001076 /* GRDBStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001048 /* GRDBStore.swift */; };
 		BB0000000000000000001077 /* GRDB in Frameworks */ = {isa = PBXBuildFile; productRef = EE0000000000000000001091 /* GRDB */; };
+		BB0000000000000000001082 /* RyUI in Frameworks */ = {isa = PBXBuildFile; productRef = EE0000000000000000001093 /* RyUI */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -143,6 +144,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				BB0000000000000000001077 /* GRDB in Frameworks */,
+				BB0000000000000000001082 /* RyUI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -391,6 +393,7 @@
 			name = iOS-Idid;
 			packageProductDependencies = (
 				EE0000000000000000001091 /* GRDB */,
+				EE0000000000000000001093 /* RyUI */,
 			);
 			productName = iOS-Idid;
 			productReference = AA0000000000000000001017 /* iOS-Idid.app */;
@@ -437,6 +440,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = "../Vendor/GRDB.swift";
 		};
+		EE0000000000000000001092 /* XCLocalSwiftPackageReference "ryui" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "../ryui";
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -444,6 +451,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = EE0000000000000000001090 /* XCLocalSwiftPackageReference "GRDB.swift" */;
 			productName = GRDB;
+		};
+		EE0000000000000000001093 /* RyUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = EE0000000000000000001092 /* XCLocalSwiftPackageReference "ryui" */;
+			productName = RyUI;
 		};
 /* End XCSwiftPackageProductDependency section */
 
@@ -470,6 +482,7 @@
 			developmentRegion = en;
 			packageReferences = (
 				EE0000000000000000001090 /* XCLocalSwiftPackageReference "GRDB.swift" */,
+				EE0000000000000000001092 /* XCLocalSwiftPackageReference "ryui" */,
 			);
 			hasScannedForEncodings = 0;
 			knownRegions = (
