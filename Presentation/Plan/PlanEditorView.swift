@@ -7,6 +7,14 @@ import RyUI
 /// 以及点动作进去编辑的结果，全部先进草稿。左上「取消」丢弃草稿（存储零改动），
 /// 右上「保存」才通过 use case 一次性落盘并刷新提醒排程。删除计划是即时操作，不走草稿。
 ///
+/// 动作编辑页的导航目的地：只携带 Hashable 值（新建 / 编辑某动作的 id），
+/// 不直接持有会在 pop 中途被清空的 ActionInstance。
+/// 这样 destination 闭包只依赖稳定的 route，消除手势返回时导航路径重算导致的重复转场。
+private enum ActionEditorRoute: Hashable {
+    case new
+    case edit(String)
+}
+
 /// 新建模式（`isNew`）：草稿由空 `Plan` 构造，不显示删除按钮；保存后把新计划设为当前启用。
 struct PlanEditorView: View {
     @Environment(\.dismiss) private var dismiss
@@ -17,8 +25,8 @@ struct PlanEditorView: View {
 
     @State private var draft: PlanDraft?
     @State private var originalName = ""
-    @State private var editingAction: ActionInstance?
-    @State private var showNewAction = false
+    /// 新建 / 编辑动作共用的单一导航状态源，配合一条 navigationDestination(item:)。
+    @State private var actionRoute: ActionEditorRoute?
     @State private var pendingDeleteID: String?
 
     init(
@@ -63,7 +71,7 @@ struct PlanEditorView: View {
                         }
                     }
                     Button {
-                        showNewAction = true
+                        actionRoute = .new
                     } label: {
                         Label(String(localized: "Add action"), systemImage: "plus")
                             .foregroundStyle(.primary)
@@ -108,11 +116,19 @@ struct PlanEditorView: View {
                     .disabled((draft?.name.trimmingCharacters(in: .whitespaces).isEmpty ?? true))
                 }
             }
-            .sheet(item: $editingAction) { action in
-                actionEditor(action: action)
-            }
-            .sheet(isPresented: $showNewAction) {
-                actionEditor(action: nil)
+            // 新建 / 编辑动作统一为单一 Hashable 状态源驱动的 push。
+            // 用 navigationDestination(item:) 而非 isPresented + 派生 binding：
+            // destination 闭包只依赖传入的 route，不再捕获会被 pop 中途清空的 optional，
+            // 消除手势右滑返回时导航路径重算导致的重复转场。
+            .navigationDestination(item: $actionRoute) { route in
+                switch route {
+                case .new:
+                    actionEditor(action: nil)
+                case .edit(let id):
+                    if let action = draft?.triggerActions.first(where: { $0.id == id }) {
+                        actionEditor(action: action)
+                    }
+                }
             }
             .confirmAlert(
                 "Delete plan",
@@ -196,7 +212,12 @@ struct PlanEditorView: View {
             // 传一个由草稿派生的临时 Plan，仅供动作编辑页读取该动作已挂的提醒；
             // 编辑页不再持有存储写入职责。
             let plan = Plan(id: draft.id, name: draft.name, reminderText: draft.reminderText, actions: draft.actions)
-            ActionEditorView(action: action, plan: plan, container: container) { trigger, reminders in
+            ActionEditorView(
+                action: action,
+                plan: plan,
+                container: container,
+                needsOwnNavigationStack: false
+            ) { trigger, reminders in
                 self.draft?.apply(action: trigger, reminders: reminders)
             }
         }
@@ -207,7 +228,7 @@ struct PlanEditorView: View {
         // 用 Button 而非 onTapGesture：整行系统原生按压反馈；
         // 外层 swipeActions / onMove 不受影响。
         return Button {
-            editingAction = action
+            actionRoute = .edit(action.id)
         } label: {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {

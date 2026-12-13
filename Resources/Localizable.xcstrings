@@ -993,6 +993,7 @@
     },
     "Clear all records for today across all plans?" : {
       "comment" : "底部三 tab 与方案管理",
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -1010,78 +1011,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "清除今天全部计划的所有记录？"
-          }
-        }
-      }
-    },
-    "Clear Current Records" : {
-      "comment" : "清空快捷指令标题",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Effacer les enregistrements actuels"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "現在の記録を消去"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "清空当前场景记录"
-          }
-        }
-      }
-    },
-    "Clear current scenario in \\(.applicationName)" : {
-      "comment" : "Siri 短语（App 名占位符形式）",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Effacer le scénario actuel dans %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ で現在のシナリオを消去"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在 %@ 清空当前场景"
-          }
-        }
-      }
-    },
-    "Clear current scenario in %@" : {
-      "comment" : "Siri 短语",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Effacer le scénario actuel dans %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ で現在のシナリオを消去"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在 %@ 清空当前场景"
           }
         }
       }
@@ -1146,36 +1075,6 @@
         }
       }
     },
-    "Confirm clear feeling?" : {
-      "comment" : "清除感受两步确认态文案",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Confirm clear feeling?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Confirmer la suppression du ressenti ?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "気持ちの消去を確認しますか？"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "确认清除感受记录？"
-          }
-        }
-      }
-    },
     "Clear footprints" : {
       "comment" : "足印页右上角清空按钮与确认标题",
       "extractionState" : "manual",
@@ -1224,54 +1123,6 @@
         }
       }
     },
-    "Clear records in \\(.applicationName)" : {
-      "comment" : "Siri 短语（App 名占位符形式）",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Effacer les enregistrements dans %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ で記録を消去"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "用 %@ 清空记录"
-          }
-        }
-      }
-    },
-    "Clear records in %@" : {
-      "comment" : "Siri 短语",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Effacer les enregistrements dans %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ で記録を消去"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "用 %@ 清空记录"
-          }
-        }
-      }
-    },
     "Clear the current scenario's records" : {
       "comment" : "清空按钮无障碍标签",
       "extractionState" : "manual",
@@ -1292,6 +1143,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "清空当前场景记录"
+          }
+        }
+      }
+    },
+    "Clear today's execution records" : {
+      "comment" : "清除今天执行记录确认菜单项",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear today's execution records"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer les enregistrements d'exécution d'aujourd'hui"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日の実行記録を消去"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除今天执行记录"
           }
         }
       }
@@ -1387,6 +1268,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已完成"
+          }
+        }
+      }
+    },
+    "Confirm clear feeling?" : {
+      "comment" : "清除感受两步确认态文案",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm clear feeling?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmer la suppression du ressenti ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "気持ちの消去を確認しますか？"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "确认清除感受记录？"
           }
         }
       }
@@ -1716,7 +1627,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "删除此计划？历史记录会保留，但无法重新启用。"
+            "value" : "删除此计划？历史记录会保留"
           }
         }
       }
@@ -1918,6 +1829,7 @@
     },
     "Double-tap the back or press the Action button to record silently." : {
       "comment" : "架构重构新增文案",
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -2336,6 +2248,30 @@
         }
       }
     },
+    "Has feeling record" : {
+      "comment" : "日历无障碍标签：当天只有感受记录",
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ressenti enregistré"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "感情の記録あり"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有感受记录"
+          }
+        }
+      }
+    },
     "History" : {
       "comment" : "架构重构新增文案",
       "extractionState" : "stale",
@@ -2356,6 +2292,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "历史"
+          }
+        }
+      }
+    },
+    "How to set up silent recording:\n1. Open Settings > Action Button, swipe to Shortcut.\n2. Tap Choose a Shortcut, select IDid's Done shortcut.\n3. Then press and hold the Action Button to record one round." : {
+      "comment" : "计划页展开的操作按钮设置方法",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Procédure :\n1. Ouvrez Réglages > Bouton d'action, faites glisser jusqu'à Raccourci.\n2. Touchez Choisir un raccourci et sélectionnez le raccourci Terminé de IDid.\n3. Maintenez ensuite le bouton d'action enfoncé pour enregistrer une série."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定方法：\n1.「設定」>「アクションボタン」を開き、「ショートカット」までスワイプします。\n2.「ショートカットを選択」をタップし、IDid の「完了」ショートカットを選びます。\n3. 以後はアクションボタンを長押しすると、1 セットを静かに記録します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置方法：\n1. 打开「设置」>「操作按钮」，轻扫到「快捷指令」。\n2. 点「选取快捷指令」，选择 IDid 的「已完成」快捷指令。\n3. 之后长按操作按钮，即可静默记录一轮。"
           }
         }
       }
@@ -4039,6 +3998,29 @@
         }
       }
     },
+    "Set up the iPhone side Action Button to record with screen off" : {
+      "comment" : "计划页脚注展开标题：i 图标后",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurer le bouton d'action latéral de l'iPhone pour enregistrer écran éteint"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone のサイドのアクションボタンを設定して画面を消したまま記録する"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置 iPhone 侧边操作按钮熄屏记录"
+          }
+        }
+      }
+    },
     "Settings" : {
       "comment" : "底部三 tab 与方案管理",
       "extractionState" : "stale",
@@ -4059,30 +4041,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "设置"
-          }
-        }
-      }
-    },
-    "Silently clear the round records of the current scenario in IDid." : {
-      "comment" : "清空快捷指令说明",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Effacer silencieusement les enregistrements du scénario actuel dans IDid."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "IDid を開かずに、現在のシナリオの記録を静かに消去します。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "静默清除 IDid 当前场景的轮次记录，不打开界面。"
           }
         }
       }
@@ -4421,6 +4379,7 @@
     },
     "Today's records cleared." : {
       "comment" : "架构重构新增文案",
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -4491,6 +4450,7 @@
     },
     "Try again later" : {
       "comment" : "架构重构新增文案",
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -4639,30 +4599,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "很难过"
-          }
-        }
-      }
-    },
-    "Has feeling record" : {
-      "comment" : "日历无障碍标签：当天只有感受记录",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ressenti enregistré"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "感情の記録あり"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "有感受记录"
           }
         }
       }

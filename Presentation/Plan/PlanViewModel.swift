@@ -38,7 +38,6 @@ public final class PlanViewModel: ObservableObject {
     }
 
     @Published public private(set) var snapshot: Snapshot = .empty
-    @Published public private(set) var triggerHint: String?
     @Published public private(set) var toast: String?
     @Published public private(set) var isBusy = false
 
@@ -137,14 +136,9 @@ public final class PlanViewModel: ObservableObject {
                 await reload()
                 announce(plan: plan, feedbacks: feedbacks)
                 toast = nil
-                triggerHint = nil
             case .ignored:
-                // App 内按钮被刻意按下却不满足条件：一次轻触感 + 一行短提示。
+                // App 内按钮被刻意按下却不满足条件：只给一次轻触感，不显示笼统文字提示。
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                triggerHint = String(localized: "Try again later")
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
-                    self?.triggerHint = nil
-                }
             }
         } catch {
             toast = error.localizedDescription
@@ -186,7 +180,9 @@ public final class PlanViewModel: ObservableObject {
         defer { isBusy = false }
         do {
             try await container.clearRecords.execute()
-            toast = String(localized: "Today's records cleared.")
+            // 清空成功后不再弹「已清空今日记录」提示；顺手清掉可能残留的旧 toast。
+            // 失败仍走下方 error 提示。
+            toast = nil
             await reload()
         } catch {
             toast = error.localizedDescription

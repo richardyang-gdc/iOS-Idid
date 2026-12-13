@@ -26,17 +26,22 @@ struct ActionEditorView: View {
     @State private var reminders: [ReminderDraft]
     /// 点提醒行进入二级页编辑自定义文本（文本保留，但不占主行空间）。
     @State private var editingTextID: String?
+    /// 是否需要自带 NavigationStack。push 呈现时外层已有导航栈，传 false；
+    /// sheet 呈现（新建动作）时传 true，否则没有导航栏承载标题与保存按钮。
+    private let needsOwnNavigationStack: Bool
 
     init(
         action: ActionInstance?,
         plan: Plan,
         container: AppContainer,
+        needsOwnNavigationStack: Bool = true,
         initialKind: ActionKind = .checkIn,
         onApply: @escaping (ActionInstance, [ActionInstance]) -> Void
     ) {
         self.original = action
         self.plan = plan
         self.container = container
+        self.needsOwnNavigationStack = needsOwnNavigationStack
         self.onApply = onApply
 
         // UI 只暴露两类触发动作；初始类型不允许 reminder。
@@ -84,43 +89,56 @@ struct ActionEditorView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Section(String(localized: "Basic Info")) {
-                    TextField(String(localized: "Action name"), text: $name)
-                    TextField(String(localized: "Note"), text: $note, axis: .vertical)
-                        .lineLimit(1...3)
-                    // 类型只在新建时可选；编辑既有动作时静态展示，不呈现任何可点击外观。
-                    if original == nil {
-                        Picker(String(localized: "Action type"), selection: $selectedKind) {
-                            Text(String(localized: "Check in")).tag(ActionKind.checkIn)
-                            Text(String(localized: "Counter")).tag(ActionKind.counter)
-                        }
-                    } else {
-                        HStack {
-                            Text(String(localized: "Action type"))
-                            Spacer()
-                            Text(selectedKind == .counter
-                                ? String(localized: "Counter")
-                                : String(localized: "Check in"))
-                                .foregroundStyle(.secondary)
-                        }
+        Group {
+            if needsOwnNavigationStack {
+                NavigationStack { editorForm }
+            } else {
+                // push 场景：外层已有 NavigationStack，复用它，避免嵌套导航栈。
+                editorForm
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var editorForm: some View {
+        Form {
+            Section(String(localized: "Basic Info")) {
+                TextField(String(localized: "Action name"), text: $name)
+                TextField(String(localized: "Note"), text: $note, axis: .vertical)
+                    .lineLimit(1...3)
+                // 类型只在新建时可选；编辑既有动作时静态展示，不呈现任何可点击外观。
+                if original == nil {
+                    Picker(String(localized: "Action type"), selection: $selectedKind) {
+                        Text(String(localized: "Check in")).tag(ActionKind.checkIn)
+                        Text(String(localized: "Counter")).tag(ActionKind.counter)
+                    }
+                } else {
+                    HStack {
+                        Text(String(localized: "Action type"))
+                        Spacer()
+                        Text(selectedKind == .counter
+                            ? String(localized: "Counter")
+                            : String(localized: "Check in"))
+                            .foregroundStyle(.secondary)
                     }
                 }
-
-                triggerSections
-                windowSection
-                remindersSection
-                weekdaySection
-
-                Section(String(localized: "State")) {
-                    Toggle(String(localized: "Enabled"), isOn: $isEnabled)
-                        .tint(.accentColor) // 开启态主题蓝（系统强调色），关闭态系统原生灰。
-                }
             }
-            .navigationTitle(String(localized: "Action settings"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
+
+            triggerSections
+            windowSection
+            remindersSection
+            weekdaySection
+
+            Section(String(localized: "State")) {
+                Toggle(String(localized: "Enabled"), isOn: $isEnabled)
+                    .tint(.accentColor) // 开启态主题蓝（系统强调色），关闭态系统原生灰。
+            }
+        }
+        .navigationTitle(String(localized: "Action settings"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            // push 场景用系统返回箭头，隐藏 X；sheet 场景（新建）保留 X 关闭。
+            if needsOwnNavigationStack {
                 // 系统原生圆形玻璃按钮：只放普通图标，系统自动渲染圆形底+细边框，
                 // 图标颜色跟随主题。不加 .plain、不用 circle.fill。
                 ToolbarItem(placement: .cancellationAction) {
@@ -131,20 +149,20 @@ struct ActionEditorView: View {
                     }
                     .accessibilityLabel(Text(String(localized: "Cancel")))
                 }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button {
-                        Task { await save() }
-                    } label: {
-                        Image(systemName: "checkmark")
-                    }
-                    .accessibilityLabel(Text(String(localized: "Save")))
-                    .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+            ToolbarItem(placement: .confirmationAction) {
+                Button {
+                    Task { await save() }
+                } label: {
+                    Image(systemName: "checkmark")
                 }
+                .accessibilityLabel(Text(String(localized: "Save")))
+                .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
             }
-            // 点提醒行的文本图标进入二级页编辑自定义文本。
-            .navigationDestination(item: $editingTextID) { id in
-                reminderTextEditor(id)
-            }
+        }
+        // 点提醒行的文本图标进入二级页编辑自定义文本。
+        .navigationDestination(item: $editingTextID) { id in
+            reminderTextEditor(id)
         }
     }
 

@@ -34,7 +34,6 @@
 		BB000000000000000000105E /* UserDefaultsPlanRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001031 /* UserDefaultsPlanRepository.swift */; };
 		BB0000000000000000001060 /* AppContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001033 /* AppContainer.swift */; };
 		BB0000000000000000001061 /* DoneIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001034 /* DoneIntent.swift */; };
-		BB0000000000000000001062 /* ClearScenarioIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001035 /* ClearScenarioIntent.swift */; };
 		BB0000000000000000001063 /* CheckInShortcutsProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001036 /* CheckInShortcutsProvider.swift */; };
 		BB0000000000000000001064 /* RoundRecordAnnouncer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001037 /* RoundRecordAnnouncer.swift */; };
 		BB0000000000000000001065 /* FeedbackPayloadBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001038 /* FeedbackPayloadBuilder.swift */; };
@@ -115,7 +114,6 @@
 		AA0000000000000000001031 /* UserDefaultsPlanRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UserDefaultsPlanRepository.swift"; sourceTree = "<group>"; };
 		AA0000000000000000001033 /* AppContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppContainer.swift"; sourceTree = "<group>"; };
 		AA0000000000000000001034 /* DoneIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DoneIntent.swift"; sourceTree = "<group>"; };
-		AA0000000000000000001035 /* ClearScenarioIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ClearScenarioIntent.swift"; sourceTree = "<group>"; };
 		AA0000000000000000001036 /* CheckInShortcutsProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CheckInShortcutsProvider.swift"; sourceTree = "<group>"; };
 		AA0000000000000000001037 /* RoundRecordAnnouncer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RoundRecordAnnouncer.swift"; sourceTree = "<group>"; };
 		AA0000000000000000001038 /* FeedbackPayloadBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackPayloadBuilder.swift"; sourceTree = "<group>"; };
@@ -560,7 +558,6 @@
 				BB000000000000000000105E /* UserDefaultsPlanRepository.swift in Sources */,
 				BB0000000000000000001060 /* AppContainer.swift in Sources */,
 				BB0000000000000000001061 /* DoneIntent.swift in Sources */,
-				BB0000000000000000001062 /* ClearScenarioIntent.swift in Sources */,
 				BB0000000000000000001063 /* CheckInShortcutsProvider.swift in Sources */,
 				BB0000000000000000001064 /* RoundRecordAnnouncer.swift in Sources */,
 				BB0000000000000000001065 /* FeedbackPayloadBuilder.swift in Sources */,

@@ -30,10 +30,15 @@ private enum EditorTarget: Identifiable {
 struct PlanMainView: View {
     @StateObject private var viewModel: PlanViewModel
     @Environment(\.scenePhase) private var scenePhase
-    @State private var showClearConfirm = false
     /// 单一数据源：nil=不呈现；.new=新建空计划；.edit=编辑指定计划。
     @State private var editorTarget: EditorTarget?
     @State private var editingAction: ActionInstance?
+    /// 设置说明展开态：默认收起，点 ⓘ 标题行展开详细方法。
+    @State private var isSetupGuideExpanded = false
+    /// 详情文字透明度：收起时先淡出到 0，再移除文字向上收起。
+    @State private var guideContentOpacity: Double = 1
+    /// 编排两段式收起的延迟任务；再次点击时取消，避免竞态。
+    @State private var guideAnimationTask: Task<Void, Never>?
 
     private let container: AppContainer
 
@@ -71,14 +76,6 @@ struct PlanMainView: View {
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active { Task { await viewModel.reload() } }
             }
-            .confirmAlert(
-                "Clear records",
-                isPresented: $showClearConfirm,
-                message: "Clear all records for today across all plans?",
-                confirmTitle: "Clear records"
-            ) {
-                Task { await viewModel.clearRecords() }
-            }
             .sheet(item: $editorTarget) { target in
                 PlanEditorView(
                     container: container,
@@ -88,9 +85,19 @@ struct PlanMainView: View {
                     Task { await viewModel.reload() }
                 }
             }
-            .sheet(item: $editingAction) { action in
-                if let plan = viewModel.snapshot.plan {
-                    ActionEditorView(action: action, plan: plan, container: container) { trigger, reminders in
+            // 点击动作：push 进入，复用外层导航栈。
+            // ActionInstance 只 conform Identifiable，故用 isPresented + 派生 binding。
+            .navigationDestination(isPresented: Binding(
+                get: { editingAction != nil },
+                set: { if !$0 { editingAction = nil } }
+            )) {
+                if let action = editingAction, let plan = viewModel.snapshot.plan {
+                    ActionEditorView(
+                        action: action,
+                        plan: plan,
+                        container: container,
+                        needsOwnNavigationStack: false
+                    ) { trigger, reminders in
                         Task { await applyAction(trigger, reminders: reminders, to: plan) }
                     }
                 }
@@ -153,9 +160,6 @@ struct PlanMainView: View {
                 HStack(spacing: 4) {
                     Text(viewModel.snapshot.plan?.name ?? "")
                         .font(.title3.weight(.semibold))
-                    Image(systemName: "chevron.right")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
                     Spacer()
                 }
                 // 显式语义色覆盖系统 Button 的蓝色 tint：大字跟随主题（浅黑/深白），
@@ -246,6 +250,22 @@ struct PlanMainView: View {
             // 两个按钮严格等宽：系统原生 buttonStyle，各占一半。
             // 用系统样式（不做自绘 Capsule/颜色/透明度），禁用态外观也由系统处理。
             HStack(spacing: 10) {
+                // 清除记录放左边：系统 Menu 气泡确认，点触发按钮弹菜单、点带 X 的红色项才执行。
+                // 触发按钮用普通 .bordered、不指定 tint，外观随系统主题色。
+                ConfirmMenu(
+                    confirmTitle: "Clear today's execution records"
+                ) {
+                    Task { await viewModel.clearRecords() }
+                } label: {
+                    Text(String(localized: "Clear records"))
+                        // 高度给在 label 内部，buttonStyle 才据此绘制、真正撑高按钮。
+                        // 44pt = 系统 Menu 菜单项标准高度，弹出确认框时正好与按钮等高、覆盖其上。
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.bordered)
+                .disabled(viewModel.isBusy || viewModel.snapshot.plan == nil)
+                .frame(maxWidth: .infinity)
+
                 Button {
                     Task { await viewModel.trigger() }
                 } label: {
@@ -255,38 +275,56 @@ struct PlanMainView: View {
                         }
                         Text(String(localized: "Record this time"))
                     }
-                    .frame(maxWidth: .infinity)
+                    // 高度给在 label 内部，44pt 与确认框菜单项等高；外层 frame 无效。
+                    .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
                 .disabled(viewModel.isBusy || viewModel.snapshot.plan == nil)
                 .frame(maxWidth: .infinity)
                 .accessibilityLabel(Text(String(localized: "Record this time")))
-
-                Button(role: .destructive) {
-                    showClearConfirm = true
-                } label: {
-                    Text(String(localized: "Clear records"))
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
-                .disabled(viewModel.isBusy || viewModel.snapshot.plan == nil)
-                .frame(maxWidth: .infinity)
             }
 
-            if let hint = viewModel.triggerHint {
-                Text(hint)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .transition(.opacity)
-            }
             if let toast = viewModel.toast {
                 Text(toast)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
-            Text(String(localized: "Double-tap the back or press the Action button to record silently."))
+            // ⓘ 标题行：系统 Button 切换展开态，默认收起、无 DisclosureGroup 自带的 > 箭头。
+            // 与上方操作按钮拉开距离，避免误点。
+            // 关键：toggle 不包 withAnimation——否则整个 cell 的布局变化（含按钮位置）
+            // 都被卷进同一个动画事务，按钮会跟着抖。按钮只切状态，动画分别绑在文字的
+            // 透明度和常驻容器上，按钮不进事务、位置固定。
+            Button {
+                toggleSetupGuide()
+            } label: {
+                Label(
+                    String(localized: "Set up the iPhone side Action Button to record with screen off"),
+                    systemImage: "info.circle"
+                )
                 .font(.caption2)
                 .foregroundStyle(.secondary)
+            }
+            .buttonStyle(.plain)
+            // 与上方按钮行拉开距离，防止误点（toast 行在时同样保持这个间距）。
+            .padding(.top, 10)
+
+            // 展开区：容器始终存在，收起动画分两拍——
+            // ① guideContentOpacity 先降到 0（文字淡出，高度不变，按钮不受影响）；
+            // ② 延迟后再移除 Text，容器随 .animation(value:) 向上收起（不能包 withAnimation，
+            //    否则连按钮的布局一起动画）。transition 只做位移，淡出由透明度那拍负责。
+            VStack(spacing: 0) {
+                if isSetupGuideExpanded {
+                    Text(String(localized: "How to set up silent recording:\n1. Open Settings > Action Button, swipe to Shortcut.\n2. Tap Choose a Shortcut, select IDid's Done shortcut.\n3. Then press and hold the Action Button to record one round."))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .opacity(guideContentOpacity)
+                        // 淡入/淡出动画挂在已存在的常驻 Beta：收起时 opacity 降 0 有动画，
+                        // 展开时先置 0、插入后升 1，配合下方容器完成「下滑 + 淡入」。
+                        .animation(.easeInOut(duration: 0.18), value: guideContentOpacity)
+                        .transition(.move(edge: .top))
+                }
+            }
+            .animation(.easeInOut(duration: 0.22), value: isSetupGuideExpanded)
         }
     }
 
@@ -309,6 +347,36 @@ struct PlanMainView: View {
     }
 
     // MARK: - 辅助
+
+    /// 设置说明展开/收起。收起两段式：先淡出文字（高度不变），再向上收起。
+    private func toggleSetupGuide() {
+        // 连续点击时取消上一次尚未完成的收起编排，避免竞态。
+        guideAnimationTask?.cancel()
+        guideAnimationTask = nil
+
+        if isSetupGuideExpanded {
+            // 收起 ①：透明度降到 0，文字原地淡出；此时 Text 仍在、高度不变，按钮不受影响。
+            // 这里只改状态，动画由 Text 上的 .animation(value: guideContentOpacity) 驱动。
+            guideContentOpacity = 0
+            // 收起 ②：等淡出结束再移除 Text，触发容器向上收起。
+            // 同样只改状态——若用 withAnimation 包，会把 cell 布局连同按钮一起动画导致抖动，
+            // 交给容器的 .animation(value: isSetupGuideExpanded) 驱动即可。
+            guideAnimationTask = Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 180_000_000)
+                guard !Task.isCancelled else { return }
+                isSetupGuideExpanded = false
+            }
+        } else {
+            // 展开：先以透明态插入，容器下滑展开后再淡入；淡入与收起共用 opacity 动画。
+            guideContentOpacity = 0
+            isSetupGuideExpanded = true
+            guideAnimationTask = Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 60_000_000)
+                guard !Task.isCancelled else { return }
+                guideContentOpacity = 1
+            }
+        }
+    }
 
     private func openAction(_ id: String) {
         editingAction = viewModel.snapshot.plan?.actions.first { $0.id == id }
