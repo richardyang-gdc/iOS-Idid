@@ -138,23 +138,40 @@ struct CalendarView: View {
                 }
             }
             // 点浮层外任意位置关闭：透明遮罩垫在浮层下，只拦截浮层外的点击，
-            // 模拟系统 Menu「点外部自动收起」的行为。无动画，保持现状。
+            // 模拟系统 Menu「点外部自动收起」的行为。随浮层一起淡入淡出。
             .overlay(alignment: .top) {
-                if showYearMonthPicker {
-                    Color.clear
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .contentShape(Rectangle())
-                        .ignoresSafeArea()
-                        .onTapGesture { showYearMonthPicker = false }
+                // 用常驻 Group 包住 if，animation 挂 Group 上：作用域仅限遮罩自身。
+                // 绝不能把动画挂到 body 根视图——那样点选月份时 monthAnchor/selectedDate
+                // 同步变化引起的日历数字重绘会被卷进淡入淡出事务，导致数字"闪一下"。
+                Group {
+                    if showYearMonthPicker {
+                        Color.clear
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .contentShape(Rectangle())
+                            .ignoresSafeArea()
+                            .onTapGesture { showYearMonthPicker = false }
+                            .transition(.opacity)
+                    }
                 }
+                .animation(.easeInOut(duration: 0.2), value: showYearMonthPicker)
             }
-            // 浮层在遮罩之上（后绘制），锚在月份标题下方；瞬间出现消失，无动画不闪。
+            // 浮层在遮罩之上（后绘制），锚在月份标题下方；淡入淡出出现/消失。
             .overlay(alignment: .top) {
-                if showYearMonthPicker {
-                    yearMonthPicker
-                        .padding(.horizontal, 32)
-                        .padding(.top, 96)
+                Group {
+                    if showYearMonthPicker {
+                        yearMonthPicker
+                            // 卡片整体吸收点击（含月份间隙、卡片背景空白），避免穿透到
+                            // 下层遮罩误关闭；月份按钮/切年按钮照常响应，选月才主动收起。
+                            // contentShape 放在 padding 之前，热区只覆盖卡片本身，
+                            // 四周留白仍落到遮罩上、点外部可关闭。
+                            .contentShape(Rectangle())
+                            .onTapGesture { }
+                            .padding(.horizontal, 32)
+                            .padding(.top, 96)
+                            .transition(.opacity)
+                    }
                 }
+                .animation(.easeInOut(duration: 0.2), value: showYearMonthPicker)
             }
         }
     }
@@ -162,7 +179,8 @@ struct CalendarView: View {
     // MARK: - 月份与日历
 
     private var monthHeader: some View {
-        // 不加 withAnimation/transition——系统风格是瞬间出现消失，避免一闪一闪。
+        // 只切状态、不包 withAnimation——动画由浮层父视图的 .animation(value:) 驱动，
+        // 避免把整表布局卷进动画事务导致抖动。
         Button {
             pickerYear = Calendar.current.component(.year, from: monthAnchor)
             showYearMonthPicker.toggle()
