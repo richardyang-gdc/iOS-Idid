@@ -11,6 +11,10 @@ struct CalendarView: View {
     /// 年月选择：点标题展开，切年 + 选月后跳到该月。
     @State private var showYearMonthPicker = false
     @State private var pickerYear = Calendar.current.component(.year, from: Date())
+    /// 浮层内界面：false=选月（12 个月胶囊），true=选年（12 个年份胶囊）。
+    @State private var showYearPicker = false
+    /// 年界面翻页偏移：0 时 pickerYear 固定在最后一格，每翻一次 ±12 年。
+    @State private var yearPageOffset = 0
     @State private var records: [ExecutionRecord] = []
     @State private var selectedRecord: ExecutionRecord?
     @State private var dayStates: [String: DayState] = [:]
@@ -160,8 +164,8 @@ struct CalendarView: View {
                 Group {
                     if showYearMonthPicker {
                         yearMonthPicker
-                            // 卡片整体吸收点击（含月份间隙、卡片背景空白），避免穿透到
-                            // 下层遮罩误关闭；月份按钮/切年按钮照常响应，选月才主动收起。
+                            // 卡片整体吸收点击（含胶囊间隙、卡片背景空白），避免穿透到
+                            // 下层遮罩误关闭；年份/月份/翻页按钮照常响应，选月才主动收起。
                             // contentShape 放在 padding 之前，热区只覆盖卡片本身，
                             // 四周留白仍落到遮罩上、点外部可关闭。
                             .contentShape(Rectangle())
@@ -183,6 +187,8 @@ struct CalendarView: View {
         // 避免把整表布局卷进动画事务导致抖动。
         Button {
             pickerYear = Calendar.current.component(.year, from: monthAnchor)
+            yearPageOffset = 0
+            showYearPicker = false
             showYearMonthPicker.toggle()
         } label: {
             HStack(spacing: 5) {
@@ -199,8 +205,22 @@ struct CalendarView: View {
         .accessibilityHint(Text(String(localized: "Choose year and month")))
     }
 
-    /// 年月选择浮层：`< 年份 >` 切年 + 4×3 月份胶囊，选中月黑底白字，选中即跳转并收起。
+    /// 年月选择浮层：外层只负责玻璃材质与淡入淡出，内容按 showYearPicker 在选月/选年界面间切换。
     private var yearMonthPicker: some View {
+        Group {
+            if showYearPicker {
+                yearPickerContent
+            } else {
+                monthPickerContent
+            }
+        }
+        .padding(12)
+        // iOS 26 原生 Liquid Glass：与系统菜单同款材质，自动跟随深浅主题。
+        .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 14))
+    }
+
+    /// 选月界面：`< 年份 >` 切年（±1）+ 4×3 月份胶囊；点标题年份进入选年界面。
+    private var monthPickerContent: some View {
         VStack(spacing: 12) {
             HStack {
                 Button {
@@ -212,8 +232,13 @@ struct CalendarView: View {
                 }
                 .disabled(pickerYear <= 1900)
                 Spacer()
-                Text(String(pickerYear))
-                    .font(.headline)
+                // 点年份切到选年界面：只切界面，不改 pickerYear / monthAnchor。
+                Button {
+                    showYearPicker = true
+                } label: {
+                    Text(String(pickerYear))
+                        .font(.headline)
+                }
                 Spacer()
                 Button {
                     if pickerYear < 2100 { pickerYear += 1 }
@@ -231,29 +256,95 @@ struct CalendarView: View {
                 ForEach(1...12, id: \.self) { month in
                     let isCurrent = month == Calendar.current.component(.month, from: monthAnchor)
                         && pickerYear == Calendar.current.component(.year, from: monthAnchor)
-                    Button {
+                    pickerCapsule(
+                        text: shortMonthName(month),
+                        isCurrent: isCurrent,
+                        label: "\(pickerYear) \(shortMonthName(month))"
+                    ) {
                         selectYearMonth(year: pickerYear, month: month)
-                    } label: {
-                        Text(shortMonthName(month))
-                            .font(.subheadline)
-                            .frame(maxWidth: .infinity, minHeight: 34)
-                            .background(
-                                // 胶囊两侧各内缩 4pt，视觉宽度约为格子的 90%，不再拥挤；
-                                // 内缩加在胶囊上，按钮热区仍是整格，不影响点击。
-                                Capsule()
-                                    .fill(isCurrent ? Color.primary : Color.secondary.opacity(0.15))
-                                    .padding(.horizontal, 4)
-                            )
-                            .foregroundStyle(isCurrent ? Color(uiColor: .systemBackground) : Color.primary)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(Text("\(pickerYear) \(shortMonthName(month))"))
                 }
             }
         }
-        .padding(12)
-        // iOS 26 原生 Liquid Glass：与系统菜单同款材质，自动跟随深浅主题。
-        .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 14))
+    }
+
+    /// 选年界面：顶部显示本页年份范围，`<`/`>` 每次翻 12 年（限 1900–2100）；
+    /// pickerYear（当前查看的年）固定在本页最后一格、黑底高亮，翻到别页则本页无高亮。
+    /// 点某年回到选月界面（顶部变该年），点月才真正跳转并收起浮层。
+    private var yearPickerContent: some View {
+        // 本页最后一格 = pickerYear + 偏移×12；往前排 11 个年凑满 12 格。
+        let pageEnd = pickerYear + yearPageOffset * 12
+        let yearRange = (pageEnd - 11)...pageEnd
+        // 翻页边界：下一页若越过 1900 / 2100 就停用箭头。
+        let canGoOlder = (pageEnd - 11) - 12 >= 1900
+        let canGoNewer = pageEnd + 12 <= 2100
+        return VStack(spacing: 12) {
+            HStack {
+                Button {
+                    if canGoOlder { yearPageOffset -= 1 }
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .frame(width: 32, height: 32)
+                        .contentShape(Rectangle())
+                }
+                .disabled(!canGoOlder)
+                Spacer()
+                // 显式 String 转换，避免年份被本地化成 2,015 这种带千分位逗号的形式。
+                Text(String(pageEnd - 11) + " ~ " + String(pageEnd))
+                    .font(.headline)
+                    .monospacedDigit()
+                Spacer()
+                Button {
+                    if canGoNewer { yearPageOffset += 1 }
+                } label: {
+                    Image(systemName: "chevron.right")
+                        .frame(width: 32, height: 32)
+                        .contentShape(Rectangle())
+                }
+                .disabled(!canGoNewer)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.primary)
+
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
+                ForEach(Array(yearRange), id: \.self) { year in
+                    pickerCapsule(
+                        text: String(year),
+                        isCurrent: year == pickerYear,
+                        label: String(year)
+                    ) {
+                        // 选年只回到选月界面、更新 pickerYear；不改 monthAnchor，
+                        // 等用户在月界面点月时才跳转日历并收起浮层。
+                        pickerYear = year
+                        yearPageOffset = 0
+                        showYearPicker = false
+                    }
+                }
+            }
+        }
+    }
+
+    /// 选月/选年共用的胶囊按钮：当前项黑底白字，其余灰底主色字（均跟随系统主题）。
+    /// 胶囊两侧各内缩 4pt、按钮热区仍是整格，不影响点击。
+    private func pickerCapsule(
+        text: String,
+        isCurrent: Bool,
+        label: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Text(text)
+                .font(.subheadline)
+                .frame(maxWidth: .infinity, minHeight: 34)
+                .background(
+                    Capsule()
+                        .fill(isCurrent ? Color.primary : Color.secondary.opacity(0.15))
+                        .padding(.horizontal, 4)
+                )
+                .foregroundStyle(isCurrent ? Color(uiColor: .systemBackground) : Color.primary)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(label))
     }
 
     private func selectYearMonth(year: Int, month: Int) {
@@ -593,11 +684,16 @@ struct CalendarView: View {
 
     private var monthDays: [Date?] {
         let cal = Calendar.current
-        guard let first = cal.date(from: cal.dateComponents([.year, .month], from: monthAnchor)) else { return [] }
+        guard let first = cal.date(from: cal.dateComponents([.year, .month], from: monthAnchor)),
+              let dayRange = cal.range(of: .day, in: .month, for: first) else { return [] }
         let weekday = cal.component(.weekday, from: first) // 1 = Sunday
         let leading = (weekday + 5) % 7
+        // 只生成当月实际占到的行数（4~6 行），不再固定 42 格。
+        // 固定 6 行时，像 12 月这种只占 5 行的月份，末尾整行空格仍占 40pt，
+        // 就是日历下方那块多余空白。
+        let rows = Int(ceil(Double(leading + dayRange.count) / 7))
         var days: [Date?] = []
-        for offset in 0..<42 {
+        for offset in 0..<(rows * 7) {
             guard let date = cal.date(byAdding: .day, value: offset - leading, to: first) else { continue }
             days.append(cal.component(.month, from: date) == cal.component(.month, from: first) ? date : nil)
         }

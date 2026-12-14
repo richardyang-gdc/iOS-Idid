@@ -3,7 +3,7 @@ import RyUI
 
 /// 「计划设置」sheet 的呈现目标。用单一 Identifiable 值直接驱动 sheet，
 /// 避免 showPlanEditor + editorIsNew 两个状态在同一点击中赋值时闭包读到旧值。
-private enum EditorTarget: Identifiable {
+private enum EditorTarget: Identifiable, Hashable {
     case new
     case edit(planID: String?)
 
@@ -32,7 +32,9 @@ struct PlanMainView: View {
     @Environment(\.scenePhase) private var scenePhase
     /// 单一数据源：nil=不呈现；.new=新建空计划；.edit=编辑指定计划。
     @State private var editorTarget: EditorTarget?
-    @State private var editingAction: ActionInstance?
+    /// 主页动作编辑的单一导航状态源：只存 id（ActionInstance 非 Hashable），
+    /// 配合 navigationDestination(item:) 消除手势返回时的重复转场。
+    @State private var editingActionID: String?
     /// 设置说明展开态：默认收起，点 ⓘ 标题行展开详细方法。
     @State private var isSetupGuideExpanded = false
     /// 详情文字透明度：收起时先淡出到 0，再移除文字向上收起。
@@ -76,22 +78,25 @@ struct PlanMainView: View {
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active { Task { await viewModel.reload() } }
             }
-            .sheet(item: $editorTarget) { target in
+            // 计划设置页改为 push（从右向左），复用外层导航栈、隐藏 X，用系统返回。
+            // 与动作编辑页同一套导航模式；EditorTarget 用 Hashable 值驱动 item。
+            .navigationDestination(item: $editorTarget) { target in
                 PlanEditorView(
                     container: container,
                     initialPlanID: target.planID,
-                    isNew: target.isNew
+                    isNew: target.isNew,
+                    needsOwnNavigationStack: false
                 ) {
                     Task { await viewModel.reload() }
                 }
             }
-            // 点击动作：push 进入，复用外层导航栈。
-            // ActionInstance 只 conform Identifiable，故用 isPresented + 派生 binding。
-            .navigationDestination(isPresented: Binding(
-                get: { editingAction != nil },
-                set: { if !$0 { editingAction = nil } }
-            )) {
-                if let action = editingAction, let plan = viewModel.snapshot.plan {
+            // 用 navigationDestination(item:) 而非 isPresented + 派生 binding：
+            // destination 闭包只依赖传入的 actionID，不再捕获会被 pop 中途清空的 optional
+            // （editingActionID 手势返回时被系统置 nil），消除手势右滑返回时导航路径重算
+            // 导致的重复转场。与 PlanEditorView 里的同类修复保持一致。
+            .navigationDestination(item: $editingActionID) { actionID in
+                if let plan = viewModel.snapshot.plan,
+                   let action = plan.actions.first(where: { $0.id == actionID }) {
                     ActionEditorView(
                         action: action,
                         plan: plan,
@@ -332,7 +337,8 @@ struct PlanMainView: View {
 
     private var emptyCard: some View {
         VStack(spacing: 16) {
-            Image(systemName: "square.stack.3d.up")
+            // 与「计划」tab 使用同一个系统符号，保持一致。
+            Image(systemName: "checklist")
                 .font(.largeTitle)
                 .foregroundStyle(.secondary)
             Text(String(localized: "No plan yet. Create one to get started."))
@@ -379,7 +385,7 @@ struct PlanMainView: View {
     }
 
     private func openAction(_ id: String) {
-        editingAction = viewModel.snapshot.plan?.actions.first { $0.id == id }
+        editingActionID = id
     }
 
     /// 主页动作编辑是独立操作：拿到编辑结果后即时落盘（复用 PlanDraft.apply 构造最终方案）。

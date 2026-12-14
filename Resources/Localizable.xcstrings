@@ -195,16 +195,6 @@
         }
       }
     },
-    "%lld %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld %2$@"
-          }
-        }
-      }
-    },
     "%lld actions" : {
       "comment" : "架构重构 UI 插值文案",
       "extractionState" : "stale",

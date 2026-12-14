@@ -22,6 +22,9 @@ struct PlanEditorView: View {
     private let onSaved: () -> Void
     private let initialPlanID: String?
     private let isNew: Bool
+    /// 是否需要自带 NavigationStack。push 呈现时外层已有导航栈，传 false；
+    /// 独立呈现时传 true。与 ActionEditorView 的同类处理保持一致。
+    private let needsOwnNavigationStack: Bool
 
     @State private var draft: PlanDraft?
     @State private var originalName = ""
@@ -33,68 +36,90 @@ struct PlanEditorView: View {
         container: AppContainer,
         initialPlanID: String? = nil,
         isNew: Bool = false,
+        needsOwnNavigationStack: Bool = true,
         onSaved: @escaping () -> Void
     ) {
         self.container = container
         self.onSaved = onSaved
         self.initialPlanID = initialPlanID
         self.isNew = isNew
+        self.needsOwnNavigationStack = needsOwnNavigationStack
+
+        // 新建草稿在 init 就位，不依赖 .task 异步初始化。
+        // 否则 push「添加动作」再 pop 回来时若 .task 重跑，会用空草稿覆盖用户已输入的名字。
+        if isNew {
+            _originalName = State(initialValue: String(localized: "New plan"))
+            _draft = State(initialValue: PlanDraft(plan: Plan(name: "")))
+        }
     }
 
     var body: some View {
-        NavigationStack {
-            List {
-                Section(String(localized: "Basic Info")) {
-                    TextField(String(localized: "Plan name"), text: bindingName)
-                    TextField(String(localized: "Default reminder text (optional)"), text: bindingReminderText, axis: .vertical)
-                        .lineLimit(1...3)
-                }
+        Group {
+            if needsOwnNavigationStack {
+                NavigationStack { editorForm }
+            } else {
+                // push 场景：外层已有 NavigationStack，复用它，避免嵌套导航栈。
+                editorForm
+            }
+        }
+    }
 
-                Section(String(localized: "Actions")) {
-                    if let draft {
-                        ForEach(draft.triggerActions) { action in
-                            actionRow(action, draft: draft)
-                                // 自定义左滑删除：只放垃圾桶图标，不显示系统默认的「删除」文字。
-                                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                                    Button(role: .destructive) {
-                                        deleteTrigger(id: action.id)
-                                    } label: {
-                                        Image(systemName: "trash")
-                                    }
-                                    .tint(.red)
+    @ViewBuilder
+    private var editorForm: some View {
+        List {
+            Section(String(localized: "Basic Info")) {
+                TextField(String(localized: "Plan name"), text: bindingName)
+                TextField(String(localized: "Default reminder text (optional)"), text: bindingReminderText, axis: .vertical)
+                    .lineLimit(1...3)
+            }
+
+            Section(String(localized: "Actions")) {
+                if let draft {
+                    ForEach(draft.triggerActions) { action in
+                        actionRow(action, draft: draft)
+                            // 自定义左滑删除：只放垃圾桶图标，不显示系统默认的「删除」文字。
+                            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                Button(role: .destructive) {
+                                    deleteTrigger(id: action.id)
+                                } label: {
+                                    Image(systemName: "trash")
                                 }
-                        }
-                        // iOS 16+：.onMove 在非编辑态下也支持长按拖动排序。
-                        // 不启用 editMode——它会禁用点击与 swipeActions。
-                        .onMove { source, destination in
-                            self.draft?.moveTrigger(from: source, to: destination)
-                        }
+                                .tint(.red)
+                            }
                     }
-                    Button {
-                        actionRoute = .new
-                    } label: {
-                        Label(String(localized: "Add action"), systemImage: "plus")
-                            .foregroundStyle(.primary)
+                    // iOS 16+：.onMove 在非编辑态下也支持长按拖动排序。
+                    // 不启用 editMode——它会禁用点击与 swipeActions。
+                    .onMove { source, destination in
+                        self.draft?.moveTrigger(from: source, to: destination)
                     }
-                    // 系统 List 的 Button 会在外层套蓝色 tint，盖掉 label 的语义色；
-                    // .plain 拆掉该层，让 .primary 生效（浅黑深白、跟随主题）。
-                    .buttonStyle(.plain)
                 }
+                Button {
+                    actionRoute = .new
+                } label: {
+                    Label(String(localized: "Add action"), systemImage: "plus")
+                        .foregroundStyle(.primary)
+                }
+                // 系统 List 的 Button 会在外层套蓝色 tint，盖掉 label 的语义色；
+                // .plain 拆掉该层，让 .primary 生效（浅黑深白、跟随主题）。
+                .buttonStyle(.plain)
+            }
 
-                if !isNew {
-                    Section {
-                        Button(String(localized: "Delete this plan"), role: .destructive) {
-                            guard let id = draft?.id else { return }
-                            pendingDeleteID = id
-                        }
+            if !isNew {
+                Section {
+                    Button(String(localized: "Delete this plan"), role: .destructive) {
+                        guard let id = draft?.id else { return }
+                        pendingDeleteID = id
                     }
                 }
             }
-            .navigationTitle(isNew
-                ? String(localized: "New plan")
-                : String(localized: "Plan settings"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
+        }
+        .navigationTitle(isNew
+            ? String(localized: "New plan")
+            : String(localized: "Plan settings"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            // push 场景用系统返回箭头，隐藏 X；独立呈现保留 X 关闭。
+            if needsOwnNavigationStack {
                 // 系统原生圆形玻璃按钮：只放普通图标，系统自动渲染圆形底+细边框，
                 // 图标颜色跟随主题。不加 .plain、不用 circle.fill。
                 ToolbarItem(placement: .cancellationAction) {
@@ -105,55 +130,59 @@ struct PlanEditorView: View {
                     }
                     .accessibilityLabel(Text(String(localized: "Cancel")))
                 }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button {
-                        Task { await saveAndDismiss() }
-                    } label: {
-                        Image(systemName: "checkmark")
-                    }
-                    .accessibilityLabel(Text(String(localized: "Save")))
-                    // 计划名为空（含纯空格）不可保存；与动作设置页的保存规则一致。
-                    .disabled((draft?.name.trimmingCharacters(in: .whitespaces).isEmpty ?? true))
-                }
             }
-            // 新建 / 编辑动作统一为单一 Hashable 状态源驱动的 push。
-            // 用 navigationDestination(item:) 而非 isPresented + 派生 binding：
-            // destination 闭包只依赖传入的 route，不再捕获会被 pop 中途清空的 optional，
-            // 消除手势右滑返回时导航路径重算导致的重复转场。
-            .navigationDestination(item: $actionRoute) { route in
-                switch route {
-                case .new:
-                    actionEditor(action: nil)
-                case .edit(let id):
-                    if let action = draft?.triggerActions.first(where: { $0.id == id }) {
-                        actionEditor(action: action)
-                    }
+            ToolbarItem(placement: .confirmationAction) {
+                Button {
+                    Task { await saveAndDismiss() }
+                } label: {
+                    Image(systemName: "checkmark")
                 }
+                .accessibilityLabel(Text(String(localized: "Save")))
+                // 计划名为空（含纯空格）不可保存；与动作设置页的保存规则一致。
+                .disabled((draft?.name.trimmingCharacters(in: .whitespaces).isEmpty ?? true))
             }
-            .confirmAlert(
-                "Delete plan",
-                isPresented: Binding(
-                    get: { pendingDeleteID != nil },
-                    set: { if !$0 { pendingDeleteID = nil } }
-                ),
-                message: "Delete this plan? Past records remain in history but cannot be reused.",
-                confirmTitle: "Delete"
-            ) {
-                guard let id = pendingDeleteID else { return }
-                Task {
-                    try? await container.managePlan.deletePlan(id: id)
-                    pendingDeleteID = nil
-                    onSaved()
-                    dismiss()
-                }
-            }
-            .task { await loadDraft() }
         }
+        // 新建 / 编辑动作统一为单一 Hashable 状态源驱动的 push。
+        // 用 navigationDestination(item:) 而非 isPresented + 派生 binding：
+        // destination 闭包只依赖传入的 route，不再捕获会被 pop 中途清空的 optional，
+        // 消除手势右滑返回时导航路径重算导致的重复转场。
+        .navigationDestination(item: $actionRoute) { route in
+            switch route {
+            case .new:
+                actionEditor(action: nil)
+            case .edit(let id):
+                if let action = draft?.triggerActions.first(where: { $0.id == id }) {
+                    actionEditor(action: action)
+                }
+            }
+        }
+        .confirmAlert(
+            "Delete plan",
+            isPresented: Binding(
+                get: { pendingDeleteID != nil },
+                set: { if !$0 { pendingDeleteID = nil } }
+            ),
+            message: "Delete this plan? Past records remain in history but cannot be reused.",
+            confirmTitle: "Delete"
+        ) {
+            guard let id = pendingDeleteID else { return }
+            Task {
+                try? await container.managePlan.deletePlan(id: id)
+                pendingDeleteID = nil
+                onSaved()
+                dismiss()
+            }
+        }
+        .task { await loadDraft() }
     }
 
     // MARK: - 草稿加载 / 保存
 
     private func loadDraft() async {
+        // 幂等：草稿已在 init（新建）或上一次加载（编辑）就位就不再重建。
+        // push 动作编辑页再 pop 回来时若 .task 被重新触发，绝不能用空/旧草稿覆盖用户已输入的内容。
+        guard draft == nil else { return }
+
         if isNew {
             // 新建：空计划草稿，保存时回退名用「新建计划」。
             originalName = String(localized: "New plan")
