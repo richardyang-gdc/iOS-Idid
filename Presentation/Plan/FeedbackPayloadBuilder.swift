@@ -41,6 +41,10 @@ public enum FeedbackPayloadBuilder {
         public let statsLine: String
         public let allDone: Bool
         public let canCheckIn: Bool
+        /// 今日已记录次数行，展开态与锁屏卡共用。
+        public let recordCountLine: String
+        /// 存在不限次数动作时的附加说明；否则为空串。
+        public let unlimitedHint: String
     }
 
     /// 展开态只显示今日任务统计：
@@ -93,7 +97,31 @@ public enum FeedbackPayloadBuilder {
             statsLine = String(format: format, totalTasks, completedTasks)
         }
 
-        return ExpandedSummary(statsLine: statsLine, allDone: allDone, canCheckIn: canCheckIn)
+        // 今日已记录次数：按当前计划的打卡记录条数，每打一次 +1。
+        let recordCount = records.filter { $0.planID == plan.id }.count
+        let countFormat = NSLocalizedString(
+            "Recorded %lld times today",
+            bundle: .main,
+            comment: "灵动岛：今日已记录次数"
+        )
+        let recordCountLine = String(format: countFormat, recordCount)
+        // 存在不限次数动作时，附一行小字提示仍可继续打卡。
+        let hasUnlimited = triggers.contains { $0.config.displayTotal == nil }
+        let unlimitedHint = hasUnlimited
+            ? NSLocalizedString(
+                "Unlimited tasks can keep checking in",
+                bundle: .main,
+                comment: "灵动岛：不限次数动作提示"
+            )
+            : ""
+
+        return ExpandedSummary(
+            statsLine: statsLine,
+            allDone: allDone,
+            canCheckIn: canCheckIn,
+            recordCountLine: recordCountLine,
+            unlimitedHint: unlimitedHint
+        )
     }
 
     /// 与执行器同口径：星期与有效时段决定是否处于可触发窗口。
@@ -112,44 +140,6 @@ public enum FeedbackPayloadBuilder {
             return false
         }
         return true
-    }
-
-    /// 锁屏动作行：与主页面包使用同一套计数、有效时段、首末时间口径。
-    public static func actionRows(plan: Plan, records: [ExecutionRecord]) -> [LiveActivityActionRow] {
-        let counters = ExecutionRecord.counters(from: records)
-        let times = Dictionary(grouping: records, by: { $0.actionID }).mapValues { entries in
-            (first: entries.map(\.timestamp).min(), last: entries.map(\.timestamp).max())
-        }
-
-        return plan.actions.compactMap { action in
-            guard action.isEnabled, action.config.channel == .trigger else { return nil }
-            let count = counters[action.id] ?? 0
-            let total = action.config.displayTotal
-            let countText: String
-            if let total {
-                countText = "\(count)/\(total)"
-            } else {
-                countText = String(format: NSLocalizedString("%lld times", comment: "主页动作计数"), count)
-            }
-            let windowText = action.config.window?.displayText
-                ?? NSLocalizedString("All day", comment: "主页时间窗口")
-            let pair = times[action.id]
-            let timeText = FeedbackTextFormatter.recordTimeText(first: pair?.first, last: pair?.last)
-            // 展开态单行：动作名 · 时段  次数 · 首末时间（无打卡时间时不带尾段）。
-            var compactLine = "\(action.name) · \(windowText)  \(countText)"
-            if let timeText, !timeText.isEmpty {
-                compactLine += "  ·  \(timeText)"
-            }
-            return LiveActivityActionRow(
-                id: action.id,
-                name: action.name,
-                windowText: windowText,
-                countText: countText,
-                timeText: timeText,
-                isDone: total.map { count >= $0 } ?? (count >= 1),
-                compactLine: compactLine
-            )
-        }
     }
 
     /// 展开态始终显示本轮短句；只有整个方案完成时，Formatter 才收敛成「已完成」。

@@ -39,15 +39,34 @@ struct SettingsView: View {
 
                     if settings.isEnabled {
                         HStack(spacing: 8) {
+                            // 图标菜单：提醒 / 重要 / 注意，图标与选中态用主题色。
+                            Menu {
+                                Picker("Icon", selection: $settings.customIcon) {
+                                    Label(String(localized: "Reminder"), systemImage: LiveActivityCustomIcon.reminder.symbolName)
+                                        .tag(LiveActivityCustomIcon.reminder)
+                                    Label(String(localized: "Important"), systemImage: LiveActivityCustomIcon.important.symbolName)
+                                        .tag(LiveActivityCustomIcon.important)
+                                    Label(String(localized: "Attention"), systemImage: LiveActivityCustomIcon.attention.symbolName)
+                                        .tag(LiveActivityCustomIcon.attention)
+                                }
+                            } label: {
+                                Image(systemName: settings.customIcon.symbolName)
+                                    .foregroundStyle(Color.accentColor)
+                            }
+                            .menuStyle(.borderlessButton)
+                            .fixedSize()
+
                             TextField("Custom Dynamic Island text", text: $settings.customText)
                                 .textFieldStyle(.roundedBorder)
                                 .autocorrectionDisabled()
                                 .focused($isCustomTextFocused)
 
+                            // 位置菜单：顶部 / 底部 / 停用。
                             Menu {
                                 Picker("Position", selection: $settings.customPosition) {
-                                    Text("Lock Screen top").tag(LiveActivityCustomPosition.top)
-                                    Text("Lock Screen bottom").tag(LiveActivityCustomPosition.bottom)
+                                    Text("Top").tag(LiveActivityCustomPosition.top)
+                                    Text("Bottom").tag(LiveActivityCustomPosition.bottom)
+                                    Text("Off").tag(LiveActivityCustomPosition.disabled)
                                 }
                             } label: {
                                 HStack(spacing: 2) {
@@ -76,9 +95,10 @@ struct SettingsView: View {
 
     private func positionLabel(_ position: LiveActivityCustomPosition) -> String {
         switch position {
-        case .top: return String(localized: "Lock Screen top")
-        case .bottom: return String(localized: "Lock Screen bottom")
-        case .compactOnly: return String(localized: "Lock Screen top")
+        case .top: return String(localized: "Top")
+        case .bottom: return String(localized: "Bottom")
+        case .disabled: return String(localized: "Off")
+        case .compactOnly: return String(localized: "Top")
         }
     }
 }

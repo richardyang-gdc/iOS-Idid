@@ -12,8 +12,10 @@ public struct FeedbackPayload: Sendable {
     public let totalCount: Int?
     /// 当天无上限动作的已记录次数（纯无限方案副行用）。
     public let unlimitedRecorded: Int
-    /// 锁屏动作行；默认空以兼容旧的构造点。
-    public var actionRows: [LiveActivityActionRow]
+    /// 今日已记录次数行；默认空以兼容旧的构造点。
+    public var recordCountLine: String
+    /// 存在不限次数动作时的附加说明（小字）。
+    public var unlimitedHint: String
     /// 展开态统计行；默认空以兼容旧的构造点。
     public var expandedStatsLine: String
     public var expandedAllDone: Bool
@@ -27,7 +29,8 @@ public struct FeedbackPayload: Sendable {
         doneCount: Int,
         totalCount: Int?,
         unlimitedRecorded: Int = 0,
-        actionRows: [LiveActivityActionRow] = [],
+        recordCountLine: String = "",
+        unlimitedHint: String = "",
         expandedStatsLine: String = "",
         expandedAllDone: Bool = false,
         expandedCanCheckIn: Bool = false
@@ -39,7 +42,8 @@ public struct FeedbackPayload: Sendable {
         self.doneCount = doneCount
         self.totalCount = totalCount
         self.unlimitedRecorded = unlimitedRecorded
-        self.actionRows = actionRows
+        self.recordCountLine = recordCountLine
+        self.unlimitedHint = unlimitedHint
         self.expandedStatsLine = expandedStatsLine
         self.expandedAllDone = expandedAllDone
         self.expandedCanCheckIn = expandedCanCheckIn
@@ -106,9 +110,11 @@ public enum FeedbackTextFormatter {
             showCurrentAction: options.showCurrentAction,
             showProgress: options.showProgress,
             showCheckInButton: options.showCheckInButton,
-            actionRows: payload.actionRows,
             customText: options.customText,
             customPosition: options.customPosition,
+            customIcon: options.customIcon,
+            recordCountLine: payload.recordCountLine,
+            unlimitedHint: payload.unlimitedHint,
             expandedStatsLine: payload.expandedStatsLine,
             expandedAllDone: payload.expandedAllDone,
             expandedCanCheckIn: payload.expandedCanCheckIn

@@ -11,6 +11,8 @@ public struct LiveActivitySettings: Codable, Hashable, Sendable {
     /// 用户自定义显示文案（全局一份）。
     public var customText: String
     public var customPosition: LiveActivityCustomPosition
+    /// 紧凑态自定义文案前的小图标。
+    public var customIcon: LiveActivityCustomIcon
 
     public init(
         isEnabled: Bool = false,
@@ -18,7 +20,8 @@ public struct LiveActivitySettings: Codable, Hashable, Sendable {
         showProgress: Bool = true,
         showCheckInButton: Bool = true,
         customText: String = "",
-        customPosition: LiveActivityCustomPosition = .default
+        customPosition: LiveActivityCustomPosition = .default,
+        customIcon: LiveActivityCustomIcon = .default
     ) {
         self.isEnabled = isEnabled
         self.showCurrentAction = showCurrentAction
@@ -26,10 +29,11 @@ public struct LiveActivitySettings: Codable, Hashable, Sendable {
         self.showCheckInButton = showCheckInButton
         self.customText = customText
         self.customPosition = customPosition
+        self.customIcon = customIcon
     }
 
     private enum CodingKeys: String, CodingKey {
-        case isEnabled, showCurrentAction, showProgress, showCheckInButton, customText, customPosition
+        case isEnabled, showCurrentAction, showProgress, showCheckInButton, customText, customPosition, customIcon
     }
 
     /// 兼容加字段前的旧存档：缺 key 时用默认值，不丢已有的开关状态。
@@ -43,6 +47,7 @@ public struct LiveActivitySettings: Codable, Hashable, Sendable {
         let decodedPosition = try c.decodeIfPresent(LiveActivityCustomPosition.self, forKey: .customPosition) ?? .default
         // 旧版 compactOnly 已无菜单入口，升级后归一为默认落点，避免语义残留。
         customPosition = decodedPosition == .compactOnly ? .default : decodedPosition
+        customIcon = try c.decodeIfPresent(LiveActivityCustomIcon.self, forKey: .customIcon) ?? .default
     }
 
     /// 显示开关已收归为单一总开关：只需控制是否常驻，卡片内容一律完整展示。
@@ -53,7 +58,8 @@ public struct LiveActivitySettings: Codable, Hashable, Sendable {
             showProgress: true,
             showCheckInButton: true,
             customText: customText,
-            customPosition: customPosition
+            customPosition: customPosition,
+            customIcon: customIcon
         )
     }
 }
@@ -152,7 +158,6 @@ public enum PlanLiveActivityController {
         }
 
         var payload = payload
-        payload.actionRows = FeedbackPayloadBuilder.actionRows(plan: plan, records: records)
         let summary = FeedbackPayloadBuilder.expandedSummary(
             plan: plan,
             records: records,
@@ -161,6 +166,8 @@ public enum PlanLiveActivityController {
         payload.expandedStatsLine = summary.statsLine
         payload.expandedAllDone = summary.allDone
         payload.expandedCanCheckIn = summary.canCheckIn
+        payload.recordCountLine = summary.recordCountLine
+        payload.unlimitedHint = summary.unlimitedHint
         let attributes = RoundRecordAttributes(planID: plan.id, planName: plan.name)
         let state = FeedbackTextFormatter.contentState(from: payload, options: settings.displayOptions)
         let content = ActivityContent(state: state, staleDate: nil)

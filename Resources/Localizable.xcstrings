@@ -415,7 +415,7 @@
         }
       }
     },
-    "👊︎" : {
+    "✊︎" : {
 
     },
     "👍︎" : {
@@ -837,6 +837,35 @@
         }
       }
     },
+    "Attention" : {
+      "comment" : "紧凑态自定义图标：注意",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attention"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attention"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "注意"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "注意"
+          }
+        }
+      }
+    },
     "Basic Info" : {
       "comment" : "表单分组",
       "extractionState" : "manual",
@@ -880,6 +909,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "结束前"
+          }
+        }
+      }
+    },
+    "Bottom" : {
+      "comment" : "灵动岛位置菜单：底部",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bottom"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bas"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下部"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "底部"
           }
         }
       }
@@ -2497,6 +2555,35 @@
         }
       }
     },
+    "Icon" : {
+      "comment" : "紧凑态自定义图标选择菜单标题",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Icon"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Icône"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイコン"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "图标"
+          }
+        }
+      }
+    },
     "IDid" : {
       "comment" : "架构重构新增文案",
       "extractionState" : "stale",
@@ -2517,6 +2604,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "IDid"
+          }
+        }
+      }
+    },
+    "Important" : {
+      "comment" : "紧凑态自定义图标：重要",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Important"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Important"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重要"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重要"
           }
         }
       }
@@ -2635,7 +2751,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "留空为不限；可填任意回数。"
+            "value" : "留空为不限；记录1次即表示完成，但仍可继续打卡。"
           }
         }
       }
@@ -2671,6 +2787,7 @@
     },
     "Lock Screen bottom" : {
       "comment" : "设置页位置选项-锁屏卡底部",
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2700,6 +2817,7 @@
     },
     "Lock Screen top" : {
       "comment" : "设置页位置选项-锁屏卡顶部",
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3490,7 +3608,6 @@
     },
     "Off" : {
       "comment" : "架构重构新增文案",
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -3507,7 +3624,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "关闭"
+            "value" : "停用"
           }
         }
       }
@@ -3927,7 +4044,7 @@
       }
     },
     "Recorded %lld times today" : {
-      "comment" : "灵动岛副行：不限轮次",
+      "comment" : "灵动岛副行：不限轮次\n灵动岛：今日已记录次数",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -4601,7 +4718,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "目标轮数"
+            "value" : "目标次数"
           }
         }
       }
@@ -4795,6 +4912,35 @@
         }
       }
     },
+    "Top" : {
+      "comment" : "灵动岛位置菜单：顶部",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haut"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上部"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顶部"
+          }
+        }
+      }
+    },
     "total %lld" : {
       "comment" : "累计短句",
       "localizations" : {
@@ -4862,6 +5008,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不限"
+          }
+        }
+      }
+    },
+    "Unlimited tasks can keep checking in" : {
+      "comment" : "灵动岛：不限次数动作提示",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les tâches illimitées peuvent continuer"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無制限のタスクは引き続き記録できます"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不限次数的任务可继续打卡"
           }
         }
       }

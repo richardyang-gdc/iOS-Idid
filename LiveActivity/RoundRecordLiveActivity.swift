@@ -2,81 +2,125 @@ import ActivityKit
 import SwiftUI
 import WidgetKit
 
-/// 常驻灵动岛：紧凑态显示 App 图标 + 当前计划名；展开态只显示今日统计与条件打卡按钮。
-/// 锁屏卡保留完整动作明细；所有文案与显示开关都来自 ContentState，打卡后只刷新状态。
+/// 常驻灵动岛。展开态与锁屏卡共用同一套内容组件与显示判断，
+/// 只有系统容器外壳不同（DynamicIsland region vs 普通 VStack）。
+/// 紧凑态按灵动岛胶囊形态单独排版，不受卡片两行结构影响。
 @main
 struct RoundRecordLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: RoundRecordAttributes.self) { context in
             lockScreenView(context: context)
         } dynamicIsland: { context in
+            let content = LiveActivityContent(state: context.state, planName: context.attributes.planName)
             let island = DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    planHeader(context: context)
-                        .padding(.top, 16)
-                }
-                // 只有当前确实还能打卡时才显示按钮；全局显示开关仍作为总闸门。
-                DynamicIslandExpandedRegion(.trailing) {
-                    if context.state.showCheckInButton && context.state.expandedCanCheckIn {
-                        checkInButton
-                            .padding(.top, 16)
-                    }
+                    HeaderRow(content: content)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    HStack(spacing: 6) {
-                        Text(context.state.expandedStatsLine)
-                            .font(.caption.weight(.semibold))
-                            .lineLimit(1)
-                        statusIcon(isAllDone: context.state.expandedAllDone)
-                            .font(.caption)
-                            .foregroundStyle(Color.accentColor)
-                            .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 4) {
+                        SummaryBlock(state: context.state)
+                        if content.showsBottomText {
+                            CustomTextRow(text: content.bottomText, font: .caption, icon: content.icon)
+                        }
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.vertical, 16)
-                    .accessibilityElement(children: .combine)
+                    // 只留底部间距；顶部留白由系统 contentMargins 统一控制。
+                    .padding(.bottom, 10)
                 }
             } compactLeading: {
-                // 只要定义了自定义内容，紧凑态就只显示自定义文字。
-                if !context.state.customText.isEmpty {
-                    customTextLine(context.state.customText, font: .caption.weight(.semibold))
-                } else {
-                    HStack(spacing: 4) {
-                        appIcon
-                        Text(context.attributes.planName)
-                            .font(.caption.weight(.semibold))
-                            .lineLimit(1)
-                    }
-                }
+                compactLeadingView(context: context)
             } compactTrailing: {
-                // 有自定义内容时右侧留空，避免混入「今日记录 N 次」等进度信息。
-                if context.state.customText.isEmpty {
-                    if context.state.completed {
-                        checkIcon
-                    } else if context.state.showProgress {
-                        Text(context.state.progressLine)
-                            .font(.caption2)
-                            .lineLimit(1)
-                    }
-                }
+                compactTrailingView(context: context)
             } minimal: {
-                if !context.state.customText.isEmpty {
-                    customTextLine(context.state.customText, font: .caption2)
-                } else {
-                    HStack(spacing: 2) {
-                        appIcon
-                        Text(context.attributes.planName)
-                            .font(.caption2)
-                            .lineLimit(1)
-                    }
-                }
+                minimalView(context: context)
             }
-            // 统一在 DynamicIsland 级别设置展开态左右边距，避免各 region 各自计算导致两行左边界不一致。
-            return island.contentMargins(.horizontal, 30, for: .expanded)
+            // 左右让两行左边界一致；顶部用系统 contentMargins 避开灵动岛圆角裁切。
+            return island
+                .contentMargins(.horizontal, 20, for: .expanded)
+                .contentMargins(.top, 37, for: .expanded)
         }
     }
 
-    /// 自定义文字行：空文案不渲染，避免占位空白；单行截断由调用处的 lineLimit 控制。
+    // MARK: - 锁屏卡与展开态共用的容器组装
+
+    /// 锁屏卡：与展开态相同的两行内容，按钮已并入首行 HeaderRow。
+    /// 不再使用 HStack + Spacer + 侧边按钮，避免信息被系统高度上限裁切。
+    @ViewBuilder
+    private func lockScreenView(context: ActivityViewContext<RoundRecordAttributes>) -> some View {
+        let content = LiveActivityContent(state: context.state, planName: context.attributes.planName)
+        VStack(alignment: .leading, spacing: 6) {
+            HeaderRow(content: content)
+            SummaryBlock(state: context.state)
+            if content.showsBottomText {
+                CustomTextRow(text: content.bottomText, font: .caption, icon: content.icon)
+            }
+        }
+        .padding()
+        .activityBackgroundTint(Color.black.opacity(0.6))
+    }
+
+    // MARK: - 紧凑态（胶囊形态，与卡片两行结构无关）
+
+    @ViewBuilder
+    private func compactLeadingView(context: ActivityViewContext<RoundRecordAttributes>) -> some View {
+        let parts = compactTextParts(context.state.customText)
+        let customActive = context.state.customPosition != .disabled && !context.state.customText.isEmpty
+        if customActive && !parts.leading.isEmpty {
+            HStack(spacing: 2) {
+                Image(systemName: context.state.customIcon.symbolName)
+                    .font(.caption2)
+                    .foregroundStyle(Color.accentColor)
+                    .accessibilityHidden(true)
+                customTextLine(parts.leading, font: .caption.weight(.semibold))
+            }
+        } else {
+            HStack(spacing: 4) {
+                appIcon
+                Text(context.attributes.planName)
+                    .font(.caption.weight(.semibold))
+                    .lineLimit(1)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func compactTrailingView(context: ActivityViewContext<RoundRecordAttributes>) -> some View {
+        let parts = compactTextParts(context.state.customText)
+        let customActive = context.state.customPosition != .disabled && !context.state.customText.isEmpty
+        if customActive && !parts.trailing.isEmpty {
+            customTextLine(parts.trailing, font: .caption.weight(.semibold))
+        } else if !customActive {
+            if context.state.completed {
+                checkIcon
+            } else if context.state.showProgress {
+                Text(context.state.progressLine)
+                    .font(.caption2)
+                    .lineLimit(1)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func minimalView(context: ActivityViewContext<RoundRecordAttributes>) -> some View {
+        if context.state.customPosition != .disabled && !context.state.customText.isEmpty {
+            customTextLine(context.state.customText, font: .caption2)
+        } else {
+            HStack(spacing: 2) {
+                appIcon
+                Text(context.attributes.planName)
+                    .font(.caption2)
+                    .lineLimit(1)
+            }
+        }
+    }
+
+    /// 紧凑态文案拆分：左侧（含提示图标）取前 7 字，第 8 字起全部放右侧。
+    private func compactTextParts(_ text: String) -> (leading: String, trailing: String) {
+        let chars = Array(text)
+        guard chars.count > 7 else { return (text, "") }
+        return (String(chars[..<7]), String(chars[7...]))
+    }
+
     @ViewBuilder
     private func customTextLine(_ text: String, font: Font) -> some View {
         if !text.isEmpty {
@@ -85,119 +129,140 @@ struct RoundRecordLiveActivity: Widget {
                 .lineLimit(1)
         }
     }
+}
 
-    /// 微信同款手势用文本呈现（VS15），保证能被系统强调色着色。
-    @ViewBuilder
-    private func statusIcon(isAllDone: Bool) -> some View {
-        if isAllDone {
-            Text("👍\u{FE0E}")
-        } else {
-            Text("👊\u{FE0E}")
+/// 从 ContentState 派生的显示判断：展开态与锁屏卡共用同一份，避免两态逻辑漂移。
+/// 只读纯值，不依赖 ActivityViewContext，便于预览与测试。
+private struct LiveActivityContent {
+    let state: RoundRecordAttributes.ContentState
+    let planName: String
+
+    var showsTopText: Bool { state.customPosition == .top && !state.customText.isEmpty }
+    var showsBottomText: Bool { state.customPosition == .bottom && !state.customText.isEmpty }
+    var topText: String { state.customText }
+    var bottomText: String { state.customText }
+    var icon: LiveActivityCustomIcon { state.customIcon }
+    /// 按钮显示条件只有这一处：总开关打开，且当前确实还能打卡。
+    var showsButton: Bool { state.showCheckInButton && state.expandedCanCheckIn }
+}
+
+/// 首行：图标 + 计划名，右侧按需显示打卡按钮；顶部自定义文案在其上方。
+/// 5pt 规则：按钮显示时，文字区占满按钮左侧留 5pt 的剩余宽度；
+/// 按钮隐藏时，文字区占满整行（受展开态 contentMargins 约束）。
+private struct HeaderRow: View {
+    let content: LiveActivityContent
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if content.showsTopText {
+                CustomTextRow(text: content.topText, font: .subheadline, icon: content.icon)
+            }
+            HStack(alignment: .top, spacing: 5) {
+                HStack(spacing: 8) {
+                    AppIconView()
+                    Text(content.planName)
+                        .font(.headline)
+                        .lineLimit(1)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if content.showsButton {
+                    CheckInButton()
+                }
+            }
         }
     }
+}
 
-    /// 小尺寸图标来自 Widget target 自己的资源目录，不用 1024 的 AppIcon 原图。
-    private var appIcon: some View {
+/// 带主题色提示图标的自定义文字行，展开态与锁屏卡共用。
+private struct CustomTextRow: View {
+    let text: String
+    let font: Font
+    let icon: LiveActivityCustomIcon
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Image(systemName: icon.symbolName)
+                .font(font)
+                .foregroundStyle(Color.accentColor)
+                .accessibilityHidden(true)
+            Text(text)
+                .font(font)
+                .lineLimit(1)
+        }
+    }
+}
+
+/// 汇总块：今日记录次数（+不限次数小字）与任务统计行（+状态图标）。
+/// 展开态与锁屏卡共用，内容、逻辑、图标完全一致。
+private struct SummaryBlock: View {
+    let state: RoundRecordAttributes.ContentState
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(state.recordCountLine)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                if !state.unlimitedHint.isEmpty {
+                    Text(state.unlimitedHint)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
+            HStack(spacing: 6) {
+                Text(state.expandedStatsLine)
+                    .font(.caption.weight(.semibold))
+                    .lineLimit(1)
+                StatusIcon(isAllDone: state.expandedAllDone)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// 微信同款手势：✊ 举拳表示努力加油，👍 表示完成。
+private struct StatusIcon: View {
+    let isAllDone: Bool
+
+    var body: some View {
+        Text(isAllDone ? "👍\u{FE0E}" : "✊\u{FE0E}")
+            .font(.caption)
+            .foregroundStyle(Color.accentColor)
+            .accessibilityHidden(true)
+    }
+}
+
+/// 系统原生按钮：绑定 LiveActivityIntent，后台执行打卡，不打开界面。
+private struct CheckInButton: View {
+    var body: some View {
+        Button(intent: DoneIntent()) {
+            Label(String(localized: "Check in"), systemImage: "hand.tap.fill")
+        }
+        .accessibilityLabel(Text(String(localized: "Check in")))
+    }
+}
+
+/// 小尺寸图标来自 Widget target 自己的资源目录，不用 1024 的 AppIcon 原图。
+private struct AppIconView: View {
+    var body: some View {
         Image("LiveActivityAppIcon")
             .resizable()
             .scaledToFit()
             .frame(width: 18, height: 18)
             .accessibilityHidden(true)
     }
+}
 
-    private var checkIcon: some View {
+private extension RoundRecordLiveActivity {
+    var appIcon: some View { AppIconView() }
+
+    var checkIcon: some View {
         Image(systemName: "checkmark.circle.fill")
             .foregroundStyle(.green)
             .accessibilityHidden(true)
-    }
-
-    /// 系统原生按钮：绑定 LiveActivityIntent，系统在 App 进程后台执行打卡，不打开界面。
-    private var checkInButton: some View {
-        Button(intent: DoneIntent()) {
-            Label(String(localized: "Check in"), systemImage: "hand.tap.fill")
-        }
-        .accessibilityLabel(Text(String(localized: "Check in")))
-    }
-
-    /// 图标 + 计划名：展开态与锁屏卡共用，保证格式一致。
-    private func planHeader(context: ActivityViewContext<RoundRecordAttributes>) -> some View {
-        HStack(spacing: 8) {
-            appIcon
-            Text(context.attributes.planName)
-                .font(.headline)
-                .lineLimit(1)
-        }
-    }
-
-    /// 锁屏卡的动作行 + 进度行：动作名 + 小字（有效时段、次数、首/末打卡时间）。
-    @ViewBuilder
-    private func actionDetails(context: ActivityViewContext<RoundRecordAttributes>) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            if context.state.showCurrentAction {
-                ForEach(context.state.actionRows) { row in
-                    lockScreenActionRow(row)
-                }
-            }
-            if context.state.showProgress {
-                Text(context.state.progressLine)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private func lockScreenView(context: ActivityViewContext<RoundRecordAttributes>) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 6) {
-                // 顶部：锁屏卡在图标+计划名上方插入自定义文字。
-                if context.state.customPosition == .top {
-                    customTextLine(context.state.customText, font: .subheadline)
-                }
-                planHeader(context: context)
-                // 动作行 + 进度：与展开态共用，格式一致。
-                actionDetails(context: context)
-                // 底部：锁屏卡在进度行下方插入自定义文字。
-                if context.state.customPosition == .bottom {
-                    customTextLine(context.state.customText, font: .caption)
-                }
-            }
-            Spacer(minLength: 8)
-            if context.state.showCheckInButton {
-                checkInButton
-            }
-        }
-        .padding()
-        .activityBackgroundTint(Color.black.opacity(0.6))
-    }
-
-    @ViewBuilder
-    private func lockScreenActionRow(_ row: LiveActivityActionRow) -> some View {
-        HStack(alignment: .top, spacing: 8) {
-            Image(systemName: "checkmark.circle.fill")
-                .font(.caption)
-                .foregroundStyle(.green)
-                .opacity(row.isDone ? 1 : 0)
-                .accessibilityHidden(!row.isDone)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(row.name)
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(1)
-                HStack(spacing: 6) {
-                    Text(row.windowText)
-                    Text(row.countText)
-                        .monospacedDigit()
-                    if let timeText = row.timeText {
-                        Text("· \(timeText)")
-                            .monospacedDigit()
-                    }
-                }
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-            }
-        }
-        .accessibilityElement(children: .combine)
     }
 }
