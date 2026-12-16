@@ -4,6 +4,9 @@
     "" : {
 
     },
+    "· %@" : {
+
+    },
     "%@ completed" : {
       "comment" : "灵动岛打卡成功反馈",
       "extractionState" : "manual",
@@ -327,7 +330,7 @@
       }
     },
     "%lld times" : {
-      "comment" : "架构重构 UI 插值文案",
+      "comment" : "主页动作计数",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -359,8 +362,38 @@
         }
       }
     },
+    "+ %lld at %@" : {
+      "comment" : "足印动作小字：计数增量/打卡时间",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld/%@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld/%@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld/%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld/%@"
+          }
+        }
+      }
+    },
     "+%lld" : {
       "comment" : "架构重构 UI 插值文案",
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -381,6 +414,12 @@
           }
         }
       }
+    },
+    "👊︎" : {
+
+    },
+    "👍︎" : {
+
     },
     "A thought about now (optional)" : {
       "comment" : "感受输入框占位",
@@ -438,6 +477,7 @@
     },
     "Action" : {
       "comment" : "架构重构新增文案",
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -723,7 +763,7 @@
       }
     },
     "All day" : {
-      "comment" : "架构重构新增文案",
+      "comment" : "主页时间窗口",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -764,6 +804,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "全部完成"
+          }
+        }
+      }
+    },
+    "Appearance" : {
+      "comment" : "设置页主题切换",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appearance"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apparence"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外観"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外观"
           }
         }
       }
@@ -1435,6 +1504,64 @@
         }
       }
     },
+    "Custom Dynamic Island text" : {
+      "comment" : "设置页自定义输入框 placeholder",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom Dynamic Island text"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texte personnalisé du Dynamic Island"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dynamic Island のカスタム文本"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自定义灵动岛显示内容"
+          }
+        }
+      }
+    },
+    "Dark" : {
+      "comment" : "设置页主题切换-深色",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dark"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sombre"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダーク"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深色"
+          }
+        }
+      }
+    },
     "Date" : {
       "comment" : "架构重构新增文案",
       "extractionState" : "stale",
@@ -1647,6 +1774,7 @@
     },
     "Detail" : {
       "comment" : "架构重构新增文案",
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -2162,6 +2290,35 @@
         }
       }
     },
+    "Follow system" : {
+      "comment" : "设置页主题切换-跟随系统",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow system"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Système"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システム"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跟随系统"
+          }
+        }
+      }
+    },
     "Footprints" : {
       "comment" : "底部 tab：足印（原「历史」）",
       "localizations" : {
@@ -2187,6 +2344,7 @@
     },
     "From a deleted plan; records are kept for reference only." : {
       "comment" : "删除方案与历史来源标记",
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -2478,6 +2636,93 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "留空为不限；可填任意回数。"
+          }
+        }
+      }
+    },
+    "Light" : {
+      "comment" : "设置页主题切换-浅色",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clair"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライト"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "浅色"
+          }
+        }
+      }
+    },
+    "Lock Screen bottom" : {
+      "comment" : "设置页位置选项-锁屏卡底部",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lock Screen bottom"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bas de l'écran verrouillé"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ロック画面の下部"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "锁屏卡底部"
+          }
+        }
+      }
+    },
+    "Lock Screen top" : {
+      "comment" : "设置页位置选项-锁屏卡顶部",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lock Screen top"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haut de l'écran verrouillé"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ロック画面の上部"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "锁屏卡顶部"
           }
         }
       }
@@ -3479,6 +3724,35 @@
         }
       }
     },
+    "Position" : {
+      "comment" : "设置页菜单标题",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置"
+          }
+        }
+      }
+    },
     "Priority: action > plan > default (plan + action)." : {
       "comment" : "架构重构新增文案",
       "extractionState" : "stale",
@@ -3505,6 +3779,7 @@
     },
     "Record detail" : {
       "comment" : "架构重构新增文案",
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -3838,6 +4113,35 @@
         }
       }
     },
+    "round %lld at %@" : {
+      "comment" : "足印动作小字：第N次/打卡时间",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld/%@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld/%@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %lld 回/%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %lld 次/%@"
+          }
+        }
+      }
+    },
     "Rounds completed: %lld of %lld" : {
       "comment" : "进度无障碍标签",
       "extractionState" : "manual",
@@ -4013,7 +4317,6 @@
     },
     "Settings" : {
       "comment" : "底部三 tab 与方案管理",
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -4031,6 +4334,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "设置"
+          }
+        }
+      }
+    },
+    "Show on Dynamic Island" : {
+      "comment" : "设置页灵动岛开关",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show on Dynamic Island"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher sur le Dynamic Island"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dynamic Island に表示"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在灵动岛显示"
           }
         }
       }
@@ -4064,6 +4396,7 @@
     },
     "Source" : {
       "comment" : "删除方案与历史来源标记",
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -4299,6 +4632,7 @@
     },
     "Time" : {
       "comment" : "架构重构新增文案",
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -4339,6 +4673,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今日完成 %1$lld / %2$lld"
+          }
+        }
+      }
+    },
+    "Today %lld tasks, %lld done. Keep going" : {
+      "comment" : "灵动岛展开态：今日任务统计",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aujourd'hui %1$lld tâches, %2$lld terminées. Continuez"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日のタスク %1$lld 件、完了 %2$lld 件。頑張ろう"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日计划 %1$lld 个任务，已完成 %2$lld 个，继续加油"
+          }
+        }
+      }
+    },
+    "Today %lld tasks, all done. Great job" : {
+      "comment" : "灵动岛展开态：今日任务全部完成",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aujourd'hui %1$lld tâches, toutes terminées. Bravo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日のタスク %1$lld 件、すべて完了。すごい"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日计划 %1$lld 个任务，已全部完成，很棒"
           }
         }
       }

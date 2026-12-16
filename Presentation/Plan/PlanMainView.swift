@@ -228,14 +228,26 @@ struct PlanMainView: View {
 
                 Spacer()
 
-                if let total = action.total {
-                    Text("\(action.count)/\(total)")
-                        .font(.subheadline.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                } else {
-                    Text(String(localized: "\(action.count) times"))
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                HStack(spacing: 4) {
+                    if let total = action.total {
+                        Text("\(action.count)/\(total)")
+                            .font(.subheadline.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Text(String(localized: "\(action.count) times"))
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    // 计数后紧跟当天首末打卡时间（首/末），系统时间格式跟随地区设置。
+                    // 只有一次打卡时首末相同，收敛成一个时间，避免出现 08:30/08:30。
+                    if let first = action.firstRecordAt, let last = action.lastRecordAt,
+                       let timeText = FeedbackTextFormatter.recordTimeText(first: first, last: last) {
+                        Text("· \(timeText)")
+                            .font(.subheadline.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
                 }
             }
             // 动作名跟随主题（浅黑/深白），小字 .secondary、计数 .secondary、

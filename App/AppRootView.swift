@@ -7,6 +7,7 @@ struct AppRootView: View {
     fileprivate enum AppTab: Hashable {
         case plan
         case history
+        case settings
     }
 
     private let container: AppContainer
@@ -23,6 +24,9 @@ struct AppRootView: View {
             }
             Tab("Footprints", systemImage: "shoeprints.fill", value: AppTab.history) {
                 historyPage
+            }
+            Tab("Settings", systemImage: "gearshape", value: AppTab.settings) {
+                SettingsView()
             }
         }
     }

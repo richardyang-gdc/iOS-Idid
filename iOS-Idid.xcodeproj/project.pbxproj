@@ -57,6 +57,9 @@
 		BB0000000000000000001076 /* GRDBStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001048 /* GRDBStore.swift */; };
 		BB0000000000000000001077 /* GRDB in Frameworks */ = {isa = PBXBuildFile; productRef = EE0000000000000000001091 /* GRDB */; };
 		BB0000000000000000001082 /* RyUI in Frameworks */ = {isa = PBXBuildFile; productRef = EE0000000000000000001093 /* RyUI */; };
+		BB0000000000000000001094 /* DoneIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001034 /* DoneIntent.swift */; };
+		BB00000000000000000010A1 /* LiveActivityAssets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010A1 /* LiveActivityAssets.xcassets */; };
+		BB00000000000000000010A2 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010A2 /* SettingsView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -129,6 +132,8 @@
 		AA0000000000000000001044 /* PlanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PlanTests.swift"; sourceTree = "<group>"; };
 		AA0000000000000000001045 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Assets.xcassets"; sourceTree = "<group>"; };
 		AA0000000000000000001046 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = "Localizable.xcstrings"; sourceTree = "<group>"; };
+		AA00000000000000000010A1 /* LiveActivityAssets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "LiveActivityAssets.xcassets"; sourceTree = "<group>"; };
+		AA00000000000000000010A2 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsView.swift"; sourceTree = "<group>"; };
 		AA0000000000000000001047 /* DailyFeeling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyFeeling.swift; sourceTree = "<group>"; };
 		AA0000000000000000001048 /* GRDBStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GRDBStore.swift; sourceTree = "<group>"; };
 		AA0000000000000000001049 /* FeelingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeelingTests.swift; sourceTree = "<group>"; };
@@ -318,6 +323,7 @@
 			isa = PBXGroup;
 			children = (
 				AA0000000000000000001016,
+				AA00000000000000000010A2, /* SettingsView.swift */
 			);
 			path = Presentation;
 			sourceTree = "<group>";
@@ -349,6 +355,7 @@
 			children = (
 				AA0000000000000000001045,
 				AA0000000000000000001046,
+				AA00000000000000000010A1, /* LiveActivityAssets.xcassets */
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -517,6 +524,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				BB0000000000000000001073 /* Localizable.xcstrings in Resources */,
+				BB00000000000000000010A1 /* LiveActivityAssets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -568,6 +576,7 @@
 				BB000000000000000000106B /* CalendarView.swift in Sources */,
 				BB000000000000000000106D /* RoundRecordAttributes.swift in Sources */,
 				BB000000000000000000106E /* FeedbackTextFormatter.swift in Sources */,
+				BB00000000000000000010A2 /* SettingsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -578,6 +587,7 @@
 				BB000000000000000000106D /* RoundRecordAttributes.swift in Sources */,
 				BB000000000000000000106E /* FeedbackTextFormatter.swift in Sources */,
 				BB000000000000000000106F /* RoundRecordLiveActivity.swift in Sources */,
+				BB0000000000000000001094 /* DoneIntent.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -768,6 +778,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.richard.idid.liveactivity;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG IDID_LIVE_ACTIVITY";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 			};
 			name = Debug;
@@ -789,6 +800,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.richard.idid.liveactivity;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = IDID_LIVE_ACTIVITY;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 			};
 			name = Release;

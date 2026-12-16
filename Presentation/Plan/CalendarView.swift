@@ -16,7 +16,6 @@ struct CalendarView: View {
     /// 年界面翻页偏移：0 时 pickerYear 固定在最后一格，每翻一次 ±12 年。
     @State private var yearPageOffset = 0
     @State private var records: [ExecutionRecord] = []
-    @State private var selectedRecord: ExecutionRecord?
     @State private var dayStates: [String: DayState] = [:]
     /// 现存方案 ID；记录的 planID 不在其中即来自已删除方案。
     @State private var existingPlanIDs: Set<String> = []
@@ -114,8 +113,6 @@ struct CalendarView: View {
             .task { await reloadRecords() }
             .onChange(of: monthAnchor) { _, _ in Task { await reloadStates() } }
             .onChange(of: selectedDate) { _, _ in Task { await reloadRecords() } }
-            // 动作详情 push：与「记录当下感受」统一为右侧滑入，不再用 sheet 下方弹出。
-            .navigationDestination(item: $selectedRecord) { record in recordDetail(record) }
             // 清空足印：统一确认弹窗（系统原生 .alert），确认后整体重置并刷新当前选中日。
             .confirmAlert(
                 "Clear footprints",
@@ -489,40 +486,46 @@ struct CalendarView: View {
         }
     }
 
-    @ViewBuilder
+    /// 每条记录压成「第几次/打卡时间」，多条用逗号分隔；直接在足印页呈现有价值的时点。
     private func actionRow(_ action: ActionGroup, isDeleted: Bool) -> some View {
-        let labels = action.records.compactMap { record -> String? in
-            let label = detailLabel(record)
-            return label.isEmpty ? nil : label
+        let summary = action.records.enumerated().compactMap { index, record -> String? in
+            let text = recordSummary(record, index: index)
+            return text.isEmpty ? nil : text
         }
-        let summary = labels.isEmpty
-            ? (action.records.last?.timestamp.formatted(date: .omitted, time: .standard) ?? "")
-            : labels.joined(separator: ", ")
+        .joined(separator: ", ")
 
-        Button {
-            if let record = action.records.last { selectedRecord = record }
-        } label: {
-            HStack {
-                Image("DoneCheckmark")
-                    .renderingMode(.template)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 14, height: 14)
-                    .foregroundStyle(isDeleted ? Color.secondary : Color.green)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(action.name)
-                    if !summary.isEmpty {
-                        Text(summary)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
+        return HStack {
+            Image("DoneCheckmark")
+                .renderingMode(.template)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 14, height: 14)
+                .foregroundStyle(isDeleted ? Color.secondary : Color.green)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(action.name)
+                if !summary.isEmpty {
+                    Text(summary)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
-                Spacer()
             }
-            .contentShape(Rectangle())
+            Spacer(minLength: 0)
         }
-        .buttonStyle(.plain)
         .accessibilityLabel(Text("\(action.name), \(summary)\(isDeleted ? ", " + String(localized: "Deleted plan") : "")"))
+    }
+
+    /// 单条记录的小字：打卡=「第N次/HH:mm」（N 取当日轮次，缺失则用组内序号）；
+    /// 计数=「+N/HH:mm」；提醒不落这一行。时间用系统 shortened，与计划页同源。
+    private func recordSummary(_ record: ExecutionRecord, index: Int) -> String {
+        let time = record.timestamp.formatted(date: .omitted, time: .shortened)
+        switch record.kind {
+        case .checkIn:
+            return String(localized: "round \(record.sequence ?? index + 1) at \(time)")
+        case .counter:
+            return String(localized: "+ \(record.delta ?? 0) at \(time)")
+        case .reminder:
+            return ""
+        }
     }
 
     /// 当天已有感受时显示摘要：情绪色小圆点 + 档位词 + 文本（可换行完整显示，文本本身已是灰色小字，不再加前缀）。
@@ -556,29 +559,6 @@ struct CalendarView: View {
                 .frame(maxWidth: .infinity, alignment: .center)
         }
         .padding(.top, 4)
-    }
-
-    private func recordDetail(_ record: ExecutionRecord) -> some View {
-        List {
-            Section(String(localized: "Action")) { Text(record.actionName) }
-            if !existingPlanIDs.contains(record.planID) {
-                Section(String(localized: "Source")) {
-                    Text(String(localized: "From a deleted plan; records are kept for reference only."))
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-            }
-            Section(String(localized: "Time")) {
-                Text(record.timestamp.formatted(date: .abbreviated, time: .standard))
-            }
-            Section(String(localized: "Detail")) { Text(detailLabel(record)) }
-            if !record.note.isEmpty {
-                Section(String(localized: "Note")) { Text(record.note) }
-            }
-        }
-        .navigationTitle(String(localized: "Record detail"))
-        .navigationBarTitleDisplayMode(.inline)
-        // push 呈现：由外层 NavigationStack 提供系统返回按钮，不再自绘 X 关闭。
     }
 
     // MARK: - 数据
@@ -628,7 +608,6 @@ struct CalendarView: View {
     /// 清空足印：整体重置后清掉本地选中态，再重新加载日历与详情。
     private func clearAll() async {
         try? await container.clearEverything.execute()
-        selectedRecord = nil
         showFeelingEditor = false
         feeling = nil
         await reloadStates()
@@ -711,16 +690,5 @@ struct CalendarView: View {
 
     private func shortMonthName(_ month: Int) -> String {
         Calendar.current.shortMonthSymbols[month - 1]
-    }
-
-    private func detailLabel(_ record: ExecutionRecord) -> String {
-        switch record.kind {
-        case .checkIn:
-            return String(localized: "round \(record.sequence ?? 0)")
-        case .counter:
-            return String(localized: "+\(record.delta ?? 0)")
-        case .reminder:
-            return ""
-        }
     }
 }

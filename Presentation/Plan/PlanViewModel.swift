@@ -14,6 +14,10 @@ public final class PlanViewModel: ObservableObject {
         public let timeWindowText: String
         /// 该动作是否挂了至少一个提醒（供主页小字行显示铃铛）。
         public let hasReminder: Bool
+        /// 当天该动作第一次打卡时刻；nil = 今天还没有记录。
+        public let firstRecordAt: Date?
+        /// 当天该动作最后一次打卡时刻；nil = 今天还没有记录。
+        public let lastRecordAt: Date?
 
         public var isDone: Bool {
             guard let total else { return count >= 1 }  // 无限动作：打一次即完成
@@ -60,6 +64,11 @@ public final class PlanViewModel: ObservableObject {
             let records = try await container.recordRepo.records(on: context.dayKey)
 
             let counters = ExecutionRecord.counters(from: records)
+            // 一次分组同时取当天首末打卡时刻，避免为两个字段各遍历一遍。
+            let recordTimes = Dictionary(grouping: records, by: { $0.actionID })
+                .mapValues { entries in
+                    (first: entries.map(\.timestamp).min(), last: entries.map(\.timestamp).max())
+                }
             var actionProgress: [ActionProgress] = []
             var done = 0
             var total = 0
@@ -82,7 +91,9 @@ public final class PlanViewModel: ObservableObject {
                         count: count,
                         total: actionTotal,
                         timeWindowText: Self.windowText(action.config.window),
-                        hasReminder: remindedIDs.contains(action.id)
+                        hasReminder: remindedIDs.contains(action.id),
+                        firstRecordAt: recordTimes[action.id]?.first,
+                        lastRecordAt: recordTimes[action.id]?.last
                     ))
                     if let actionTotal {
                         hasFinite = true
@@ -107,6 +118,8 @@ public final class PlanViewModel: ObservableObject {
                     planID: plan?.id, records: records
                 )
             )
+            // 灵动岛常驻卡跟随当前计划与当天进度；开关关闭时控制器会直接收卡。
+            await PlanLiveActivityController.refreshFromCurrentState()
         } catch {
             toast = error.localizedDescription
         }
@@ -134,7 +147,7 @@ public final class PlanViewModel: ObservableObject {
                 await container.reminderCoordinator.handle(event, plan: plan)
                 // 先刷新快照，灵动岛副行读到的是本轮落盘后的真实进度。
                 await reload()
-                announce(plan: plan, feedbacks: feedbacks)
+                await announce(plan: plan, feedbacks: feedbacks)
                 toast = nil
             case .ignored:
                 // App 内按钮被刻意按下却不满足条件：只给一次轻触感，不显示笼统文字提示。
@@ -146,7 +159,7 @@ public final class PlanViewModel: ObservableObject {
     }
 
     /// 灵动岛反馈：取数组顺序最靠前的命中动作反馈，构造纯值 payload。
-    private func announce(plan: Plan, feedbacks: [ActionFeedback]) {
+    private func announce(plan: Plan, feedbacks: [ActionFeedback]) async {
         let counters = snapshot.actions.reduce(into: [String: Int]()) { $0[$1.id] = $1.count }
         guard let payload = FeedbackPayloadBuilder.build(
             plan: plan,
@@ -154,7 +167,14 @@ public final class PlanViewModel: ObservableObject {
             counters: counters,
             overwrites: FeedbackPayloadBuilder.overwrites(from: feedbacks)
         ) else { return }
-        RoundRecordAnnouncer.announce(payload)
+        let context = TriggerContext(now: clock.now, calendar: clock.calendar)
+        await PlanLiveActivityController.sync(
+            plan: plan,
+            payload: payload,
+            settings: LiveActivitySettingsStore.load(),
+            records: snapshot.todayRecords,
+            context: context
+        )
     }
 
     // MARK: - 方案
