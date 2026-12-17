@@ -30,6 +30,50 @@ public struct DailyFeeling: Codable, Sendable, Hashable {
     }
 }
 
+/// 某个动作在某一天的「当下感受」：联合唯一键 dayKey + planID + actionID，每个动作每天一份、可反复编辑覆盖。
+/// 与 DailyFeeling（整体当日感受，dayKey 唯一键）并存、互不干扰。
+/// 快照名让改名不丢历史；连续 moodValue + 双时间戳为将来影片生成保留时间轴与情绪曲线数据。
+public struct ActionFeeling: Codable, Sendable, Hashable {
+    public static let maxTextLength = DailyFeeling.maxTextLength
+
+    public let dayKey: String
+    public let planID: String
+    public let actionID: String
+    /// 记录时的计划/动作名快照，改名不丢历史；影片生成可直接取用当时的名字。
+    public let planName: String
+    public let actionName: String
+    public var moodValue: Double
+    public var text: String
+    public let createdAt: Date
+    public let updatedAt: Date
+
+    public init(
+        dayKey: String,
+        planID: String,
+        actionID: String,
+        planName: String,
+        actionName: String,
+        moodValue: Double,
+        text: String = "",
+        createdAt: Date = Date(),
+        updatedAt: Date = Date()
+    ) {
+        self.dayKey = dayKey
+        self.planID = planID
+        self.actionID = actionID
+        self.planName = planName
+        self.actionName = actionName
+        self.moodValue = min(1, max(0, moodValue))
+        self.text = Self.truncatedText(text)
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
+    }
+
+    public static func truncatedText(_ text: String) -> String {
+        DailyFeeling.truncatedText(text)
+    }
+}
+
 /// 情绪档位：由 moodValue 按区间派生，文案用英文原句 key（与 xcstrings 一致）。
 public enum MoodBand: Sendable, Hashable {
     case verySad

@@ -7,31 +7,23 @@ public struct ClearEverythingUseCase: Sendable {
     private let recordRepo: any ExecutionRecordRepository
     private let feelingRepo: any FeelingRepository
     private let planRepo: any PlanRepository
-    private let activeStore: any ActivePlanStore
-    private let coordinator: ReminderCoordinator
-    private let clock: any ClockProviding
+    private let refreshReminders: RefreshRemindersUseCase
 
     public init(
         runtimeRepo: any ActionRuntimeRepository,
         recordRepo: any ExecutionRecordRepository,
         feelingRepo: any FeelingRepository,
         planRepo: any PlanRepository,
-        activeStore: any ActivePlanStore,
-        coordinator: ReminderCoordinator,
-        clock: any ClockProviding = SystemClock()
+        refreshReminders: RefreshRemindersUseCase
     ) {
         self.runtimeRepo = runtimeRepo
         self.recordRepo = recordRepo
         self.feelingRepo = feelingRepo
         self.planRepo = planRepo
-        self.activeStore = activeStore
-        self.coordinator = coordinator
-        self.clock = clock
+        self.refreshReminders = refreshReminders
     }
 
     public func execute() async throws {
-        let context = TriggerContext(now: clock.now, calendar: clock.calendar)
-
         // 全部计划的所有触发动作运行态归零，跨方案一并清除。
         let plans = try await planRepo.loadAll()
         for plan in plans {
@@ -42,11 +34,9 @@ public struct ClearEverythingUseCase: Sendable {
 
         try await recordRepo.clearAllRecords()
         try await feelingRepo.clearAllFeelings()
+        try await feelingRepo.clearAllActionFeelings()
 
-        // 重排激活计划的提醒，避免清空后残留旧排程。
-        let activeID = try await activeStore.loadID()
-        if let plan = plans.first(where: { $0.id == activeID }) ?? plans.first {
-            try await coordinator.rescheduleAll(plan: plan, context: context)
-        }
+        // 经统一入口重排，避免清空后残留旧排程；真相源取当前启用方案。
+        try await refreshReminders.execute()
     }
 }

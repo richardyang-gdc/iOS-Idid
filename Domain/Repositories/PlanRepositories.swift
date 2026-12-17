@@ -40,4 +40,17 @@ public protocol FeelingRepository: Sendable {
     func delete(dayKey: String) async throws
     /// 清空全部当日感受（「清空足印」，开发阶段测试用）。
     func clearAllFeelings() async throws
+
+    // MARK: - 动作感受（dayKey + planID + actionID 联合唯一键，每个动作每天一份）
+
+    /// 取指定动作某一天的当下感受；nil = 还没记过。
+    func actionFeeling(dayKey: String, planID: String, actionID: String) async throws -> ActionFeeling?
+    /// 某一天所有已记过感受的动作键（"planID|actionID"），供列表一次性判断空心/实心图标。
+    func actionFeelingKeys(on dayKey: String) async throws -> Set<String>
+    /// 保存（同联合键覆盖，createdAt 保留首次、updatedAt 刷新）。
+    func saveActionFeeling(_ feeling: ActionFeeling) async throws
+    /// 删除指定动作某一天的感受。
+    func deleteActionFeeling(dayKey: String, planID: String, actionID: String) async throws
+    /// 清空全部动作感受（「清空足印」，开发阶段测试用）。
+    func clearAllActionFeelings() async throws
 }

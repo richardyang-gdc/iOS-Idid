@@ -4,6 +4,9 @@
     "" : {
 
     },
+    "· %@" : {
+
+    },
     "%@ completed" : {
       "comment" : "灵动岛打卡成功反馈",
       "extractionState" : "manual",
@@ -195,16 +198,6 @@
         }
       }
     },
-    "%lld %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld %2$@"
-          }
-        }
-      }
-    },
     "%lld actions" : {
       "comment" : "架构重构 UI 插值文案",
       "extractionState" : "stale",
@@ -337,7 +330,7 @@
       }
     },
     "%lld times" : {
-      "comment" : "架构重构 UI 插值文案",
+      "comment" : "主页动作计数",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -369,8 +362,38 @@
         }
       }
     },
+    "+ %lld at %@" : {
+      "comment" : "足印动作小字：计数增量/打卡时间",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld/%@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld/%@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld/%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld/%@"
+          }
+        }
+      }
+    },
     "+%lld" : {
       "comment" : "架构重构 UI 插值文案",
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -388,6 +411,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "增加 %lld"
+          }
+        }
+      }
+    },
+    "✊︎" : {
+
+    },
+    "👍︎" : {
+
+    },
+    "A green check means finished today; an empty slot means not yet." : {
+      "comment" : "界面说明图例 2 说明",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une coche verte signifie terminé aujourd'hui ; un emplacement vide signifie pas encore."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "緑のチェックは今日完了済み、空白は未完了を表します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "绿色对勾表示今日已完成，空位表示尚未完成。"
           }
         }
       }
@@ -448,6 +500,7 @@
     },
     "Action" : {
       "comment" : "架构重构新增文案",
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -465,6 +518,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "动作"
+          }
+        }
+      }
+    },
+    "Action buttons" : {
+      "comment" : "界面说明图例 9 标题",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boutons d'action"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "操作ボタン"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "操作按钮"
           }
         }
       }
@@ -685,6 +761,29 @@
         }
       }
     },
+    "After breakfast medication" : {
+      "comment" : "界面说明示例：动作名称",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Médicament après le petit-déjeuner"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "朝食後の服薬"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "早餐后服药"
+          }
+        }
+      }
+    },
     "After dinner" : {
       "comment" : "架构重构新增文案",
       "extractionState" : "stale",
@@ -733,7 +832,7 @@
       }
     },
     "All day" : {
-      "comment" : "架构重构新增文案",
+      "comment" : "主页时间窗口",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -774,6 +873,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "全部完成"
+          }
+        }
+      }
+    },
+    "Appearance" : {
+      "comment" : "设置页主题切换",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appearance"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apparence"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外観"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外观"
+          }
+        }
+      }
+    },
+    "Attention" : {
+      "comment" : "紧凑态自定义图标：注意",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attention"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attention"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "注意"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "注意"
           }
         }
       }
@@ -821,6 +978,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "结束前"
+          }
+        }
+      }
+    },
+    "Bottom" : {
+      "comment" : "灵动岛位置菜单：底部",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bottom"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bas"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下部"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "底部"
+          }
+        }
+      }
+    },
+    "Breakfast · 08:00–09:00" : {
+      "comment" : "界面说明示例：动作小字（备注 · 有效时段）",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Petit-déjeuner · 08:00–09:00"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "朝食 · 08:00～09:00"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "早餐 · 08:00–09:00"
           }
         }
       }
@@ -986,13 +1195,14 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "清除所有历史足印的所有记录？"
+            "value" : "清除所有历史足印的计划执行和感受记录？"
           }
         }
       }
     },
     "Clear all records for today across all plans?" : {
       "comment" : "底部三 tab 与方案管理",
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -1014,74 +1224,32 @@
         }
       }
     },
-    "Clear Current Records" : {
-      "comment" : "清空快捷指令标题",
+    "Clear current feeling" : {
+      "comment" : "清除当下感受确认菜单项",
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear current feeling"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Effacer les enregistrements actuels"
+            "value" : "Effacer le ressenti actuel"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "現在の記録を消去"
+            "value" : "現在の気持ちを消去"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "清空当前场景记录"
-          }
-        }
-      }
-    },
-    "Clear current scenario in \\(.applicationName)" : {
-      "comment" : "Siri 短语（App 名占位符形式）",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Effacer le scénario actuel dans %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ で現在のシナリオを消去"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在 %@ 清空当前场景"
-          }
-        }
-      }
-    },
-    "Clear current scenario in %@" : {
-      "comment" : "Siri 短语",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Effacer le scénario actuel dans %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ で現在のシナリオを消去"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在 %@ 清空当前场景"
+            "value" : "清除当下感受"
           }
         }
       }
@@ -1164,54 +1332,6 @@
         }
       }
     },
-    "Clear records in \\(.applicationName)" : {
-      "comment" : "Siri 短语（App 名占位符形式）",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Effacer les enregistrements dans %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ で記録を消去"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "用 %@ 清空记录"
-          }
-        }
-      }
-    },
-    "Clear records in %@" : {
-      "comment" : "Siri 短语",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Effacer les enregistrements dans %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ で記録を消去"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "用 %@ 清空记录"
-          }
-        }
-      }
-    },
     "Clear the current scenario's records" : {
       "comment" : "清空按钮无障碍标签",
       "extractionState" : "manual",
@@ -1236,6 +1356,66 @@
         }
       }
     },
+    "Clear today's execution records" : {
+      "comment" : "清除今天执行记录确认菜单项",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear today's execution records"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer les enregistrements d'exécution d'aujourd'hui"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日の実行記録を消去"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除今天执行记录"
+          }
+        }
+      }
+    },
+    "Clear today's feeling" : {
+      "comment" : "清除当日感受确认菜单项",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear today's feeling"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer le ressenti du jour"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その日の気持ちを消去"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除当日感受"
+          }
+        }
+      }
+    },
     "Clear today's records" : {
       "comment" : "架构重构新增文案",
       "extractionState" : "stale",
@@ -1256,6 +1436,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "清空今日记录"
+          }
+        }
+      }
+    },
+    "Clear today's records / record this time." : {
+      "comment" : "界面说明图例 9 说明",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer les enregistrements du jour / enregistrer cette fois."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当日の記録を消去 / 今回を記録します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清空当天记录 / 记录本次。"
           }
         }
       }
@@ -1309,7 +1512,7 @@
       }
     },
     "Completed" : {
-      "comment" : "灵动岛：已完成",
+      "comment" : "单动作打卡：已完成\n灵动岛：已完成",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -1327,6 +1530,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已完成"
+          }
+        }
+      }
+    },
+    "Completion check" : {
+      "comment" : "界面说明图例 2 标题",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coche de fin"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了チェック"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成对勾"
+          }
+        }
+      }
+    },
+    "Confirm clear feeling?" : {
+      "comment" : "清除感受两步确认态文案",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm clear feeling?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmer la suppression du ressenti ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "気持ちの消去を確認しますか？"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "确认清除感受记录？"
           }
         }
       }
@@ -1470,6 +1726,87 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已清空当前场景记录。"
+          }
+        }
+      }
+    },
+    "Custom Dynamic Island text" : {
+      "comment" : "设置页自定义输入框 placeholder",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom Dynamic Island text"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texte personnalisé du Dynamic Island"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dynamic Island のカスタム文本"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自定义灵动岛显示内容"
+          }
+        }
+      }
+    },
+    "Daily health plan" : {
+      "comment" : "界面说明示例：计划名称",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan santé quotidien"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "毎日の健康プラン"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每日健康计划"
+          }
+        }
+      }
+    },
+    "Dark" : {
+      "comment" : "设置页主题切换-深色",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dark"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sombre"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダーク"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深色"
           }
         }
       }
@@ -1656,7 +1993,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "删除此计划？历史记录会保留，但无法重新启用。"
+            "value" : "删除此计划？历史记录会保留"
           }
         }
       }
@@ -1686,6 +2023,7 @@
     },
     "Detail" : {
       "comment" : "架构重构新增文案",
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -1703,6 +2041,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "明细"
+          }
+        }
+      }
+    },
+    "Detail line" : {
+      "comment" : "界面说明图例 4 标题",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligne de détail"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "詳細行"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小字信息"
           }
         }
       }
@@ -1858,6 +2219,7 @@
     },
     "Double-tap the back or press the Action button to record silently." : {
       "comment" : "架构重构新增文案",
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -2024,6 +2386,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "编辑计划"
+          }
+        }
+      }
+    },
+    "Edit today's feeling" : {
+      "comment" : "编辑当日感受按钮",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit today's feeling"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier le ressenti du jour"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その日の気持ちを編集"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑当日感受"
           }
         }
       }
@@ -2200,6 +2592,81 @@
         }
       }
     },
+    "Feeling icon" : {
+      "comment" : "界面说明图例 7 标题",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Icône de ressenti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "気分アイコン"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "感受图标"
+          }
+        }
+      }
+    },
+    "First and last time" : {
+      "comment" : "界面说明图例 6 标题",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Première et dernière heure"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最初と最後の時刻"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "首末时间"
+          }
+        }
+      }
+    },
+    "Follow system" : {
+      "comment" : "设置页主题切换-跟随系统",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow system"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Système"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システム"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跟随系统"
+          }
+        }
+      }
+    },
     "Footprints" : {
       "comment" : "底部 tab：足印（原「历史」）",
       "localizations" : {
@@ -2225,6 +2692,7 @@
     },
     "From a deleted plan; records are kept for reference only." : {
       "comment" : "删除方案与历史来源标记",
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -2276,6 +2744,30 @@
         }
       }
     },
+    "Has feeling record" : {
+      "comment" : "日历无障碍标签：当天只有感受记录",
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ressenti enregistré"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "感情の記録あり"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有感受记录"
+          }
+        }
+      }
+    },
     "History" : {
       "comment" : "架构重构新增文案",
       "extractionState" : "stale",
@@ -2296,6 +2788,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "历史"
+          }
+        }
+      }
+    },
+    "How to set up silent recording:\n1. Open Settings > Action Button, swipe to Shortcut.\n2. Tap Choose a Shortcut, select IDid's Done shortcut.\n3. Then press and hold the Action Button to record one round." : {
+      "comment" : "计划页展开的操作按钮设置方法",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Procédure :\n1. Ouvrez Réglages > Bouton d'action, faites glisser jusqu'à Raccourci.\n2. Touchez Choisir un raccourci et sélectionnez le raccourci Terminé de IDid.\n3. Maintenez ensuite le bouton d'action enfoncé pour enregistrer une série."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定方法：\n1.「設定」>「アクションボタン」を開き、「ショートカット」までスワイプします。\n2.「ショートカットを選択」をタップし、IDid の「完了」ショートカットを選びます。\n3. 以後はアクションボタンを長押しすると、1 セットを静かに記録します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置方法：\n1. 打开「设置」>「操作按钮」，轻扫到「快捷指令」。\n2. 点「选取快捷指令」，选择 IDid 的「已完成」快捷指令。\n3. 之后长按操作按钮，即可静默记录一轮。"
           }
         }
       }
@@ -2330,6 +2845,65 @@
         }
       }
     },
+    "How you feel today" : {
+      "comment" : "当日感受页标题",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How you feel today"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre ressenti du jour"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その日の気持ち"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当日感受"
+          }
+        }
+      }
+    },
+    "Icon" : {
+      "comment" : "紧凑态自定义图标选择菜单标题",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Icon"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Icône"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイコン"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "图标"
+          }
+        }
+      }
+    },
     "IDid" : {
       "comment" : "架构重构新增文案",
       "extractionState" : "stale",
@@ -2354,6 +2928,64 @@
         }
       }
     },
+    "Important" : {
+      "comment" : "紧凑态自定义图标：重要",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Important"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Important"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重要"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重要"
+          }
+        }
+      }
+    },
+    "In progress" : {
+      "comment" : "灵动岛紧凑态：计划进行中",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In progress"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En cours"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "進行中"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "进行中"
+          }
+        }
+      }
+    },
     "Increase rounds" : {
       "comment" : "轮数加号无障碍标签",
       "extractionState" : "manual",
@@ -2374,6 +3006,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "增加轮数"
+          }
+        }
+      }
+    },
+    "Interface guide" : {
+      "comment" : "快速指南子项：界面说明标题",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guide de l'interface"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画面ガイド"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "界面说明"
           }
         }
       }
@@ -2468,7 +3123,96 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "留空为不限；可填任意回数。"
+            "value" : "留空为不限；记录1次即表示完成，但仍可继续打卡。"
+          }
+        }
+      }
+    },
+    "Light" : {
+      "comment" : "设置页主题切换-浅色",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clair"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライト"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "浅色"
+          }
+        }
+      }
+    },
+    "Lock Screen bottom" : {
+      "comment" : "设置页位置选项-锁屏卡底部",
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lock Screen bottom"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bas de l'écran verrouillé"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ロック画面の下部"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "锁屏卡底部"
+          }
+        }
+      }
+    },
+    "Lock Screen top" : {
+      "comment" : "设置页位置选项-锁屏卡顶部",
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lock Screen top"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haut de l'écran verrouillé"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ロック画面の上部"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "锁屏卡顶部"
           }
         }
       }
@@ -2589,6 +3333,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "吃药"
+          }
+        }
+      }
+    },
+    "Midday exercise" : {
+      "comment" : "界面说明示例：动作名称 2",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exercice de midi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "昼の運動"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "午间运动"
           }
         }
       }
@@ -3061,7 +3828,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不勾选表示每天均可触发。"
+            "value" : "不选表示每天均可触发。"
           }
         }
       }
@@ -3086,6 +3853,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未完成"
+          }
+        }
+      }
+    },
+    "Not within the valid time window" : {
+      "comment" : "单动作打卡：不在有效时段",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not within the valid time window"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En dehors de la plage horaire valide"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有効な時間帯ではありません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不在有效时段"
           }
         }
       }
@@ -3236,7 +4032,6 @@
     },
     "Off" : {
       "comment" : "架构重构新增文案",
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -3253,7 +4048,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "关闭"
+            "value" : "停用"
           }
         }
       }
@@ -3470,6 +4265,35 @@
         }
       }
     },
+    "Position" : {
+      "comment" : "设置页菜单标题",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置"
+          }
+        }
+      }
+    },
     "Priority: action > plan > default (plan + action)." : {
       "comment" : "架构重构新增文案",
       "extractionState" : "stale",
@@ -3494,8 +4318,55 @@
         }
       }
     },
+    "Quick guide" : {
+      "comment" : "计划页底部快速指南父标题",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guide rapide"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クイックガイド"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速指南"
+          }
+        }
+      }
+    },
+    "Record count" : {
+      "comment" : "界面说明图例 5 标题",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compteur"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録回数"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记录次数"
+          }
+        }
+      }
+    },
     "Record detail" : {
       "comment" : "架构重构新增文案",
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -3543,6 +4414,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "记录当下感受"
+          }
+        }
+      }
+    },
+    "Record once" : {
+      "comment" : "动作行手戳按钮无障碍标签",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record once"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer une fois"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1回記録"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记录一次"
           }
         }
       }
@@ -3618,6 +4518,88 @@
         }
       }
     },
+    "Record today's feeling" : {
+      "comment" : "记录当日感受按钮",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record today's feeling"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notez le ressenti du jour"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その日の気持ちを記録"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记录当日感受"
+          }
+        }
+      }
+    },
+    "Recorded" : {
+      "comment" : "单动作打卡成功提示",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recorded"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistré"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録しました"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已记录"
+          }
+        }
+      }
+    },
+    "Recorded / target times, for example 3/3." : {
+      "comment" : "界面说明图例 5 说明",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre enregistré / cible, par exemple 3/3."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録数 / 目標数（例：3/3）。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已记录 / 目标次数，例如 3/3。"
+          }
+        }
+      }
+    },
     "Recorded %lld times" : {
       "comment" : "架构重构 UI 插值文案",
       "extractionState" : "stale",
@@ -3643,7 +4625,7 @@
       }
     },
     "Recorded %lld times today" : {
-      "comment" : "灵动岛副行：不限轮次",
+      "comment" : "灵动岛副行：不限轮次\n灵动岛：今日已记录次数",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -3829,6 +4811,35 @@
         }
       }
     },
+    "round %lld at %@" : {
+      "comment" : "足印动作小字：第N次/打卡时间",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld/%@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld/%@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %lld 回/%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %lld 次/%@"
+          }
+        }
+      }
+    },
     "Rounds completed: %lld of %lld" : {
       "comment" : "进度无障碍标签",
       "extractionState" : "manual",
@@ -3979,9 +4990,31 @@
         }
       }
     },
+    "Set up the iPhone side Action Button to record with screen off" : {
+      "comment" : "计划页脚注展开标题：i 图标后",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurer le bouton d'action latéral de l'iPhone pour enregistrer écran éteint"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone のサイドのアクションボタンを設定して画面を消したまま記録する"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置 iPhone 侧边操作按钮熄屏记录"
+          }
+        }
+      }
+    },
     "Settings" : {
       "comment" : "底部三 tab 与方案管理",
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -4003,26 +5036,54 @@
         }
       }
     },
-    "Silently clear the round records of the current scenario in IDid." : {
-      "comment" : "清空快捷指令说明",
-      "extractionState" : "manual",
+    "Show on Dynamic Island" : {
+      "comment" : "设置页灵动岛开关",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show on Dynamic Island"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Effacer silencieusement les enregistrements du scénario actuel dans IDid."
+            "value" : "Afficher sur le Dynamic Island"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "IDid を開かずに、現在のシナリオの記録を静かに消去します。"
+            "value" : "Dynamic Island に表示"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "静默清除 IDid 当前场景的轮次记录，不打开界面。"
+            "value" : "在灵动岛显示"
+          }
+        }
+      }
+    },
+    "Shows the note, valid time window, and a bell when a reminder is set." : {
+      "comment" : "界面说明图例 4 说明",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche la note, la plage horaire valide et une cloche si un rappel est défini."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メモ、有効な時間帯、リマインダー設定時にベルを表示します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示备注、有效时段，设置了提醒时显示铃铛。"
           }
         }
       }
@@ -4056,6 +5117,7 @@
     },
     "Source" : {
       "comment" : "删除方案与历史来源标记",
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -4242,6 +5304,121 @@
         }
       }
     },
+    "Tap icon" : {
+      "comment" : "界面说明图例 8 标题",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Icône tap"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タップアイコン"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手戳图标"
+          }
+        }
+      }
+    },
+    "Tap once to record just this action one time." : {
+      "comment" : "界面说明图例 8 说明",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez une fois pour enregistrer uniquement cette action."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 回タップするとこのアクションだけを 1 回記録します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点一下只记录这一行动作一次。"
+          }
+        }
+      }
+    },
+    "Tap the row to edit this action." : {
+      "comment" : "界面说明图例 3 说明",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez la ligne pour modifier cette action."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "行をタップするとこのアクションを編集します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点这一行编辑该动作。"
+          }
+        }
+      }
+    },
+    "Tap to enter plan settings." : {
+      "comment" : "界面说明图例 1 说明",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez pour accéder aux réglages du plan."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タップするとプラン設定を開きます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点它进入计划设置。"
+          }
+        }
+      }
+    },
+    "Tap to record how you feel about this action right now." : {
+      "comment" : "界面说明图例 7 说明",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez pour noter votre ressenti actuel envers cette action."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タップするとこのアクションの今の気分を記録します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点它记录此刻对这个动作的感受。"
+          }
+        }
+      }
+    },
     "Target rounds" : {
       "comment" : "架构重构新增文案",
       "localizations" : {
@@ -4260,7 +5437,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "目标轮数"
+            "value" : "目标次数"
           }
         }
       }
@@ -4289,8 +5466,32 @@
         }
       }
     },
+    "The example below shows what each part of the plan screen means and how to use it." : {
+      "comment" : "界面说明引言",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'exemple ci-dessous montre la signification de chaque élément de l'écran du plan et comment l'utiliser."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以下の例は、プラン画面の各部分の意味と使い方を示しています。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下面的示例说明计划界面中各部分的含义与用法。"
+          }
+        }
+      }
+    },
     "Time" : {
       "comment" : "架构重构新增文案",
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -4335,6 +5536,75 @@
         }
       }
     },
+    "Today %lld tasks, %lld done. Keep going" : {
+      "comment" : "灵动岛展开态：今日任务统计",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aujourd'hui %1$lld tâches, %2$lld terminées. Continuez"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日のタスク %1$lld 件、完了 %2$lld 件。頑張ろう"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日计划 %1$lld 个任务，已完成 %2$lld 个，继续加油"
+          }
+        }
+      }
+    },
+    "Today %lld tasks, all done. Great job" : {
+      "comment" : "灵动岛展开态：今日任务全部完成",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aujourd'hui %1$lld tâches, toutes terminées. Bravo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日のタスク %1$lld 件、すべて完了。すごい"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日计划 %1$lld 个任务，已全部完成，很棒"
+          }
+        }
+      }
+    },
+    "Today's first and last check-in time." : {
+      "comment" : "界面说明图例 6 说明",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Première et dernière heure d'enregistrement du jour."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当日の最初と最後の記録時刻です。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当天首次与末次的记录时间。"
+          }
+        }
+      }
+    },
     "Today's Records" : {
       "comment" : "当轮记录分区标题",
       "extractionState" : "manual",
@@ -4361,6 +5631,7 @@
     },
     "Today's records cleared." : {
       "comment" : "架构重构新增文案",
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -4406,6 +5677,35 @@
         }
       }
     },
+    "Top" : {
+      "comment" : "灵动岛位置菜单：顶部",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haut"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上部"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顶部"
+          }
+        }
+      }
+    },
     "total %lld" : {
       "comment" : "累计短句",
       "localizations" : {
@@ -4431,6 +5731,7 @@
     },
     "Try again later" : {
       "comment" : "架构重构新增文案",
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -4472,6 +5773,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不限"
+          }
+        }
+      }
+    },
+    "Unlimited tasks can keep checking in" : {
+      "comment" : "灵动岛：不限次数动作提示",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les tâches illimitées peuvent continuer"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無制限のタスクは引き続き記録できます"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不限次数的任务可继续打卡"
           }
         }
       }
@@ -4579,30 +5903,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "很难过"
-          }
-        }
-      }
-    },
-    "Has feeling record" : {
-      "comment" : "日历无障碍标签：当天只有感受记录",
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ressenti enregistré"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "感情の記録あり"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "有感受记录"
           }
         }
       }

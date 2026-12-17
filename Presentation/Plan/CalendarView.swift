@@ -1,4 +1,5 @@
 import SwiftUI
+import RyUI
 
 /// 足印 tab：默认显示当月整月日历，点日期看当日详细执行记录。
 /// 点标题展开年月浮层任选年月；数字下圆点只表示已发生的事实：绿=全部完成、橙=部分完成、无点=无打卡记录。
@@ -10,14 +11,20 @@ struct CalendarView: View {
     /// 年月选择：点标题展开，切年 + 选月后跳到该月。
     @State private var showYearMonthPicker = false
     @State private var pickerYear = Calendar.current.component(.year, from: Date())
+    /// 浮层内界面：false=选月（12 个月胶囊），true=选年（12 个年份胶囊）。
+    @State private var showYearPicker = false
+    /// 年界面翻页偏移：0 时 pickerYear 固定在最后一格，每翻一次 ±12 年。
+    @State private var yearPageOffset = 0
     @State private var records: [ExecutionRecord] = []
-    @State private var selectedRecord: ExecutionRecord?
     @State private var dayStates: [String: DayState] = [:]
     /// 现存方案 ID；记录的 planID 不在其中即来自已删除方案。
     @State private var existingPlanIDs: Set<String> = []
     /// 所选日期的当日感受（一天最多一份）。
     @State private var feeling: DailyFeeling?
-    @State private var showFeelingEditor = false
+    /// 所选日期里已记过感受的动作键（"planID|actionID"），驱动历史动作行图标空心/实心。
+    @State private var recordedFeelingKeys: Set<String> = []
+    /// 感受编辑页呈现目标：nil=不呈现。当日入口用 .day，历史动作行用 .action。
+    @State private var feelingTarget: FeelingEditorTarget?
     /// 右上角「清空足印」确认弹窗。
     @State private var showClearConfirmation = false
 
@@ -100,7 +107,7 @@ struct CalendarView: View {
                     Button {
                         showClearConfirmation = true
                     } label: {
-                        Image(systemName: "arrow.trianglehead.counterclockwise.rotate.90")
+                        Image(systemName: "clock.arrow.trianglehead.counterclockwise.rotate.90")
                     }
                     .accessibilityLabel(Text(String(localized: "Clear footprints")))
                 }
@@ -109,50 +116,63 @@ struct CalendarView: View {
             .task { await reloadRecords() }
             .onChange(of: monthAnchor) { _, _ in Task { await reloadStates() } }
             .onChange(of: selectedDate) { _, _ in Task { await reloadRecords() } }
-            .sheet(item: $selectedRecord) { record in recordDetail(record) }
-            // 清空足印：系统原生确认弹窗，确认后整体重置并刷新当前选中日。
-            .alert(String(localized: "Clear footprints"), isPresented: $showClearConfirmation) {
-                Button(String(localized: "Clear"), role: .destructive) {
-                    Task { await clearAll() }
-                }
-                Button(String(localized: "Cancel"), role: .cancel) {}
-            } message: {
-                Text(String(localized: "Clear all footprint records?"))
+            // 清空足印：统一确认弹窗（系统原生 .alert），确认后整体重置并刷新当前选中日。
+            .confirmAlert(
+                "Clear footprints",
+                isPresented: $showClearConfirmation,
+                message: "Clear all footprint records?",
+                confirmTitle: "Clear"
+            ) {
+                Task { await clearAll() }
             }
-            // 情绪页 push：从「记录当下感受」入口进入。
-            .navigationDestination(isPresented: $showFeelingEditor) {
-                FeelingEditorView(
-                    container: container,
-                    dayKey: selectedDate.dayKey(calendar: .current),
-                    existing: feeling
-                )
+            // 感受编辑页 push：底部「当日感受」入口与历史动作行「当下感受」入口共用。
+            .navigationDestination(item: $feelingTarget) { target in
+                FeelingEditorView(container: container, target: target)
             }
-            // 保存或清除感受后，feelingRepo 会发 .planDidChange：刷新摘要，并重算日历状态点
-            // （感受色点随编辑后的 moodValue 变化）。
+            // 保存或清除感受后，feelingRepo 会发 .planDidChange：刷新摘要、重算日历状态点
+            // （感受色点随编辑后的 moodValue 变化），并刷新动作感受键（图标空心/实心同步）。
             .onReceive(NotificationCenter.default.publisher(for: .planDidChange)) { _ in
                 Task {
                     await reloadFeeling()
+                    await reloadActionFeelingKeys()
                     await reloadStates()
                 }
             }
             // 点浮层外任意位置关闭：透明遮罩垫在浮层下，只拦截浮层外的点击，
-            // 模拟系统 Menu「点外部自动收起」的行为。无动画，保持现状。
+            // 模拟系统 Menu「点外部自动收起」的行为。随浮层一起淡入淡出。
             .overlay(alignment: .top) {
-                if showYearMonthPicker {
-                    Color.clear
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .contentShape(Rectangle())
-                        .ignoresSafeArea()
-                        .onTapGesture { showYearMonthPicker = false }
+                // 用常驻 Group 包住 if，animation 挂 Group 上：作用域仅限遮罩自身。
+                // 绝不能把动画挂到 body 根视图——那样点选月份时 monthAnchor/selectedDate
+                // 同步变化引起的日历数字重绘会被卷进淡入淡出事务，导致数字"闪一下"。
+                Group {
+                    if showYearMonthPicker {
+                        Color.clear
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .contentShape(Rectangle())
+                            .ignoresSafeArea()
+                            .onTapGesture { showYearMonthPicker = false }
+                            .transition(.opacity)
+                    }
                 }
+                .animation(.easeInOut(duration: 0.2), value: showYearMonthPicker)
             }
-            // 浮层在遮罩之上（后绘制），锚在月份标题下方；瞬间出现消失，无动画不闪。
+            // 浮层在遮罩之上（后绘制），锚在月份标题下方；淡入淡出出现/消失。
             .overlay(alignment: .top) {
-                if showYearMonthPicker {
-                    yearMonthPicker
-                        .padding(.horizontal, 32)
-                        .padding(.top, 96)
+                Group {
+                    if showYearMonthPicker {
+                        yearMonthPicker
+                            // 卡片整体吸收点击（含胶囊间隙、卡片背景空白），避免穿透到
+                            // 下层遮罩误关闭；年份/月份/翻页按钮照常响应，选月才主动收起。
+                            // contentShape 放在 padding 之前，热区只覆盖卡片本身，
+                            // 四周留白仍落到遮罩上、点外部可关闭。
+                            .contentShape(Rectangle())
+                            .onTapGesture { }
+                            .padding(.horizontal, 32)
+                            .padding(.top, 96)
+                            .transition(.opacity)
+                    }
                 }
+                .animation(.easeInOut(duration: 0.2), value: showYearMonthPicker)
             }
         }
     }
@@ -160,9 +180,12 @@ struct CalendarView: View {
     // MARK: - 月份与日历
 
     private var monthHeader: some View {
-        // 不加 withAnimation/transition——系统风格是瞬间出现消失，避免一闪一闪。
+        // 只切状态、不包 withAnimation——动画由浮层父视图的 .animation(value:) 驱动，
+        // 避免把整表布局卷进动画事务导致抖动。
         Button {
             pickerYear = Calendar.current.component(.year, from: monthAnchor)
+            yearPageOffset = 0
+            showYearPicker = false
             showYearMonthPicker.toggle()
         } label: {
             HStack(spacing: 5) {
@@ -179,8 +202,22 @@ struct CalendarView: View {
         .accessibilityHint(Text(String(localized: "Choose year and month")))
     }
 
-    /// 年月选择浮层：`< 年份 >` 切年 + 4×3 月份胶囊，选中月黑底白字，选中即跳转并收起。
+    /// 年月选择浮层：外层只负责玻璃材质与淡入淡出，内容按 showYearPicker 在选月/选年界面间切换。
     private var yearMonthPicker: some View {
+        Group {
+            if showYearPicker {
+                yearPickerContent
+            } else {
+                monthPickerContent
+            }
+        }
+        .padding(12)
+        // iOS 26 原生 Liquid Glass：与系统菜单同款材质，自动跟随深浅主题。
+        .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 14))
+    }
+
+    /// 选月界面：`< 年份 >` 切年（±1）+ 4×3 月份胶囊；点标题年份进入选年界面。
+    private var monthPickerContent: some View {
         VStack(spacing: 12) {
             HStack {
                 Button {
@@ -192,8 +229,13 @@ struct CalendarView: View {
                 }
                 .disabled(pickerYear <= 1900)
                 Spacer()
-                Text(String(pickerYear))
-                    .font(.headline)
+                // 点年份切到选年界面：只切界面，不改 pickerYear / monthAnchor。
+                Button {
+                    showYearPicker = true
+                } label: {
+                    Text(String(pickerYear))
+                        .font(.headline)
+                }
                 Spacer()
                 Button {
                     if pickerYear < 2100 { pickerYear += 1 }
@@ -211,29 +253,95 @@ struct CalendarView: View {
                 ForEach(1...12, id: \.self) { month in
                     let isCurrent = month == Calendar.current.component(.month, from: monthAnchor)
                         && pickerYear == Calendar.current.component(.year, from: monthAnchor)
-                    Button {
+                    pickerCapsule(
+                        text: shortMonthName(month),
+                        isCurrent: isCurrent,
+                        label: "\(pickerYear) \(shortMonthName(month))"
+                    ) {
                         selectYearMonth(year: pickerYear, month: month)
-                    } label: {
-                        Text(shortMonthName(month))
-                            .font(.subheadline)
-                            .frame(maxWidth: .infinity, minHeight: 34)
-                            .background(
-                                // 胶囊两侧各内缩 4pt，视觉宽度约为格子的 90%，不再拥挤；
-                                // 内缩加在胶囊上，按钮热区仍是整格，不影响点击。
-                                Capsule()
-                                    .fill(isCurrent ? Color.primary : Color.secondary.opacity(0.15))
-                                    .padding(.horizontal, 4)
-                            )
-                            .foregroundStyle(isCurrent ? Color(uiColor: .systemBackground) : Color.primary)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(Text("\(pickerYear) \(shortMonthName(month))"))
                 }
             }
         }
-        .padding(12)
-        // iOS 26 原生 Liquid Glass：与系统菜单同款材质，自动跟随深浅主题。
-        .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 14))
+    }
+
+    /// 选年界面：顶部显示本页年份范围，`<`/`>` 每次翻 12 年（限 1900–2100）；
+    /// pickerYear（当前查看的年）固定在本页最后一格、黑底高亮，翻到别页则本页无高亮。
+    /// 点某年回到选月界面（顶部变该年），点月才真正跳转并收起浮层。
+    private var yearPickerContent: some View {
+        // 本页最后一格 = pickerYear + 偏移×12；往前排 11 个年凑满 12 格。
+        let pageEnd = pickerYear + yearPageOffset * 12
+        let yearRange = (pageEnd - 11)...pageEnd
+        // 翻页边界：下一页若越过 1900 / 2100 就停用箭头。
+        let canGoOlder = (pageEnd - 11) - 12 >= 1900
+        let canGoNewer = pageEnd + 12 <= 2100
+        return VStack(spacing: 12) {
+            HStack {
+                Button {
+                    if canGoOlder { yearPageOffset -= 1 }
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .frame(width: 32, height: 32)
+                        .contentShape(Rectangle())
+                }
+                .disabled(!canGoOlder)
+                Spacer()
+                // 显式 String 转换，避免年份被本地化成 2,015 这种带千分位逗号的形式。
+                Text(String(pageEnd - 11) + " ~ " + String(pageEnd))
+                    .font(.headline)
+                    .monospacedDigit()
+                Spacer()
+                Button {
+                    if canGoNewer { yearPageOffset += 1 }
+                } label: {
+                    Image(systemName: "chevron.right")
+                        .frame(width: 32, height: 32)
+                        .contentShape(Rectangle())
+                }
+                .disabled(!canGoNewer)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.primary)
+
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
+                ForEach(Array(yearRange), id: \.self) { year in
+                    pickerCapsule(
+                        text: String(year),
+                        isCurrent: year == pickerYear,
+                        label: String(year)
+                    ) {
+                        // 选年只回到选月界面、更新 pickerYear；不改 monthAnchor，
+                        // 等用户在月界面点月时才跳转日历并收起浮层。
+                        pickerYear = year
+                        yearPageOffset = 0
+                        showYearPicker = false
+                    }
+                }
+            }
+        }
+    }
+
+    /// 选月/选年共用的胶囊按钮：当前项黑底白字，其余灰底主色字（均跟随系统主题）。
+    /// 胶囊两侧各内缩 4pt、按钮热区仍是整格，不影响点击。
+    private func pickerCapsule(
+        text: String,
+        isCurrent: Bool,
+        label: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Text(text)
+                .font(.subheadline)
+                .frame(maxWidth: .infinity, minHeight: 34)
+                .background(
+                    Capsule()
+                        .fill(isCurrent ? Color.primary : Color.secondary.opacity(0.15))
+                        .padding(.horizontal, 4)
+                )
+                .foregroundStyle(isCurrent ? Color(uiColor: .systemBackground) : Color.primary)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(label))
     }
 
     private func selectYearMonth(year: Int, month: Int) {
@@ -361,7 +469,15 @@ struct CalendarView: View {
         ForEach(planGroups) { group in
             Section {
                 ForEach(group.actions) { action in
-                    actionRow(action, isDeleted: group.isDeleted)
+                    actionRow(
+                        action,
+                        planID: group.id,
+                        planName: group.name,
+                        isDeleted: group.isDeleted,
+                        hasFeeling: recordedFeelingKeys.contains(
+                            ActionFeelingKey.make(planID: group.id, actionID: action.id)
+                        )
+                    )
                 }
             } header: {
                 HStack(spacing: 6) {
@@ -378,40 +494,69 @@ struct CalendarView: View {
         }
     }
 
-    @ViewBuilder
-    private func actionRow(_ action: ActionGroup, isDeleted: Bool) -> some View {
-        let labels = action.records.compactMap { record -> String? in
-            let label = detailLabel(record)
-            return label.isEmpty ? nil : label
+    /// 每条记录压成「第几次/打卡时间」，多条用逗号分隔；直接在足印页呈现有价值的时点。
+    /// 最右加感受图标：记录该历史动作那一天的「当下感受」，按 planID+actionID+dayKey 定位。
+    private func actionRow(
+        _ action: ActionGroup,
+        planID: String,
+        planName: String,
+        isDeleted: Bool,
+        hasFeeling: Bool
+    ) -> some View {
+        let summary = action.records.enumerated().compactMap { index, record -> String? in
+            let text = recordSummary(record, index: index)
+            return text.isEmpty ? nil : text
         }
-        let summary = labels.isEmpty
-            ? (action.records.last?.timestamp.formatted(date: .omitted, time: .standard) ?? "")
-            : labels.joined(separator: ", ")
+        .joined(separator: ", ")
 
-        Button {
-            if let record = action.records.last { selectedRecord = record }
-        } label: {
-            HStack {
-                Image("DoneCheckmark")
-                    .renderingMode(.template)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 14, height: 14)
-                    .foregroundStyle(isDeleted ? Color.secondary : Color.green)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(action.name)
-                    if !summary.isEmpty {
-                        Text(summary)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
+        return HStack(spacing: 6) {
+            Image("DoneCheckmark")
+                .renderingMode(.template)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 14, height: 14)
+                .foregroundStyle(isDeleted ? Color.secondary : Color.green)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(action.name)
+                if !summary.isEmpty {
+                    Text(summary)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
-                Spacer()
             }
-            .contentShape(Rectangle())
+            .accessibilityLabel(Text("\(action.name), \(summary)\(isDeleted ? ", " + String(localized: "Deleted plan") : "")"))
+            Spacer(minLength: 0)
+            // 该历史动作那天的当下感受：40pt 热区，空心/实心按是否已记录，与文字区拉开间距。
+            Button {
+                feelingTarget = .action(
+                    dayKey: selectedDate.dayKey(calendar: .current),
+                    planID: planID,
+                    actionID: action.id,
+                    planName: planName,
+                    actionName: action.name
+                )
+            } label: {
+                ActionFeelingIcon(hasFeeling: hasFeeling)
+                    .frame(width: 40, height: 40)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(String(localized: "Record how you feel now")))
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text("\(action.name), \(summary)\(isDeleted ? ", " + String(localized: "Deleted plan") : "")"))
+    }
+
+    /// 单条记录的小字：打卡=「第N次/HH:mm」（N 取当日轮次，缺失则用组内序号）；
+    /// 计数=「+N/HH:mm」；提醒不落这一行。时间用系统 shortened，与计划页同源。
+    private func recordSummary(_ record: ExecutionRecord, index: Int) -> String {
+        let time = record.timestamp.formatted(date: .omitted, time: .shortened)
+        switch record.kind {
+        case .checkIn:
+            return String(localized: "round \(record.sequence ?? index + 1) at \(time)")
+        case .counter:
+            return String(localized: "+ \(record.delta ?? 0) at \(time)")
+        case .reminder:
+            return ""
+        }
     }
 
     /// 当天已有感受时显示摘要：情绪色小圆点 + 档位词 + 文本（可换行完整显示，文本本身已是灰色小字，不再加前缀）。
@@ -435,51 +580,17 @@ struct CalendarView: View {
         }
     }
 
-    /// 通栏系统默认按钮，点开 push 情绪页；颜色由系统按主题渲染，不写死。
+    /// 通栏系统默认按钮，点开 push 当日感受页；颜色由系统按主题渲染，不写死。
+    /// 文案明确为「当日感受」，与动作行的「当下感受」区分。
     private var recordFeelingButton: some View {
         Button {
-            showFeelingEditor = true
+            feelingTarget = .day(dayKey: selectedDate.dayKey(calendar: .current))
         } label: {
-            let key = feeling == nil ? "Record how you feel now" : "Edit how you feel"
+            let key = feeling == nil ? "Record today's feeling" : "Edit today's feeling"
             Text(LocalizedStringKey(key))
                 .frame(maxWidth: .infinity, alignment: .center)
         }
         .padding(.top, 4)
-    }
-
-    private func recordDetail(_ record: ExecutionRecord) -> some View {
-        NavigationStack {
-            List {
-                Section(String(localized: "Action")) { Text(record.actionName) }
-                if !existingPlanIDs.contains(record.planID) {
-                    Section(String(localized: "Source")) {
-                        Text(String(localized: "From a deleted plan; records are kept for reference only."))
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                Section(String(localized: "Time")) {
-                    Text(record.timestamp.formatted(date: .abbreviated, time: .standard))
-                }
-                Section(String(localized: "Detail")) { Text(detailLabel(record)) }
-                if !record.note.isEmpty {
-                    Section(String(localized: "Note")) { Text(record.note) }
-                }
-            }
-            .navigationTitle(String(localized: "Record detail"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                // 与其它页一致：左上角系统 X 关闭按钮，图标颜色由系统按主题渲染，不写死颜色。
-                ToolbarItem(placement: .cancellationAction) {
-                    Button {
-                        selectedRecord = nil
-                    } label: {
-                        Image(systemName: "xmark")
-                    }
-                    .accessibilityLabel(Text(String(localized: "Cancel")))
-                }
-            }
-        }
     }
 
     // MARK: - 数据
@@ -529,8 +640,7 @@ struct CalendarView: View {
     /// 清空足印：整体重置后清掉本地选中态，再重新加载日历与详情。
     private func clearAll() async {
         try? await container.clearEverything.execute()
-        selectedRecord = nil
-        showFeelingEditor = false
+        feelingTarget = nil
         feeling = nil
         await reloadStates()
         await reloadRecords()
@@ -542,10 +652,17 @@ struct CalendarView: View {
         records = (try? await dayRecords) ?? []
         existingPlanIDs = Set((try? await plans)?.map(\.id) ?? [])
         await reloadFeeling()
+        await reloadActionFeelingKeys()
     }
 
     private func reloadFeeling() async {
         feeling = try? await container.feelingRepo.feeling(on: selectedDate.dayKey(calendar: .current))
+    }
+
+    private func reloadActionFeelingKeys() async {
+        recordedFeelingKeys = (try? await container.feelingRepo.actionFeelingKeys(
+            on: selectedDate.dayKey(calendar: .current)
+        )) ?? []
     }
 
     // MARK: - 辅助
@@ -585,11 +702,16 @@ struct CalendarView: View {
 
     private var monthDays: [Date?] {
         let cal = Calendar.current
-        guard let first = cal.date(from: cal.dateComponents([.year, .month], from: monthAnchor)) else { return [] }
+        guard let first = cal.date(from: cal.dateComponents([.year, .month], from: monthAnchor)),
+              let dayRange = cal.range(of: .day, in: .month, for: first) else { return [] }
         let weekday = cal.component(.weekday, from: first) // 1 = Sunday
         let leading = (weekday + 5) % 7
+        // 只生成当月实际占到的行数（4~6 行），不再固定 42 格。
+        // 固定 6 行时，像 12 月这种只占 5 行的月份，末尾整行空格仍占 40pt，
+        // 就是日历下方那块多余空白。
+        let rows = Int(ceil(Double(leading + dayRange.count) / 7))
         var days: [Date?] = []
-        for offset in 0..<42 {
+        for offset in 0..<(rows * 7) {
             guard let date = cal.date(byAdding: .day, value: offset - leading, to: first) else { continue }
             days.append(cal.component(.month, from: date) == cal.component(.month, from: first) ? date : nil)
         }
@@ -607,16 +729,5 @@ struct CalendarView: View {
 
     private func shortMonthName(_ month: Int) -> String {
         Calendar.current.shortMonthSymbols[month - 1]
-    }
-
-    private func detailLabel(_ record: ExecutionRecord) -> String {
-        switch record.kind {
-        case .checkIn:
-            return String(localized: "round \(record.sequence ?? 0)")
-        case .counter:
-            return String(localized: "+\(record.delta ?? 0)")
-        case .reminder:
-            return ""
-        }
     }
 }

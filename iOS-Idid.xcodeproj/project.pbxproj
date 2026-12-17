@@ -34,7 +34,6 @@
 		BB000000000000000000105E /* UserDefaultsPlanRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001031 /* UserDefaultsPlanRepository.swift */; };
 		BB0000000000000000001060 /* AppContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001033 /* AppContainer.swift */; };
 		BB0000000000000000001061 /* DoneIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001034 /* DoneIntent.swift */; };
-		BB0000000000000000001062 /* ClearScenarioIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001035 /* ClearScenarioIntent.swift */; };
 		BB0000000000000000001063 /* CheckInShortcutsProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001036 /* CheckInShortcutsProvider.swift */; };
 		BB0000000000000000001064 /* RoundRecordAnnouncer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001037 /* RoundRecordAnnouncer.swift */; };
 		BB0000000000000000001065 /* FeedbackPayloadBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001038 /* FeedbackPayloadBuilder.swift */; };
@@ -57,6 +56,13 @@
 		BB0000000000000000001075 /* DailyFeeling.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001047 /* DailyFeeling.swift */; };
 		BB0000000000000000001076 /* GRDBStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001048 /* GRDBStore.swift */; };
 		BB0000000000000000001077 /* GRDB in Frameworks */ = {isa = PBXBuildFile; productRef = EE0000000000000000001091 /* GRDB */; };
+		BB0000000000000000001082 /* RyUI in Frameworks */ = {isa = PBXBuildFile; productRef = EE0000000000000000001093 /* RyUI */; };
+		BB0000000000000000001094 /* DoneIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001034 /* DoneIntent.swift */; };
+		BB00000000000000000010A1 /* LiveActivityAssets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010A1 /* LiveActivityAssets.xcassets */; };
+		BB00000000000000000010A2 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010A2 /* SettingsView.swift */; };
+		BB00000000000000000010B0 /* RefreshRemindersUseCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010B0 /* RefreshRemindersUseCase.swift */; };
+		BB00000000000000000010B1 /* QuickGuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010B1 /* QuickGuideView.swift */; };
+		BB00000000000000000010B2 /* InterfaceGuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010B2 /* InterfaceGuideView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -114,7 +120,6 @@
 		AA0000000000000000001031 /* UserDefaultsPlanRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UserDefaultsPlanRepository.swift"; sourceTree = "<group>"; };
 		AA0000000000000000001033 /* AppContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppContainer.swift"; sourceTree = "<group>"; };
 		AA0000000000000000001034 /* DoneIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DoneIntent.swift"; sourceTree = "<group>"; };
-		AA0000000000000000001035 /* ClearScenarioIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ClearScenarioIntent.swift"; sourceTree = "<group>"; };
 		AA0000000000000000001036 /* CheckInShortcutsProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CheckInShortcutsProvider.swift"; sourceTree = "<group>"; };
 		AA0000000000000000001037 /* RoundRecordAnnouncer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RoundRecordAnnouncer.swift"; sourceTree = "<group>"; };
 		AA0000000000000000001038 /* FeedbackPayloadBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackPayloadBuilder.swift"; sourceTree = "<group>"; };
@@ -130,11 +135,16 @@
 		AA0000000000000000001044 /* PlanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PlanTests.swift"; sourceTree = "<group>"; };
 		AA0000000000000000001045 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Assets.xcassets"; sourceTree = "<group>"; };
 		AA0000000000000000001046 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = "Localizable.xcstrings"; sourceTree = "<group>"; };
+		AA00000000000000000010A1 /* LiveActivityAssets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "LiveActivityAssets.xcassets"; sourceTree = "<group>"; };
+		AA00000000000000000010A2 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsView.swift"; sourceTree = "<group>"; };
 		AA0000000000000000001047 /* DailyFeeling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyFeeling.swift; sourceTree = "<group>"; };
 		AA0000000000000000001048 /* GRDBStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GRDBStore.swift; sourceTree = "<group>"; };
 		AA0000000000000000001049 /* FeelingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeelingTests.swift; sourceTree = "<group>"; };
 		AA0000000000000000001050 /* Color+Hex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Color+Hex.swift"; sourceTree = "<group>"; };
 		AA0000000000000000001051 /* FeelingEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeelingEditorView.swift; sourceTree = "<group>"; };
+		AA00000000000000000010B0 /* RefreshRemindersUseCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RefreshRemindersUseCase.swift; sourceTree = "<group>"; };
+		AA00000000000000000010B1 /* QuickGuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickGuideView.swift; sourceTree = "<group>"; };
+		AA00000000000000000010B2 /* InterfaceGuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InterfaceGuideView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -143,6 +153,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				BB0000000000000000001077 /* GRDB in Frameworks */,
+				BB0000000000000000001082 /* RyUI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -247,6 +258,7 @@
 				AA0000000000000000001028,
 				AA0000000000000000001029,
 				AA000000000000000000102A,
+				AA00000000000000000010B0, /* RefreshRemindersUseCase.swift */
 				AA0000000000000000001011,
 			);
 			path = UseCases;
@@ -310,6 +322,8 @@
 				AA000000000000000000103E,
 				AA0000000000000000001050, /* Color+Hex.swift */
 				AA0000000000000000001051, /* FeelingEditorView.swift */
+				AA00000000000000000010B1, /* QuickGuideView.swift */
+				AA00000000000000000010B2, /* InterfaceGuideView.swift */
 			);
 			path = Plan;
 			sourceTree = "<group>";
@@ -318,6 +332,7 @@
 			isa = PBXGroup;
 			children = (
 				AA0000000000000000001016,
+				AA00000000000000000010A2, /* SettingsView.swift */
 			);
 			path = Presentation;
 			sourceTree = "<group>";
@@ -349,6 +364,7 @@
 			children = (
 				AA0000000000000000001045,
 				AA0000000000000000001046,
+				AA00000000000000000010A1, /* LiveActivityAssets.xcassets */
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -391,6 +407,7 @@
 			name = iOS-Idid;
 			packageProductDependencies = (
 				EE0000000000000000001091 /* GRDB */,
+				EE0000000000000000001093 /* RyUI */,
 			);
 			productName = iOS-Idid;
 			productReference = AA0000000000000000001017 /* iOS-Idid.app */;
@@ -437,6 +454,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = "../Vendor/GRDB.swift";
 		};
+		EE0000000000000000001092 /* XCLocalSwiftPackageReference "ryui" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "../ryui";
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -444,6 +465,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = EE0000000000000000001090 /* XCLocalSwiftPackageReference "GRDB.swift" */;
 			productName = GRDB;
+		};
+		EE0000000000000000001093 /* RyUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = EE0000000000000000001092 /* XCLocalSwiftPackageReference "ryui" */;
+			productName = RyUI;
 		};
 /* End XCSwiftPackageProductDependency section */
 
@@ -470,6 +496,7 @@
 			developmentRegion = en;
 			packageReferences = (
 				EE0000000000000000001090 /* XCLocalSwiftPackageReference "GRDB.swift" */,
+				EE0000000000000000001092 /* XCLocalSwiftPackageReference "ryui" */,
 			);
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -506,6 +533,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				BB0000000000000000001073 /* Localizable.xcstrings in Resources */,
+				BB00000000000000000010A1 /* LiveActivityAssets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -547,7 +575,6 @@
 				BB000000000000000000105E /* UserDefaultsPlanRepository.swift in Sources */,
 				BB0000000000000000001060 /* AppContainer.swift in Sources */,
 				BB0000000000000000001061 /* DoneIntent.swift in Sources */,
-				BB0000000000000000001062 /* ClearScenarioIntent.swift in Sources */,
 				BB0000000000000000001063 /* CheckInShortcutsProvider.swift in Sources */,
 				BB0000000000000000001064 /* RoundRecordAnnouncer.swift in Sources */,
 				BB0000000000000000001065 /* FeedbackPayloadBuilder.swift in Sources */,
@@ -558,6 +585,10 @@
 				BB000000000000000000106B /* CalendarView.swift in Sources */,
 				BB000000000000000000106D /* RoundRecordAttributes.swift in Sources */,
 				BB000000000000000000106E /* FeedbackTextFormatter.swift in Sources */,
+				BB00000000000000000010A2 /* SettingsView.swift in Sources */,
+				BB00000000000000000010B0 /* RefreshRemindersUseCase.swift in Sources */,
+				BB00000000000000000010B1 /* QuickGuideView.swift in Sources */,
+				BB00000000000000000010B2 /* InterfaceGuideView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -568,6 +599,7 @@
 				BB000000000000000000106D /* RoundRecordAttributes.swift in Sources */,
 				BB000000000000000000106E /* FeedbackTextFormatter.swift in Sources */,
 				BB000000000000000000106F /* RoundRecordLiveActivity.swift in Sources */,
+				BB0000000000000000001094 /* DoneIntent.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -655,6 +687,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = P4XWW67FDQ;
@@ -681,6 +714,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = P4XWW67FDQ;
@@ -756,6 +790,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.richard.idid.liveactivity;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG IDID_LIVE_ACTIVITY";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 			};
 			name = Debug;
@@ -777,6 +812,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.richard.idid.liveactivity;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = IDID_LIVE_ACTIVITY;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 			};
 			name = Release;

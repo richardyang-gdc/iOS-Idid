@@ -1,8 +1,9 @@
 import SwiftUI
+import RyUI
 
 /// 「计划设置」sheet 的呈现目标。用单一 Identifiable 值直接驱动 sheet，
 /// 避免 showPlanEditor + editorIsNew 两个状态在同一点击中赋值时闭包读到旧值。
-private enum EditorTarget: Identifiable {
+private enum EditorTarget: Identifiable, Hashable {
     case new
     case edit(planID: String?)
 
@@ -29,10 +30,13 @@ private enum EditorTarget: Identifiable {
 struct PlanMainView: View {
     @StateObject private var viewModel: PlanViewModel
     @Environment(\.scenePhase) private var scenePhase
-    @State private var showClearConfirm = false
     /// 单一数据源：nil=不呈现；.new=新建空计划；.edit=编辑指定计划。
     @State private var editorTarget: EditorTarget?
-    @State private var editingAction: ActionInstance?
+    /// 主页动作编辑的单一导航状态源：只存 id（ActionInstance 非 Hashable），
+    /// 配合 navigationDestination(item:) 消除手势返回时的重复转场。
+    @State private var editingActionID: String?
+    /// 动作「当下感受」编辑页的呈现目标：nil=不呈现。带齐联合键与快照名。
+    @State private var feelingTarget: FeelingEditorTarget?
 
     private let container: AppContainer
 
@@ -56,6 +60,11 @@ struct PlanMainView: View {
                         emptyCard
                     }
                 }
+                // 快速指南：页面最下方独立区块，单一 ⓘ 标题默认收起，
+                // 内含两个可独立折叠的说明。无方案时也可见。
+                Section {
+                    QuickGuideView()
+                }
             }
             // 系统原生 tab 自动管理底部安全区，无需手动留出悬浮 tab 空间。
             .navigationBarTitleDisplayMode(.inline)
@@ -70,31 +79,67 @@ struct PlanMainView: View {
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active { Task { await viewModel.reload() } }
             }
-            .alert(String(localized: "Clear records"), isPresented: $showClearConfirm) {
-                Button(String(localized: "Cancel"), role: .cancel) { showClearConfirm = false }
-                Button(String(localized: "Clear records"), role: .destructive) {
-                    Task { await viewModel.clearRecords() }
-                }
-            } message: {
-                Text(String(localized: "Clear all records for today across all plans?"))
-            }
-            .sheet(item: $editorTarget) { target in
+            // 计划设置页改为 push（从右向左），复用外层导航栈、隐藏 X，用系统返回。
+            // 与动作编辑页同一套导航模式；EditorTarget 用 Hashable 值驱动 item。
+            .navigationDestination(item: $editorTarget) { target in
                 PlanEditorView(
                     container: container,
                     initialPlanID: target.planID,
-                    isNew: target.isNew
+                    isNew: target.isNew,
+                    needsOwnNavigationStack: false
                 ) {
                     Task { await viewModel.reload() }
                 }
             }
-            .sheet(item: $editingAction) { action in
-                if let plan = viewModel.snapshot.plan {
-                    ActionEditorView(action: action, plan: plan, container: container) { trigger, reminders in
+            // 用 navigationDestination(item:) 而非 isPresented + 派生 binding：
+            // destination 闭包只依赖传入的 actionID，不再捕获会被 pop 中途清空的 optional
+            // （editingActionID 手势返回时被系统置 nil），消除手势右滑返回时导航路径重算
+            // 导致的重复转场。与 PlanEditorView 里的同类修复保持一致。
+            .navigationDestination(item: $editingActionID) { actionID in
+                if let plan = viewModel.snapshot.plan,
+                   let action = plan.actions.first(where: { $0.id == actionID }) {
+                    ActionEditorView(
+                        action: action,
+                        plan: plan,
+                        container: container,
+                        needsOwnNavigationStack: false
+                    ) { trigger, reminders in
                         Task { await applyAction(trigger, reminders: reminders, to: plan) }
                     }
                 }
             }
+            // 动作当下感受编辑页：push 进入，离开页后感受保存/清除走 FeelingRepository。
+            .navigationDestination(item: $feelingTarget) { target in
+                FeelingEditorView(container: container, target: target)
+            }
         }
+        // 屏幕居中轻提示（HUD）：盖在导航栈之上，显示/消失由 ViewModel.toast 驱动。
+        .overlay(alignment: .center) {
+            toastHUD
+        }
+    }
+
+    // MARK: - 居中轻提示 HUD
+
+    /// 系统玻璃胶囊 + 淡入淡出，2 秒自动消失由 ViewModel.showToast 统一计时。
+    /// allowsHitTesting(false) 保证不挡底层按钮；文字跟随主题，不自绘颜色/描边/阴影。
+    @ViewBuilder
+    private var toastHUD: some View {
+        // 常驻 ZStack 承载动画：toast 出现/消失只在此容器内走淡入淡出，
+        // 不会把同时刷新的列表布局（snapshot）卷进同一个动画事务。
+        ZStack {
+            if let toast = viewModel.toast {
+                Text(toast)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.primary)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .glassEffect(.regular, in: Capsule())
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.2), value: viewModel.toast)
+        .allowsHitTesting(false)
     }
 
     // MARK: - 工具栏：标题菜单靠左切换方案 + 新建按钮靠右
@@ -152,9 +197,6 @@ struct PlanMainView: View {
                 HStack(spacing: 4) {
                     Text(viewModel.snapshot.plan?.name ?? "")
                         .font(.title3.weight(.semibold))
-                    Image(systemName: "chevron.right")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
                     Spacer()
                 }
                 // 显式语义色覆盖系统 Button 的蓝色 tint：大字跟随主题（浅黑/深白），
@@ -171,7 +213,15 @@ struct PlanMainView: View {
             if !viewModel.snapshot.actions.isEmpty {
                 Divider()
                 ForEach(viewModel.snapshot.actions) { action in
-                    actionRow(action)
+                    let planID = viewModel.snapshot.plan?.id ?? ""
+                    actionRow(
+                        action,
+                        planID: planID,
+                        planName: viewModel.snapshot.plan?.name ?? "",
+                        hasFeeling: viewModel.snapshot.recordedFeelingKeys.contains(
+                            ActionFeelingKey.make(planID: planID, actionID: action.id)
+                        )
+                    )
                 }
             } else {
                 Text(String(localized: "No recordable actions yet."))
@@ -181,61 +231,114 @@ struct PlanMainView: View {
         }
     }
 
-    private func actionRow(_ action: PlanViewModel.ActionProgress) -> some View {
-        // 整行一个 Button：点任意位置都进动作编辑，与计划设置页行为一致。
-        Button {
-            openAction(action.id)
-        } label: {
-            HStack {
-                // 完成标记放行首：固定 14pt 槽位，未完成也占位（仅隐藏对勾），
-                // 保证所有动作行的文字行首对齐。手绘对勾资源（无圆环），模板渲染为完成绿，
-                // 与足印详情页同款对勾一致；用系统语义色 .green 跟随深浅主题。
-                Image("DoneCheckmark")
-                    .renderingMode(.template)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 14, height: 14)
-                    .foregroundStyle(Color.green)
-                    .opacity(action.isDone ? 1 : 0)
-                    .accessibilityHidden(!action.isDone)
-                    .accessibilityLabel(Text(String(localized: "Completed")))
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(action.name)
-                        .font(.headline)
-                    HStack(spacing: 6) {
-                        if !action.note.isEmpty { Text(action.note) }
-                        Text(action.timeWindowText)
-                        // 挂了至少一个提醒就显示铃铛；继承小字行的 .secondary 灰，跟随主题。
-                        if action.hasReminder {
-                            Image(systemName: "bell")
-                                .accessibilityLabel(Text(String(localized: "Reminder")))
+    private func actionRow(
+        _ action: PlanViewModel.ActionProgress,
+        planID: String,
+        planName: String,
+        hasFeeling: Bool
+    ) -> some View {
+        // 三个并列 Button，刻意不嵌套：左侧点进动作编辑，右侧两个图标分别是
+        // 「记录当下感受」（进编辑页）与「手戳一次」（只记录这一行动作）。
+        // 嵌套 Button 会让内层点击手势被外层吞掉，所以拆成兄弟节点。
+        HStack(spacing: 6) {
+            // 左侧：进编辑（占满剩余宽度）。行为与计划设置页一致。
+            Button {
+                openAction(action.id)
+            } label: {
+                HStack {
+                    // 完成标记放行首：固定 14pt 槽位，未完成也占位（仅隐藏对勾），
+                    // 保证所有动作行的文字行首对齐。手绘对勾资源（无圆环），模板渲染为完成绿，
+                    // 与足印详情页同款对勾一致；用系统语义色 .green 跟随深浅主题。
+                    Image("DoneCheckmark")
+                        .renderingMode(.template)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 14, height: 14)
+                        .foregroundStyle(Color.green)
+                        .opacity(action.isDone ? 1 : 0)
+                        .accessibilityHidden(!action.isDone)
+                        .accessibilityLabel(Text(String(localized: "Completed")))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(action.name)
+                            .font(.headline)
+                        HStack(spacing: 6) {
+                            if !action.note.isEmpty { Text(action.note) }
+                            Text(action.timeWindowText)
+                            // 挂了至少一个提醒就显示铃铛；继承小字行的 .secondary 灰，跟随主题。
+                            if action.hasReminder {
+                                Image(systemName: "bell")
+                                    .accessibilityLabel(Text(String(localized: "Reminder")))
+                            }
+                        }
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                    }
+
+                    Spacer()
+
+                    HStack(spacing: 4) {
+                        if let total = action.total {
+                            Text("\(action.count)/\(total)")
+                                .font(.subheadline.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                        } else {
+                            Text(String(localized: "\(action.count) times"))
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        }
+
+                        // 计数后紧跟当天首末打卡时间（首/末），系统时间格式跟随地区设置。
+                        // 只有一次打卡时首末相同，收敛成一个时间，避免出现 08:30/08:30。
+                        if let first = action.firstRecordAt, let last = action.lastRecordAt,
+                           let timeText = FeedbackTextFormatter.recordTimeText(first: first, last: last) {
+                            Text("· \(timeText)")
+                                .font(.subheadline.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
                         }
                     }
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
                 }
-
-                Spacer()
-
-                if let total = action.total {
-                    Text("\(action.count)/\(total)")
-                        .font(.subheadline.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                } else {
-                    Text(String(localized: "\(action.count) times"))
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
+                // 动作名跟随主题（浅黑/深白），小字 .secondary、计数 .secondary、
+                // 对勾 .green 在内部各自覆盖。
+                .foregroundStyle(.primary)
+                .contentShape(Rectangle())
             }
-            // 动作名跟随主题（浅黑/深白），小字 .secondary、计数 .secondary、
-            // 对勾 .green 在内部各自覆盖。
-            .foregroundStyle(.primary)
-            .contentShape(Rectangle())
+            // .plain 去掉系统 List 按钮的蓝色 tint，让上面的语义色生效；
+            // 系统 List 行点击仍自带高亮反馈，不是自绘按压样式。
+            .buttonStyle(.plain)
+
+            // 右侧①：记录该动作的「当下感受」，push 进编辑页。
+            // 40pt 热区贴近系统 44pt 最小触控目标，与编辑区/手戳拉开间距，降低误点。
+            Button {
+                feelingTarget = .action(
+                    dayKey: Date().dayKey(calendar: .current),
+                    planID: planID,
+                    actionID: action.id,
+                    planName: planName,
+                    actionName: action.name
+                )
+            } label: {
+                ActionFeelingIcon(hasFeeling: hasFeeling)
+                    .frame(width: 40, height: 40)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(String(localized: "Record how you feel now")))
+
+            // 右侧②：手戳一次，只记录这一行动作。
+            Button {
+                Task { await viewModel.recordAction(id: action.id) }
+            } label: {
+                Image(systemName: "hand.tap.fill")
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .frame(width: 40, height: 40)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(String(localized: "Record once")))
         }
-        // .plain 去掉系统 List 按钮的蓝色 tint，让上面的语义色生效；
-        // 系统 List 行点击仍自带高亮反馈，不是自绘按压样式。
-        .buttonStyle(.plain)
     }
 
     // MARK: - 操作块
@@ -245,6 +348,22 @@ struct PlanMainView: View {
             // 两个按钮严格等宽：系统原生 buttonStyle，各占一半。
             // 用系统样式（不做自绘 Capsule/颜色/透明度），禁用态外观也由系统处理。
             HStack(spacing: 10) {
+                // 清除记录放左边：系统 Menu 气泡确认，点触发按钮弹菜单、点带 X 的红色项才执行。
+                // 触发按钮用普通 .bordered、不指定 tint，外观随系统主题色。
+                ConfirmMenu(
+                    confirmTitle: "Clear today's execution records"
+                ) {
+                    Task { await viewModel.clearRecords() }
+                } label: {
+                    Text(String(localized: "Clear records"))
+                        // 高度给在 label 内部，buttonStyle 才据此绘制、真正撑高按钮。
+                        // 44pt = 系统 Menu 菜单项标准高度，弹出确认框时正好与按钮等高、覆盖其上。
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.bordered)
+                .disabled(viewModel.isBusy || viewModel.snapshot.plan == nil)
+                .frame(maxWidth: .infinity)
+
                 Button {
                     Task { await viewModel.trigger() }
                 } label: {
@@ -254,38 +373,14 @@ struct PlanMainView: View {
                         }
                         Text(String(localized: "Record this time"))
                     }
-                    .frame(maxWidth: .infinity)
+                    // 高度给在 label 内部，44pt 与确认框菜单项等高；外层 frame 无效。
+                    .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
                 .disabled(viewModel.isBusy || viewModel.snapshot.plan == nil)
                 .frame(maxWidth: .infinity)
                 .accessibilityLabel(Text(String(localized: "Record this time")))
-
-                Button(role: .destructive) {
-                    showClearConfirm = true
-                } label: {
-                    Text(String(localized: "Clear records"))
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
-                .disabled(viewModel.isBusy || viewModel.snapshot.plan == nil)
-                .frame(maxWidth: .infinity)
             }
-
-            if let hint = viewModel.triggerHint {
-                Text(hint)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .transition(.opacity)
-            }
-            if let toast = viewModel.toast {
-                Text(toast)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
-            Text(String(localized: "Double-tap the back or press the Action button to record silently."))
-                .font(.caption2)
-                .foregroundStyle(.secondary)
         }
     }
 
@@ -293,7 +388,8 @@ struct PlanMainView: View {
 
     private var emptyCard: some View {
         VStack(spacing: 16) {
-            Image(systemName: "square.stack.3d.up")
+            // 与「计划」tab 使用同一个系统符号，保持一致。
+            Image(systemName: "checklist")
                 .font(.largeTitle)
                 .foregroundStyle(.secondary)
             Text(String(localized: "No plan yet. Create one to get started."))
@@ -310,7 +406,7 @@ struct PlanMainView: View {
     // MARK: - 辅助
 
     private func openAction(_ id: String) {
-        editingAction = viewModel.snapshot.plan?.actions.first { $0.id == id }
+        editingActionID = id
     }
 
     /// 主页动作编辑是独立操作：拿到编辑结果后即时落盘（复用 PlanDraft.apply 构造最终方案）。

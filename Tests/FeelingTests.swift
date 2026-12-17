@@ -338,6 +338,38 @@ final class FeelingTests: XCTestCase {
         XCTAssertEqual(ExecutionRecord.dayCompletion(from: records), .partial)
     }
 
+    func testUnlimitedPlanCompletesAfterOneCheckIn() {
+        // 纯无限方案：打一次即 full（日历绿点），不打卡无记录 → none。
+        let action = ActionInstance(
+            name: "随手记", config: .checkIn(targetRounds: nil, window: nil, weekdays: [])
+        )
+        let plan = Plan(name: "无限", actions: [action])
+        XCTAssertEqual(ExecutionRecord.dayCompletion(from: []), .none)
+        let one = [record(plan: plan, action: action, sequence: 1)]
+        XCTAssertEqual(ExecutionRecord.dayCompletion(from: one), .full,
+                       "无限动作打一次即完成，日历应显示绿点")
+        let many = (1...5).map { record(plan: plan, action: action, sequence: $0) }
+        XCTAssertEqual(ExecutionRecord.dayCompletion(from: many), .full)
+    }
+
+    func testMixedPlanNeedsFiniteAndUnlimitedOnce() {
+        // 混合方案：有上限动作需达上限，无限动作需至少一次，两者都满足才 full。
+        let finite = ActionInstance(name: "打卡", config: .checkIn(targetRounds: 2, window: nil, weekdays: []))
+        let unlimited = ActionInstance(name: "随手记", config: .checkIn(targetRounds: nil, window: nil, weekdays: []))
+        let plan = Plan(name: "混合", actions: [finite, unlimited])
+        // 只打满有限、无限没打 → partial
+        let onlyFinite = (1...2).map { record(plan: plan, action: finite, sequence: $0) }
+        XCTAssertEqual(ExecutionRecord.dayCompletion(from: onlyFinite), .partial)
+        // 各打一次（有限未达上限）→ partial
+        let eachOnce = [record(plan: plan, action: finite, sequence: 1),
+                        record(plan: plan, action: unlimited, sequence: 1)]
+        XCTAssertEqual(ExecutionRecord.dayCompletion(from: eachOnce), .partial)
+        // 有限打满 2 次 + 无限打 1 次 → full
+        let done = (1...2).map { record(plan: plan, action: finite, sequence: $0) }
+            + [record(plan: plan, action: unlimited, sequence: 1)]
+        XCTAssertEqual(ExecutionRecord.dayCompletion(from: done), .full)
+    }
+
     func testSnapshotSurvivesDatabaseRoundTrip() async throws {
         let store = try makeStore()
         let plan = makePlan()

@@ -15,8 +15,12 @@ public final class AppContainer: Sendable {
     public let registry: ActionExecutorRegistry
     public let reminderExecutor: ReminderExecutor
     public let reminderCoordinator: ReminderCoordinator
+    /// 提醒刷新的唯一入口：所有会改变 pending 的写操作都经它按当前启用方案重排。
+    public let refreshReminders: RefreshRemindersUseCase
 
     public let triggerPlan: TriggerPlanUseCase
+    /// 单动作打卡：只给指定 actionID 记一次，与 triggerPlan 共用执行器与防连点口径。
+    public let recordAction: RecordActionUseCase
     public let managePlan: ManagePlanUseCase
     public let clearRecords: ClearRecordsUseCase
     public let clearEverything: ClearEverythingUseCase
@@ -47,6 +51,13 @@ public final class AppContainer: Sendable {
             scheduleActions: [reminder]
         )
         self.reminderCoordinator = coordinator
+        let refreshReminders = RefreshRemindersUseCase(
+            planRepo: planRepo,
+            activeStore: activeStore,
+            coordinator: coordinator,
+            clock: clock
+        )
+        self.refreshReminders = refreshReminders
 
         self.triggerPlan = TriggerPlanUseCase(
             planRepo: planRepo,
@@ -56,18 +67,27 @@ public final class AppContainer: Sendable {
             registry: registry,
             clock: clock
         )
+        // 与全局触发共用 registry / clock / 防连点间隔，口径一致。
+        self.recordAction = RecordActionUseCase(
+            planRepo: planRepo,
+            activeStore: activeStore,
+            runtimeRepo: runtimeRepo,
+            recordRepo: recordRepo,
+            registry: registry,
+            clock: clock,
+            minimumInterval: triggerPlan.minimumInterval
+        )
         self.managePlan = ManagePlanUseCase(
             planRepo: planRepo,
             activeStore: activeStore,
-            coordinator: coordinator,
-            clock: clock
+            refreshReminders: refreshReminders
         )
         self.clearRecords = ClearRecordsUseCase(
             planRepo: planRepo,
             activeStore: activeStore,
             runtimeRepo: runtimeRepo,
             recordRepo: recordRepo,
-            coordinator: coordinator,
+            refreshReminders: refreshReminders,
             clock: clock
         )
         self.clearEverything = ClearEverythingUseCase(
@@ -75,9 +95,7 @@ public final class AppContainer: Sendable {
             recordRepo: recordRepo,
             feelingRepo: feelingRepo,
             planRepo: planRepo,
-            activeStore: activeStore,
-            coordinator: coordinator,
-            clock: clock
+            refreshReminders: refreshReminders
         )
     }
 

@@ -11,14 +11,5 @@ struct IDidShortcutsProvider: AppShortcutsProvider {
             shortTitle: "Done",
             systemImageName: "checkmark.circle.fill"
         )
-        AppShortcut(
-            intent: ClearScenarioIntent(),
-            phrases: [
-                "Clear records in \(.applicationName)",
-                "Clear current scenario in \(.applicationName)"
-            ],
-            shortTitle: "Clear Current Records",
-            systemImageName: "xmark.circle"
-        )
     }
 }
