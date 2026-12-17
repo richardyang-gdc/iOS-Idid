@@ -60,6 +60,9 @@
 		BB0000000000000000001094 /* DoneIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001034 /* DoneIntent.swift */; };
 		BB00000000000000000010A1 /* LiveActivityAssets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010A1 /* LiveActivityAssets.xcassets */; };
 		BB00000000000000000010A2 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010A2 /* SettingsView.swift */; };
+		BB00000000000000000010B0 /* RefreshRemindersUseCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010B0 /* RefreshRemindersUseCase.swift */; };
+		BB00000000000000000010B1 /* QuickGuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010B1 /* QuickGuideView.swift */; };
+		BB00000000000000000010B2 /* InterfaceGuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010B2 /* InterfaceGuideView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -139,6 +142,9 @@
 		AA0000000000000000001049 /* FeelingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeelingTests.swift; sourceTree = "<group>"; };
 		AA0000000000000000001050 /* Color+Hex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Color+Hex.swift"; sourceTree = "<group>"; };
 		AA0000000000000000001051 /* FeelingEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeelingEditorView.swift; sourceTree = "<group>"; };
+		AA00000000000000000010B0 /* RefreshRemindersUseCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RefreshRemindersUseCase.swift; sourceTree = "<group>"; };
+		AA00000000000000000010B1 /* QuickGuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickGuideView.swift; sourceTree = "<group>"; };
+		AA00000000000000000010B2 /* InterfaceGuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InterfaceGuideView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -252,6 +258,7 @@
 				AA0000000000000000001028,
 				AA0000000000000000001029,
 				AA000000000000000000102A,
+				AA00000000000000000010B0, /* RefreshRemindersUseCase.swift */
 				AA0000000000000000001011,
 			);
 			path = UseCases;
@@ -315,6 +322,8 @@
 				AA000000000000000000103E,
 				AA0000000000000000001050, /* Color+Hex.swift */
 				AA0000000000000000001051, /* FeelingEditorView.swift */
+				AA00000000000000000010B1, /* QuickGuideView.swift */
+				AA00000000000000000010B2, /* InterfaceGuideView.swift */
 			);
 			path = Plan;
 			sourceTree = "<group>";
@@ -577,6 +586,9 @@
 				BB000000000000000000106D /* RoundRecordAttributes.swift in Sources */,
 				BB000000000000000000106E /* FeedbackTextFormatter.swift in Sources */,
 				BB00000000000000000010A2 /* SettingsView.swift in Sources */,
+				BB00000000000000000010B0 /* RefreshRemindersUseCase.swift in Sources */,
+				BB00000000000000000010B1 /* QuickGuideView.swift in Sources */,
+				BB00000000000000000010B2 /* InterfaceGuideView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -113,6 +113,29 @@ public actor GRDBStore: ExecutionRecordRepository, FeelingRepository {
                 table.add(column: "plan_snapshot", .text)
             }
         }
+        // v3：动作级「当下感受」表。与 daily_feelings 平行、不改动旧表，零迁移风险。
+        // 联合主键 = 某天 + 某计划 + 某动作，一天一动作一份；保留快照名与双时间戳供影片生成取数。
+        migrator.registerMigration("v3_actionFeelings") { db in
+            try db.create(table: "action_feelings", ifNotExists: true) { table in
+                table.column("day_key", .text).notNull()
+                table.column("plan_id", .text).notNull()
+                table.column("action_id", .text).notNull()
+                table.column("plan_name", .text).notNull().defaults(to: "")
+                table.column("action_name", .text).notNull().defaults(to: "")
+                table.column("mood_value", .double).notNull()
+                table.column("text", .text).notNull().defaults(to: "")
+                table.column("created_at", .text).notNull()
+                table.column("updated_at", .text).notNull()
+                table.primaryKey(["day_key", "plan_id", "action_id"])
+            }
+            // 影片生成按「计划+动作」跨天聚合情绪曲线，联合索引覆盖取数路径。
+            try db.create(
+                index: "idx_action_feelings_plan_action",
+                on: "action_feelings",
+                columns: ["plan_id", "action_id"],
+                ifNotExists: true
+            )
+        }
         return migrator
     }()
 
@@ -266,6 +289,78 @@ public actor GRDBStore: ExecutionRecordRepository, FeelingRepository {
         postChange()
     }
 
+    // MARK: - FeelingRepository：动作感受
+
+    public func actionFeeling(dayKey: String, planID: String, actionID: String) async throws -> ActionFeeling? {
+        try await dbQueue.read { db in
+            guard let row = try DBActionFeeling.fetchOne(
+                db,
+                sql: """
+                SELECT * FROM action_feelings
+                WHERE day_key = ? AND plan_id = ? AND action_id = ?
+                """,
+                arguments: [dayKey, planID, actionID]
+            ) else { return nil }
+            return row.toDomain()
+        }
+    }
+
+    public func actionFeelingKeys(on dayKey: String) async throws -> Set<String> {
+        try await dbQueue.read { db in
+            // 复用 DBActionFeeling 解码，避免 Row 下标类型转换的版本差异。
+            let rows = try DBActionFeeling.fetchAll(
+                db,
+                sql: "SELECT * FROM action_feelings WHERE day_key = ?",
+                arguments: [dayKey]
+            )
+            return Set(rows.map { "\($0.planID)|\($0.actionID)" })
+        }
+    }
+
+    public func saveActionFeeling(_ feeling: ActionFeeling) async throws {
+        // arguments 在闭包内构造：ActionFeeling 是 Sendable，避免非 Sendable 数组被 @Sendable 闭包捕获。
+        try await dbQueue.write { db in
+            let arguments: [DatabaseValueConvertible?] = [
+                feeling.dayKey,
+                feeling.planID,
+                feeling.actionID,
+                feeling.planName,
+                feeling.actionName,
+                feeling.moodValue,
+                feeling.text,
+                GRDBStore.encodeDate(feeling.createdAt),
+                GRDBStore.encodeDate(feeling.updatedAt),
+            ]
+            try db.execute(
+                sql: """
+                INSERT OR REPLACE INTO action_feelings
+                    (day_key, plan_id, action_id, plan_name, action_name,
+                     mood_value, text, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                arguments: StatementArguments(arguments)
+            )
+        }
+        postChange()
+    }
+
+    public func deleteActionFeeling(dayKey: String, planID: String, actionID: String) async throws {
+        try await dbQueue.write { db in
+            try db.execute(
+                sql: "DELETE FROM action_feelings WHERE day_key = ? AND plan_id = ? AND action_id = ?",
+                arguments: [dayKey, planID, actionID]
+            )
+        }
+        postChange()
+    }
+
+    public func clearAllActionFeelings() async throws {
+        try await dbQueue.write { db in
+            try db.execute(sql: "DELETE FROM action_feelings")
+        }
+        postChange()
+    }
+
     // MARK: - 私有：写记录与编解码
 
     private static func insert(_ record: ExecutionRecord, into db: Database) throws {
@@ -381,6 +476,44 @@ private struct DBDailyFeeling: FetchableRecord, Decodable {
             dayKey: dayKey,
             moodValue: moodValue,
             text: text,
+            updatedAt: GRDBStore.decodeDate(updatedAt)
+        )
+    }
+}
+
+private struct DBActionFeeling: FetchableRecord, Decodable {
+    let dayKey: String
+    let planID: String
+    let actionID: String
+    let planName: String
+    let actionName: String
+    let moodValue: Double
+    let text: String
+    let createdAt: String
+    let updatedAt: String
+
+    enum CodingKeys: String, CodingKey {
+        case dayKey = "day_key"
+        case planID = "plan_id"
+        case actionID = "action_id"
+        case planName = "plan_name"
+        case actionName = "action_name"
+        case moodValue = "mood_value"
+        case text
+        case createdAt = "created_at"
+        case updatedAt = "updated_at"
+    }
+
+    func toDomain() -> ActionFeeling {
+        ActionFeeling(
+            dayKey: dayKey,
+            planID: planID,
+            actionID: actionID,
+            planName: planName,
+            actionName: actionName,
+            moodValue: moodValue,
+            text: text,
+            createdAt: GRDBStore.decodeDate(createdAt),
             updatedAt: GRDBStore.decodeDate(updatedAt)
         )
     }

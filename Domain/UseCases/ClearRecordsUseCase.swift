@@ -1,13 +1,13 @@
 import Foundation
 
-/// 清空当天执行记录，并把所有动作运行态归零，随后补齐提醒排程。
+/// 清空当天执行记录，并把当前启用方案所有动作运行态归零，随后经统一入口补齐提醒排程。
 /// 跨方案清空：运行态按 actionID 存储，清空全部即可让所有动作从 0 重新开始。
 public struct ClearRecordsUseCase: Sendable {
     private let runtimeRepo: any ActionRuntimeRepository
     private let recordRepo: any ExecutionRecordRepository
     private let planRepo: any PlanRepository
     private let activeStore: any ActivePlanStore
-    private let coordinator: ReminderCoordinator
+    private let refreshReminders: RefreshRemindersUseCase
     private let clock: any ClockProviding
 
     public init(
@@ -15,14 +15,14 @@ public struct ClearRecordsUseCase: Sendable {
         activeStore: any ActivePlanStore,
         runtimeRepo: any ActionRuntimeRepository,
         recordRepo: any ExecutionRecordRepository,
-        coordinator: ReminderCoordinator,
+        refreshReminders: RefreshRemindersUseCase,
         clock: any ClockProviding = SystemClock()
     ) {
         self.planRepo = planRepo
         self.activeStore = activeStore
         self.runtimeRepo = runtimeRepo
         self.recordRepo = recordRepo
-        self.coordinator = coordinator
+        self.refreshReminders = refreshReminders
         self.clock = clock
     }
 
@@ -41,9 +41,7 @@ public struct ClearRecordsUseCase: Sendable {
         }
         try await recordRepo.clear(dayKey: context.dayKey)
 
-        if let plan = activePlan {
-            try await coordinator.rescheduleAll(plan: plan, context: context)
-        }
+        try await refreshReminders.execute()
         return context.dayKey
     }
 }

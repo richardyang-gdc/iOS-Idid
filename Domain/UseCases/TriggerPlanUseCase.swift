@@ -105,3 +105,116 @@ public struct TriggerPlanUseCase: Sendable {
         return .recorded(plan: plan, feedbacks: feedbacks, event: event)
     }
 }
+
+/// 单动作精确记录的结果。
+public enum RecordActionOutcome: Sendable {
+    /// 成功给指定动作落盘一条记录。
+    case recorded(plan: Plan, feedback: ActionFeedback, event: ActionsExecuted)
+    /// 不满足放行条件，附原因供界面给轻提示。
+    case rejected(RejectionReason)
+    /// 静默忽略：防连点命中，或动作不存在/不可触发。
+    case ignored
+
+    public enum RejectionReason: Sendable {
+        /// 有限动作已达上限（已完成）。
+        case alreadyDone
+        /// 不在星期/时间窗口的有效时段内。
+        case outsideWindow
+    }
+}
+
+/// 单动作打卡：只给指定的 actionID 记一次，不做轮循。
+/// 放行条件与灵动岛打卡按钮、TriggerPlanUseCase 完全一致——
+/// 星期 + 有效时段 + 上限；无限动作在有效时段内可反复记。
+/// 防连点也与全局触发同口径（看当天最近一条记录）。
+public struct RecordActionUseCase: Sendable {
+    private let planRepo: any PlanRepository
+    private let activeStore: any ActivePlanStore
+    private let runtimeRepo: any ActionRuntimeRepository
+    private let recordRepo: any ExecutionRecordRepository
+    private let registry: ActionExecutorRegistry
+    private let clock: any ClockProviding
+    /// 与 TriggerPlanUseCase 统一：一次手势连发的最小间隔。
+    public let minimumInterval: TimeInterval
+
+    public init(
+        planRepo: any PlanRepository,
+        activeStore: any ActivePlanStore,
+        runtimeRepo: any ActionRuntimeRepository,
+        recordRepo: any ExecutionRecordRepository,
+        registry: ActionExecutorRegistry,
+        clock: any ClockProviding = SystemClock(),
+        minimumInterval: TimeInterval = 10
+    ) {
+        self.planRepo = planRepo
+        self.activeStore = activeStore
+        self.runtimeRepo = runtimeRepo
+        self.recordRepo = recordRepo
+        self.registry = registry
+        self.clock = clock
+        self.minimumInterval = minimumInterval
+    }
+
+    @discardableResult
+    public func execute(actionID: String) async throws -> RecordActionOutcome {
+        let context = TriggerContext(now: clock.now, calendar: clock.calendar)
+
+        // 只在当前启用方案里找该动作，避免跨方案误记。
+        let plans = try await planRepo.loadAll()
+        let activeID = try await activeStore.loadID()
+        guard let plan = plans.first(where: { $0.id == activeID }) ?? plans.first,
+              let action = plan.actions.first(where: {
+                  $0.id == actionID && $0.isEnabled && $0.config.channel == .trigger
+              })
+        else { return .ignored }
+
+        // 全局防连点：与 TriggerPlanUseCase 同口径，看当天最近一条记录。
+        let todayRecords = try await recordRepo.records(on: context.dayKey)
+        if let last = todayRecords.last?.timestamp,
+           context.now.timeIntervalSince(last) < minimumInterval {
+            return .ignored
+        }
+
+        var runtime = try await runtimeRepo.load(actionID: action.id)
+        if runtime.dayKey != context.dayKey {
+            runtime = ActionRuntime(actionID: action.id, dayKey: context.dayKey, counter: 0)
+        }
+
+        guard let executor = registry.executor(for: action.config.kind) else { return .ignored }
+
+        // canExecute 只由「星期/时段/上限」三者决定。不满足时按原因拆分：
+        // 上限耗尽 → 已完成；排除上限后即为星期/时段问题 → 不在有效时段。
+        if !executor.canExecute(action.config, runtime: runtime, context: context) {
+            if action.config.isExhausted(counter: runtime.counter) {
+                return .rejected(.alreadyDone)
+            }
+            return .rejected(.outsideWindow)
+        }
+
+        var feedback = executor.execute(action.config, runtime: &runtime, context: context)
+        feedback = ActionFeedback(
+            actionID: action.id,
+            actionName: action.name,
+            kind: feedback.kind,
+            detail: feedback.detail
+        )
+        try await runtimeRepo.save(runtime)
+
+        let record = ExecutionRecord(
+            planID: plan.id,
+            planName: plan.name,
+            actionID: action.id,
+            actionName: action.name,
+            kind: action.config.kind,
+            timestamp: context.now,
+            dayKey: context.dayKey,
+            delta: action.config.kind == .counter ? action.config.step : nil,
+            sequence: action.config.kind == .checkIn ? runtime.counter : nil,
+            note: action.note,
+            planSnapshot: PlanSnapshot(plan: plan, at: context.now)
+        )
+        try await recordRepo.append([record])
+        let event = ActionsExecuted(records: [record], dayKey: context.dayKey)
+        return .recorded(plan: plan, feedback: feedback, event: event)
+    }
+}

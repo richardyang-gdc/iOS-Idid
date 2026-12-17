@@ -21,7 +21,10 @@ struct CalendarView: View {
     @State private var existingPlanIDs: Set<String> = []
     /// 所选日期的当日感受（一天最多一份）。
     @State private var feeling: DailyFeeling?
-    @State private var showFeelingEditor = false
+    /// 所选日期里已记过感受的动作键（"planID|actionID"），驱动历史动作行图标空心/实心。
+    @State private var recordedFeelingKeys: Set<String> = []
+    /// 感受编辑页呈现目标：nil=不呈现。当日入口用 .day，历史动作行用 .action。
+    @State private var feelingTarget: FeelingEditorTarget?
     /// 右上角「清空足印」确认弹窗。
     @State private var showClearConfirmation = false
 
@@ -122,19 +125,16 @@ struct CalendarView: View {
             ) {
                 Task { await clearAll() }
             }
-            // 情绪页 push：从「记录当下感受」入口进入。
-            .navigationDestination(isPresented: $showFeelingEditor) {
-                FeelingEditorView(
-                    container: container,
-                    dayKey: selectedDate.dayKey(calendar: .current),
-                    existing: feeling
-                )
+            // 感受编辑页 push：底部「当日感受」入口与历史动作行「当下感受」入口共用。
+            .navigationDestination(item: $feelingTarget) { target in
+                FeelingEditorView(container: container, target: target)
             }
-            // 保存或清除感受后，feelingRepo 会发 .planDidChange：刷新摘要，并重算日历状态点
-            // （感受色点随编辑后的 moodValue 变化）。
+            // 保存或清除感受后，feelingRepo 会发 .planDidChange：刷新摘要、重算日历状态点
+            // （感受色点随编辑后的 moodValue 变化），并刷新动作感受键（图标空心/实心同步）。
             .onReceive(NotificationCenter.default.publisher(for: .planDidChange)) { _ in
                 Task {
                     await reloadFeeling()
+                    await reloadActionFeelingKeys()
                     await reloadStates()
                 }
             }
@@ -469,7 +469,15 @@ struct CalendarView: View {
         ForEach(planGroups) { group in
             Section {
                 ForEach(group.actions) { action in
-                    actionRow(action, isDeleted: group.isDeleted)
+                    actionRow(
+                        action,
+                        planID: group.id,
+                        planName: group.name,
+                        isDeleted: group.isDeleted,
+                        hasFeeling: recordedFeelingKeys.contains(
+                            ActionFeelingKey.make(planID: group.id, actionID: action.id)
+                        )
+                    )
                 }
             } header: {
                 HStack(spacing: 6) {
@@ -487,14 +495,21 @@ struct CalendarView: View {
     }
 
     /// 每条记录压成「第几次/打卡时间」，多条用逗号分隔；直接在足印页呈现有价值的时点。
-    private func actionRow(_ action: ActionGroup, isDeleted: Bool) -> some View {
+    /// 最右加感受图标：记录该历史动作那一天的「当下感受」，按 planID+actionID+dayKey 定位。
+    private func actionRow(
+        _ action: ActionGroup,
+        planID: String,
+        planName: String,
+        isDeleted: Bool,
+        hasFeeling: Bool
+    ) -> some View {
         let summary = action.records.enumerated().compactMap { index, record -> String? in
             let text = recordSummary(record, index: index)
             return text.isEmpty ? nil : text
         }
         .joined(separator: ", ")
 
-        return HStack {
+        return HStack(spacing: 6) {
             Image("DoneCheckmark")
                 .renderingMode(.template)
                 .resizable()
@@ -509,9 +524,25 @@ struct CalendarView: View {
                         .foregroundStyle(.secondary)
                 }
             }
+            .accessibilityLabel(Text("\(action.name), \(summary)\(isDeleted ? ", " + String(localized: "Deleted plan") : "")"))
             Spacer(minLength: 0)
+            // 该历史动作那天的当下感受：40pt 热区，空心/实心按是否已记录，与文字区拉开间距。
+            Button {
+                feelingTarget = .action(
+                    dayKey: selectedDate.dayKey(calendar: .current),
+                    planID: planID,
+                    actionID: action.id,
+                    planName: planName,
+                    actionName: action.name
+                )
+            } label: {
+                ActionFeelingIcon(hasFeeling: hasFeeling)
+                    .frame(width: 40, height: 40)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(String(localized: "Record how you feel now")))
         }
-        .accessibilityLabel(Text("\(action.name), \(summary)\(isDeleted ? ", " + String(localized: "Deleted plan") : "")"))
     }
 
     /// 单条记录的小字：打卡=「第N次/HH:mm」（N 取当日轮次，缺失则用组内序号）；
@@ -549,12 +580,13 @@ struct CalendarView: View {
         }
     }
 
-    /// 通栏系统默认按钮，点开 push 情绪页；颜色由系统按主题渲染，不写死。
+    /// 通栏系统默认按钮，点开 push 当日感受页；颜色由系统按主题渲染，不写死。
+    /// 文案明确为「当日感受」，与动作行的「当下感受」区分。
     private var recordFeelingButton: some View {
         Button {
-            showFeelingEditor = true
+            feelingTarget = .day(dayKey: selectedDate.dayKey(calendar: .current))
         } label: {
-            let key = feeling == nil ? "Record how you feel now" : "Edit how you feel"
+            let key = feeling == nil ? "Record today's feeling" : "Edit today's feeling"
             Text(LocalizedStringKey(key))
                 .frame(maxWidth: .infinity, alignment: .center)
         }
@@ -608,7 +640,7 @@ struct CalendarView: View {
     /// 清空足印：整体重置后清掉本地选中态，再重新加载日历与详情。
     private func clearAll() async {
         try? await container.clearEverything.execute()
-        showFeelingEditor = false
+        feelingTarget = nil
         feeling = nil
         await reloadStates()
         await reloadRecords()
@@ -620,10 +652,17 @@ struct CalendarView: View {
         records = (try? await dayRecords) ?? []
         existingPlanIDs = Set((try? await plans)?.map(\.id) ?? [])
         await reloadFeeling()
+        await reloadActionFeelingKeys()
     }
 
     private func reloadFeeling() async {
         feeling = try? await container.feelingRepo.feeling(on: selectedDate.dayKey(calendar: .current))
+    }
+
+    private func reloadActionFeelingKeys() async {
+        recordedFeelingKeys = (try? await container.feelingRepo.actionFeelingKeys(
+            on: selectedDate.dayKey(calendar: .current)
+        )) ?? []
     }
 
     // MARK: - 辅助

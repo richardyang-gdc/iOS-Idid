@@ -90,10 +90,12 @@ struct RoundRecordLiveActivity: Widget {
         if customActive && !parts.trailing.isEmpty {
             customTextLine(parts.trailing, font: .caption.weight(.semibold))
         } else if !customActive {
-            if context.state.completed {
+            // 与展开态共用「当前计划全部完成」口径（expandedAllDone 按当前计划配置实时算）。
+            // 不用 completed——它依赖历史记录快照，新增动作后快照未变会误判为已完成。
+            if context.state.expandedAllDone {
                 checkIcon
             } else if context.state.showProgress {
-                Text(context.state.progressLine)
+                Text(String(localized: "In progress"))
                     .font(.caption2)
                     .lineLimit(1)
             }
@@ -199,6 +201,12 @@ private struct SummaryBlock: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                Text(state.expandedStatsLine)
+                    .font(.caption.weight(.semibold))
+                    .lineLimit(1)
+                StatusIcon(isAllDone: state.expandedAllDone)
+            }
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(state.recordCountLine)
                     .font(.caption)
@@ -211,12 +219,6 @@ private struct SummaryBlock: View {
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
-            }
-            HStack(spacing: 6) {
-                Text(state.expandedStatsLine)
-                    .font(.caption.weight(.semibold))
-                    .lineLimit(1)
-                StatusIcon(isAllDone: state.expandedAllDone)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

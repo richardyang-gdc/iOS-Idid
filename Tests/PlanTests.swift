@@ -200,9 +200,12 @@ final class PlanTests: XCTestCase {
         let store = InMemoryPlanStore()
         let scheduler = RecordingScheduler()
         let coordinator = ReminderCoordinator(scheduling: scheduler, recordRepo: store, scheduleActions: [ReminderExecutor()])
-        let manage = ManagePlanUseCase(
+        let refresh = RefreshRemindersUseCase(
             planRepo: store, activeStore: store,
             coordinator: coordinator, clock: FixedClock(now: date(9, 0))
+        )
+        let manage = ManagePlanUseCase(
+            planRepo: store, activeStore: store, refreshReminders: refresh
         )
         let plan = Plan(name: "Old name", reminderText: nil)
         try await store.upsert(plan)
@@ -221,9 +224,12 @@ final class PlanTests: XCTestCase {
         let store = InMemoryPlanStore()
         let scheduler = RecordingScheduler()
         let coordinator = ReminderCoordinator(scheduling: scheduler, recordRepo: store, scheduleActions: [ReminderExecutor()])
-        let manage = ManagePlanUseCase(
+        let refresh = RefreshRemindersUseCase(
             planRepo: store, activeStore: store,
             coordinator: coordinator, clock: FixedClock(now: date(9, 0))
+        )
+        let manage = ManagePlanUseCase(
+            planRepo: store, activeStore: store, refreshReminders: refresh
         )
         let trigger = ActionInstance(name: "A", config: .checkIn(targetRounds: 1, window: nil, weekdays: []))
         let reminder = ActionInstance(name: "R", config: .reminder(targetActionID: trigger.id, leadMinutes: 15, sound: nil))
@@ -396,5 +402,118 @@ final class PlanTests: XCTestCase {
         let action = try JSONDecoder().decode(ActionInstance.self, from: json)
         XCTAssertNil(action.reminderTiming)
         XCTAssertEqual(action.resolvedReminderTiming, .beforeEnd)
+    }
+
+    // MARK: - 提醒作用域（只对当前启用方案有效）
+
+    private func makeReminderPlan(window: TimeWindow?) -> (plan: Plan, reminderID: String) {
+        let trigger = ActionInstance(
+            name: "A", config: .checkIn(targetRounds: 1, window: window, weekdays: [])
+        )
+        let reminder = ActionInstance(
+            name: "R", config: .reminder(targetActionID: trigger.id, leadMinutes: 15, sound: nil)
+        )
+        return (Plan(name: "P", actions: [trigger, reminder]), reminder.id)
+    }
+
+    private func reminderCount(_ scheduler: RecordingScheduler, for reminderID: String) async -> Int {
+        let prefix = "\(ReminderCoordinator.reminderIDPrefix)\(reminderID)."
+        let ids = await scheduler.pendingIdentifiers()
+        return ids.filter { $0.hasPrefix(prefix) }.count
+    }
+
+    // 根因 2：保存非启用方案不得把它自己的提醒排进 pending（真相源是启用方案）。
+    func testSavingInactivePlanDoesNotPolluteActiveReminders() async throws {
+        let scheduler = RecordingScheduler()
+        let store = InMemoryPlanStore()
+        let coordinator = ReminderCoordinator(
+            scheduling: scheduler, recordRepo: store, scheduleActions: [ReminderExecutor()]
+        )
+        let refresh = RefreshRemindersUseCase(
+            planRepo: store, activeStore: store,
+            coordinator: coordinator, clock: FixedClock(now: date(9, 0))
+        )
+        let manage = ManagePlanUseCase(
+            planRepo: store, activeStore: store, refreshReminders: refresh
+        )
+        let window = TimeWindow(startHour: 18, startMinute: 0, endHour: 20, endMinute: 0)!
+        let active = makeReminderPlan(window: window)
+        let inactive = makeReminderPlan(window: window)
+        try await store.upsert(active.plan)
+        try await store.upsert(inactive.plan)
+        try await store.saveID(active.plan.id)
+
+        try await refresh.execute()
+        let activeBefore = await reminderCount(scheduler, for: active.reminderID)
+        let inactiveBefore = await reminderCount(scheduler, for: inactive.reminderID)
+        XCTAssertGreaterThan(activeBefore, 0)
+        XCTAssertEqual(inactiveBefore, 0)
+
+        // 编辑并保存「未启用」的方案：pending 不应出现它的提醒，当前方案提醒仍在。
+        var edited = inactive.plan
+        edited.name = "Edited inactive"
+        try await manage.save(edited)
+
+        let inactiveAfter = await reminderCount(scheduler, for: inactive.reminderID)
+        let activeAfter = await reminderCount(scheduler, for: active.reminderID)
+        XCTAssertEqual(inactiveAfter, 0, "保存非启用方案污染了当前 pending")
+        XCTAssertGreaterThan(activeAfter, 0, "当前启用方案的提醒应保留")
+    }
+
+    // 根因 1：切到没有提醒的方案时，旧 pending 必须被清掉（清理在 guard 之前）。
+    func testSwitchToPlanWithoutRemindersClearsStalePending() async throws {
+        let scheduler = RecordingScheduler()
+        let store = InMemoryPlanStore()
+        let coordinator = ReminderCoordinator(
+            scheduling: scheduler, recordRepo: store, scheduleActions: [ReminderExecutor()]
+        )
+        let refresh = RefreshRemindersUseCase(
+            planRepo: store, activeStore: store,
+            coordinator: coordinator, clock: FixedClock(now: date(9, 0))
+        )
+        let manage = ManagePlanUseCase(
+            planRepo: store, activeStore: store, refreshReminders: refresh
+        )
+        let window = TimeWindow(startHour: 18, startMinute: 0, endHour: 20, endMinute: 0)!
+        let withReminder = makeReminderPlan(window: window)
+        let withoutReminder = Plan(
+            name: "Without",
+            actions: [ActionInstance(name: "B", config: .checkIn(targetRounds: 1, window: nil, weekdays: []))]
+        )
+        try await store.upsert(withReminder.plan)
+        try await store.upsert(withoutReminder)
+        try await store.saveID(withReminder.plan.id)
+
+        try await refresh.execute()
+        let withReminderCount = await reminderCount(scheduler, for: withReminder.reminderID)
+        XCTAssertGreaterThan(withReminderCount, 0)
+
+        try await manage.activate(id: withoutReminder.id)
+        let remaining = await scheduler.pendingIdentifiers().filter {
+            $0.hasPrefix(ReminderCoordinator.reminderIDPrefix)
+        }
+        XCTAssertTrue(remaining.isEmpty, "切到无提醒方案后旧 pending 应被清空")
+    }
+
+    // 根因 1 边界：没有任何启用方案时，重排也要清掉全部旧提醒 pending。
+    func testRescheduleWithNoPlanClearsAllReminderPending() async throws {
+        let scheduler = RecordingScheduler()
+        let store = InMemoryPlanStore()
+        let coordinator = ReminderCoordinator(
+            scheduling: scheduler, recordRepo: store, scheduleActions: [ReminderExecutor()]
+        )
+        let context = TriggerContext(
+            now: date(9, 0), calendar: FixedClock(now: date(9, 0)).calendar
+        )
+        try await scheduler.schedule(NotificationRequest(
+            identifier: "\(ReminderCoordinator.reminderIDPrefix)old.2026-12-07",
+            title: "t", body: "b", fireDate: date(9, 0)
+        ))
+        let before = await scheduler.pendingIdentifiers()
+        XCTAssertEqual(before.count, 1)
+
+        try await coordinator.rescheduleAll(plan: nil, context: context)
+        let after = await scheduler.pendingIdentifiers()
+        XCTAssertTrue(after.isEmpty, "没有启用方案时应清空全部旧提醒 pending")
     }
 }

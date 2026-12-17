@@ -8,7 +8,7 @@ public struct ReminderExecutor: ScheduleAction, Sendable {
     /// 确定性通知 ID：排程和取消算出同一个 ID 才能命中。
     /// 带提醒自身 ID，同一被监视动作挂多个提醒时互不覆盖。
     public static func identifier(reminderID: String, dayKey: String) -> String {
-        "idid.reminder.\(reminderID).\(dayKey)"
+        "\(ReminderCoordinator.reminderIDPrefix)\(reminderID).\(dayKey)"
     }
 
     public init() {}

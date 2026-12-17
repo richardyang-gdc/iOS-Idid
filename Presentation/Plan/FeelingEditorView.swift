@@ -1,36 +1,92 @@
 import SwiftUI
 import RyUI
 
-/// 当日「当下感受」编辑页。以 push 方式从历史页进入。
+/// 感受编辑页的呈现目标。两种 target 共用同一套 UI，只在读写与标题上分流：
+/// - `.day`：当日整体感受，daily_feelings 表，一天一份。
+/// - `.action`：某动作在某天的当下感受，action_feelings 表，一天一动作一份，
+///   带计划/动作快照名与连续情绪值，为后续影片生成留数据。
+enum FeelingEditorTarget: Sendable, Identifiable, Hashable {
+    case day(dayKey: String)
+    case action(
+        dayKey: String,
+        planID: String,
+        actionID: String,
+        planName: String,
+        actionName: String
+    )
+
+    /// 供 navigationDestination(item:) 区分目标：同一天里「当日感受」与各动作互不冲突。
+    var id: String {
+        switch self {
+        case .day(let dayKey): return "day-\(dayKey)"
+        case .action(let dayKey, let planID, let actionID, _, _):
+            return "action-\(dayKey)-\(planID)-\(actionID)"
+        }
+    }
+}
+
+/// 动作感受的联合键（与 action_feelings 表口径一致）：供列表一次性判断空心/实心图标。
+enum ActionFeelingKey {
+    static func make(planID: String, actionID: String) -> String {
+        "\(planID)|\(actionID)"
+    }
+}
+
+/// 动作行的「当下感受」入口图标：未记录=线条，已记录=填充，统一 .secondary 灰色。
+/// 与动作编辑页提醒语图标（bubble / bubble.fill + .secondary）同一套系统写法。
+struct ActionFeelingIcon: View {
+    let hasFeeling: Bool
+
+    var body: some View {
+        Image(systemName: hasFeeling ? "heart.text.square.fill" : "heart.text.square")
+            .foregroundStyle(.secondary)
+    }
+}
+
+/// 「当下感受 / 当日感受」编辑页。以 push 方式从计划页动作行或足印页进入。
 /// - 顶部圆形：圆心实色 + 向外光晕，颜色随情绪值连续渐变（已授权自绘）。
 /// - 圆形下方情绪词：按五档跳变，跟随 `.primary`。
 /// - 系统 Slider：浅灰轨道 + 系统默认滑块，不随情绪变色、不吸附五档。
 /// - 文本可换行；右上角打勾保存，系统返回 / 左缘右划均不保存。
 struct FeelingEditorView: View {
     private let container: AppContainer
-    private let dayKey: String
+    private let target: FeelingEditorTarget
     @Environment(\.dismiss) private var dismiss
 
-    @State private var moodValue: Double
-    @State private var text: String
+    @State private var moodValue = 0.5
+    @State private var text = ""
+    /// 首次创建时间：编辑已存在的记录时保留，不因覆盖而重置。
+    @State private var createdAt = Date()
     @State private var isLoading = true
+    @State private var hadFeeling = false
 
-    private let initialHadFeeling: Bool
-
-    init(container: AppContainer, dayKey: String, existing: DailyFeeling?) {
+    init(container: AppContainer, target: FeelingEditorTarget) {
         self.container = container
-        self.dayKey = dayKey
-        self._moodValue = State(initialValue: existing?.moodValue ?? 0.5)
-        self._text = State(initialValue: DailyFeeling.truncatedText(existing?.text ?? ""))
-        self.initialHadFeeling = existing != nil
+        self.target = target
     }
 
     /// 粘贴进来的内容在这一层统一截断到上限，输入时计数也会同步更新。
+    /// 两种感受共用同一个字符上限，统一走 DailyFeeling 的截断口径。
     private var textBinding: Binding<String> {
         Binding(
             get: { text },
             set: { text = DailyFeeling.truncatedText($0) }
         )
+    }
+
+    /// 当日感受与动作当下感受用不同标题，用户可明确区分当前在记哪一种。
+    private var titleKey: String {
+        switch target {
+        case .day: return "How you feel today"
+        case .action: return "How you feel"
+        }
+    }
+
+    private var clearConfirmTitleKey: String {
+        switch target {
+        case .day: return "Clear today's feeling"
+        case .action: return "Clear current feeling"
+        }
     }
 
     var body: some View {
@@ -62,11 +118,11 @@ struct FeelingEditorView: View {
                 }
             }
 
-            if initialHadFeeling {
+            if hadFeeling {
                 Section {
                     // 第二种确认：系统 Menu 气泡，锚定本行弹出，点气泡外即取消。
                     ConfirmMenu(
-                        confirmTitle: "Clear current feeling"
+                        confirmTitle: LocalizedStringKey(clearConfirmTitleKey)
                     ) {
                         Task { await clearFeeling() }
                     } label: {
@@ -77,7 +133,7 @@ struct FeelingEditorView: View {
                 }
             }
         }
-        .navigationTitle(String(localized: "How you feel"))
+        .navigationTitle(LocalizedStringKey(titleKey))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             // 与其它页一致：系统对勾按钮，图标颜色由系统按主题渲染，不写死颜色。
@@ -95,7 +151,10 @@ struct FeelingEditorView: View {
             }
         }
         .opacity(isLoading ? 0 : 1)
-        .task { isLoading = false }
+        .task {
+            await load()
+            isLoading = false
+        }
     }
 
     // MARK: - 圆形 + 光晕（自绘，已授权）
@@ -150,16 +209,59 @@ struct FeelingEditorView: View {
         .padding(.horizontal, 8)
     }
 
-    // MARK: - 动作
+    // MARK: - 数据
+
+    /// 按 target 读取已有感受；两种表互不干扰。
+    private func load() async {
+        switch target {
+        case .day(let dayKey):
+            if let existing = try? await container.feelingRepo.feeling(on: dayKey) {
+                moodValue = existing.moodValue
+                text = existing.text
+                hadFeeling = true
+            }
+        case .action(let dayKey, let planID, let actionID, _, _):
+            if let existing = try? await container.feelingRepo.actionFeeling(
+                dayKey: dayKey, planID: planID, actionID: actionID
+            ) {
+                moodValue = existing.moodValue
+                text = existing.text
+                createdAt = existing.createdAt
+                hadFeeling = true
+            }
+        }
+    }
 
     private func save() async {
-        let feeling = DailyFeeling(dayKey: dayKey, moodValue: moodValue, text: text)
-        try? await container.feelingRepo.save(feeling)
+        switch target {
+        case .day(let dayKey):
+            let feeling = DailyFeeling(dayKey: dayKey, moodValue: moodValue, text: text)
+            try? await container.feelingRepo.save(feeling)
+        case .action(let dayKey, let planID, let actionID, let planName, let actionName):
+            let feeling = ActionFeeling(
+                dayKey: dayKey,
+                planID: planID,
+                actionID: actionID,
+                planName: planName,
+                actionName: actionName,
+                moodValue: moodValue,
+                text: text,
+                createdAt: createdAt
+            )
+            try? await container.feelingRepo.saveActionFeeling(feeling)
+        }
         dismiss()
     }
 
     private func clearFeeling() async {
-        try? await container.feelingRepo.delete(dayKey: dayKey)
+        switch target {
+        case .day(let dayKey):
+            try? await container.feelingRepo.delete(dayKey: dayKey)
+        case .action(let dayKey, let planID, let actionID, _, _):
+            try? await container.feelingRepo.deleteActionFeeling(
+                dayKey: dayKey, planID: planID, actionID: actionID
+            )
+        }
         dismiss()
     }
 }

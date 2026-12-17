@@ -34,16 +34,22 @@ public final class PlanViewModel: ObservableObject {
         public let totalCount: Int?
         public let unlimitedRecorded: Int
         public let allComplete: Bool
+        /// 当天已记过感受的动作键（"planID|actionID"），驱动动作行感受图标空心/实心。
+        public let recordedFeelingKeys: Set<String>
 
         public static let empty = Snapshot(
             plan: nil, allPlans: [], actions: [], todayRecords: [],
-            doneCount: 0, totalCount: nil, unlimitedRecorded: 0, allComplete: false
+            doneCount: 0, totalCount: nil, unlimitedRecorded: 0, allComplete: false,
+            recordedFeelingKeys: []
         )
     }
 
     @Published public private(set) var snapshot: Snapshot = .empty
     @Published public private(set) var toast: String?
     @Published public private(set) var isBusy = false
+
+    /// 轻提示自动消失的定时任务；每次弹新提示先取消旧的，避免旧任务误清新提示。
+    private var toastDismissTask: Task<Void, Never>?
 
     private let container: AppContainer
     private let clock: any ClockProviding
@@ -61,7 +67,10 @@ public final class PlanViewModel: ObservableObject {
             let activeID = try await container.activeStore.loadID()
             let plan = plans.first(where: { $0.id == activeID }) ?? plans.first
             let context = TriggerContext(now: clock.now, calendar: clock.calendar)
-            let records = try await container.recordRepo.records(on: context.dayKey)
+            async let dayRecords = container.recordRepo.records(on: context.dayKey)
+            async let feelingKeys = container.feelingRepo.actionFeelingKeys(on: context.dayKey)
+            let records = try await dayRecords
+            let recordedFeelingKeys = try await feelingKeys
 
             let counters = ExecutionRecord.counters(from: records)
             // 一次分组同时取当天首末打卡时刻，避免为两个字段各遍历一遍。
@@ -116,12 +125,13 @@ public final class PlanViewModel: ObservableObject {
                 // 与日历共用快照判定；只看当前激活计划，避免多方案互相拉低。
                 allComplete: activePlanCompletion(
                     planID: plan?.id, records: records
-                )
+                ),
+                recordedFeelingKeys: recordedFeelingKeys
             )
             // 灵动岛常驻卡跟随当前计划与当天进度；开关关闭时控制器会直接收卡。
             await PlanLiveActivityController.refreshFromCurrentState()
         } catch {
-            toast = error.localizedDescription
+            showToast(error.localizedDescription)
         }
     }
 
@@ -148,13 +158,48 @@ public final class PlanViewModel: ObservableObject {
                 // 先刷新快照，灵动岛副行读到的是本轮落盘后的真实进度。
                 await reload()
                 await announce(plan: plan, feedbacks: feedbacks)
-                toast = nil
             case .ignored:
                 // App 内按钮被刻意按下却不满足条件：只给一次轻触感，不显示笼统文字提示。
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
             }
         } catch {
-            toast = error.localizedDescription
+            showToast(error.localizedDescription)
+        }
+    }
+
+    /// 单动作打卡：只给指定动作记一次，不轮循其它动作。
+    /// 成功提示「已记录」，已完成/不在有效时段分别给 toast，防连点则静默。
+    public func recordAction(id actionID: String) async {
+        guard !isBusy else { return }
+        isBusy = true
+        defer { isBusy = false }
+        do {
+            let outcome = try await container.recordAction.execute(actionID: actionID)
+            switch outcome {
+            case .recorded(let plan, let feedback, let event):
+                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                await container.reminderCoordinator.handle(event, plan: plan)
+                // 先刷新快照再推灵动岛，副行读到的是本轮落盘后的真实进度。
+                await reload()
+                await announce(plan: plan, feedbacks: [feedback])
+                showToast(NSLocalizedString("Recorded", comment: "单动作打卡成功提示"))
+            case .rejected(let reason):
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                switch reason {
+                case .alreadyDone:
+                    showToast(NSLocalizedString("Completed", comment: "单动作打卡：已完成"))
+                case .outsideWindow:
+                    showToast(NSLocalizedString(
+                        "Not within the valid time window",
+                        comment: "单动作打卡：不在有效时段"
+                    ))
+                }
+            case .ignored:
+                // 防连点或动作失效：与全局触发一致，只给轻触觉、不显示文字。
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            }
+        } catch {
+            showToast(error.localizedDescription)
         }
     }
 
@@ -188,7 +233,7 @@ public final class PlanViewModel: ObservableObject {
             try await container.managePlan.activate(id: id)
             await reload()
         } catch {
-            toast = error.localizedDescription
+            showToast(error.localizedDescription)
         }
     }
 
@@ -200,12 +245,26 @@ public final class PlanViewModel: ObservableObject {
         defer { isBusy = false }
         do {
             try await container.clearRecords.execute()
-            // 清空成功后不再弹「已清空今日记录」提示；顺手清掉可能残留的旧 toast。
-            // 失败仍走下方 error 提示。
-            toast = nil
             await reload()
         } catch {
-            toast = error.localizedDescription
+            showToast(error.localizedDescription)
+        }
+    }
+
+    // MARK: - 轻提示
+
+    /// 统一 toast 入口：弹文案后 2 秒自动消失。
+    /// 每次调用先取消上一次的清除任务——否则连续弹两次时，旧任务会在第一个 2 秒到点后
+    /// 把第二条提示提前擦掉（原代码每条提示永不消失，不存在这个竞态，封装后必须处理）。
+    public func showToast(_ message: String) {
+        toastDismissTask?.cancel()
+        toast = message
+        toastDismissTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            // 双重校验：任务没被取消，且要清的还是自己弹的那条，避免误清新提示。
+            guard !Task.isCancelled, let self = self, self.toast == message else { return }
+            self.toast = nil
+            self.toastDismissTask = nil
         }
     }
 

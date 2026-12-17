@@ -35,12 +35,8 @@ struct PlanMainView: View {
     /// 主页动作编辑的单一导航状态源：只存 id（ActionInstance 非 Hashable），
     /// 配合 navigationDestination(item:) 消除手势返回时的重复转场。
     @State private var editingActionID: String?
-    /// 设置说明展开态：默认收起，点 ⓘ 标题行展开详细方法。
-    @State private var isSetupGuideExpanded = false
-    /// 详情文字透明度：收起时先淡出到 0，再移除文字向上收起。
-    @State private var guideContentOpacity: Double = 1
-    /// 编排两段式收起的延迟任务；再次点击时取消，避免竞态。
-    @State private var guideAnimationTask: Task<Void, Never>?
+    /// 动作「当下感受」编辑页的呈现目标：nil=不呈现。带齐联合键与快照名。
+    @State private var feelingTarget: FeelingEditorTarget?
 
     private let container: AppContainer
 
@@ -63,6 +59,11 @@ struct PlanMainView: View {
                     Section {
                         emptyCard
                     }
+                }
+                // 快速指南：页面最下方独立区块，单一 ⓘ 标题默认收起，
+                // 内含两个可独立折叠的说明。无方案时也可见。
+                Section {
+                    QuickGuideView()
                 }
             }
             // 系统原生 tab 自动管理底部安全区，无需手动留出悬浮 tab 空间。
@@ -107,7 +108,38 @@ struct PlanMainView: View {
                     }
                 }
             }
+            // 动作当下感受编辑页：push 进入，离开页后感受保存/清除走 FeelingRepository。
+            .navigationDestination(item: $feelingTarget) { target in
+                FeelingEditorView(container: container, target: target)
+            }
         }
+        // 屏幕居中轻提示（HUD）：盖在导航栈之上，显示/消失由 ViewModel.toast 驱动。
+        .overlay(alignment: .center) {
+            toastHUD
+        }
+    }
+
+    // MARK: - 居中轻提示 HUD
+
+    /// 系统玻璃胶囊 + 淡入淡出，2 秒自动消失由 ViewModel.showToast 统一计时。
+    /// allowsHitTesting(false) 保证不挡底层按钮；文字跟随主题，不自绘颜色/描边/阴影。
+    @ViewBuilder
+    private var toastHUD: some View {
+        // 常驻 ZStack 承载动画：toast 出现/消失只在此容器内走淡入淡出，
+        // 不会把同时刷新的列表布局（snapshot）卷进同一个动画事务。
+        ZStack {
+            if let toast = viewModel.toast {
+                Text(toast)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.primary)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .glassEffect(.regular, in: Capsule())
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.2), value: viewModel.toast)
+        .allowsHitTesting(false)
     }
 
     // MARK: - 工具栏：标题菜单靠左切换方案 + 新建按钮靠右
@@ -181,7 +213,15 @@ struct PlanMainView: View {
             if !viewModel.snapshot.actions.isEmpty {
                 Divider()
                 ForEach(viewModel.snapshot.actions) { action in
-                    actionRow(action)
+                    let planID = viewModel.snapshot.plan?.id ?? ""
+                    actionRow(
+                        action,
+                        planID: planID,
+                        planName: viewModel.snapshot.plan?.name ?? "",
+                        hasFeeling: viewModel.snapshot.recordedFeelingKeys.contains(
+                            ActionFeelingKey.make(planID: planID, actionID: action.id)
+                        )
+                    )
                 }
             } else {
                 Text(String(localized: "No recordable actions yet."))
@@ -191,73 +231,114 @@ struct PlanMainView: View {
         }
     }
 
-    private func actionRow(_ action: PlanViewModel.ActionProgress) -> some View {
-        // 整行一个 Button：点任意位置都进动作编辑，与计划设置页行为一致。
-        Button {
-            openAction(action.id)
-        } label: {
-            HStack {
-                // 完成标记放行首：固定 14pt 槽位，未完成也占位（仅隐藏对勾），
-                // 保证所有动作行的文字行首对齐。手绘对勾资源（无圆环），模板渲染为完成绿，
-                // 与足印详情页同款对勾一致；用系统语义色 .green 跟随深浅主题。
-                Image("DoneCheckmark")
-                    .renderingMode(.template)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 14, height: 14)
-                    .foregroundStyle(Color.green)
-                    .opacity(action.isDone ? 1 : 0)
-                    .accessibilityHidden(!action.isDone)
-                    .accessibilityLabel(Text(String(localized: "Completed")))
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(action.name)
-                        .font(.headline)
-                    HStack(spacing: 6) {
-                        if !action.note.isEmpty { Text(action.note) }
-                        Text(action.timeWindowText)
-                        // 挂了至少一个提醒就显示铃铛；继承小字行的 .secondary 灰，跟随主题。
-                        if action.hasReminder {
-                            Image(systemName: "bell")
-                                .accessibilityLabel(Text(String(localized: "Reminder")))
+    private func actionRow(
+        _ action: PlanViewModel.ActionProgress,
+        planID: String,
+        planName: String,
+        hasFeeling: Bool
+    ) -> some View {
+        // 三个并列 Button，刻意不嵌套：左侧点进动作编辑，右侧两个图标分别是
+        // 「记录当下感受」（进编辑页）与「手戳一次」（只记录这一行动作）。
+        // 嵌套 Button 会让内层点击手势被外层吞掉，所以拆成兄弟节点。
+        HStack(spacing: 6) {
+            // 左侧：进编辑（占满剩余宽度）。行为与计划设置页一致。
+            Button {
+                openAction(action.id)
+            } label: {
+                HStack {
+                    // 完成标记放行首：固定 14pt 槽位，未完成也占位（仅隐藏对勾），
+                    // 保证所有动作行的文字行首对齐。手绘对勾资源（无圆环），模板渲染为完成绿，
+                    // 与足印详情页同款对勾一致；用系统语义色 .green 跟随深浅主题。
+                    Image("DoneCheckmark")
+                        .renderingMode(.template)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 14, height: 14)
+                        .foregroundStyle(Color.green)
+                        .opacity(action.isDone ? 1 : 0)
+                        .accessibilityHidden(!action.isDone)
+                        .accessibilityLabel(Text(String(localized: "Completed")))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(action.name)
+                            .font(.headline)
+                        HStack(spacing: 6) {
+                            if !action.note.isEmpty { Text(action.note) }
+                            Text(action.timeWindowText)
+                            // 挂了至少一个提醒就显示铃铛；继承小字行的 .secondary 灰，跟随主题。
+                            if action.hasReminder {
+                                Image(systemName: "bell")
+                                    .accessibilityLabel(Text(String(localized: "Reminder")))
+                            }
+                        }
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                    }
+
+                    Spacer()
+
+                    HStack(spacing: 4) {
+                        if let total = action.total {
+                            Text("\(action.count)/\(total)")
+                                .font(.subheadline.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                        } else {
+                            Text(String(localized: "\(action.count) times"))
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        }
+
+                        // 计数后紧跟当天首末打卡时间（首/末），系统时间格式跟随地区设置。
+                        // 只有一次打卡时首末相同，收敛成一个时间，避免出现 08:30/08:30。
+                        if let first = action.firstRecordAt, let last = action.lastRecordAt,
+                           let timeText = FeedbackTextFormatter.recordTimeText(first: first, last: last) {
+                            Text("· \(timeText)")
+                                .font(.subheadline.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
                         }
                     }
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
                 }
-
-                Spacer()
-
-                HStack(spacing: 4) {
-                    if let total = action.total {
-                        Text("\(action.count)/\(total)")
-                            .font(.subheadline.monospacedDigit())
-                            .foregroundStyle(.secondary)
-                    } else {
-                        Text(String(localized: "\(action.count) times"))
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-
-                    // 计数后紧跟当天首末打卡时间（首/末），系统时间格式跟随地区设置。
-                    // 只有一次打卡时首末相同，收敛成一个时间，避免出现 08:30/08:30。
-                    if let first = action.firstRecordAt, let last = action.lastRecordAt,
-                       let timeText = FeedbackTextFormatter.recordTimeText(first: first, last: last) {
-                        Text("· \(timeText)")
-                            .font(.subheadline.monospacedDigit())
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                    }
-                }
+                // 动作名跟随主题（浅黑/深白），小字 .secondary、计数 .secondary、
+                // 对勾 .green 在内部各自覆盖。
+                .foregroundStyle(.primary)
+                .contentShape(Rectangle())
             }
-            // 动作名跟随主题（浅黑/深白），小字 .secondary、计数 .secondary、
-            // 对勾 .green 在内部各自覆盖。
-            .foregroundStyle(.primary)
-            .contentShape(Rectangle())
+            // .plain 去掉系统 List 按钮的蓝色 tint，让上面的语义色生效；
+            // 系统 List 行点击仍自带高亮反馈，不是自绘按压样式。
+            .buttonStyle(.plain)
+
+            // 右侧①：记录该动作的「当下感受」，push 进编辑页。
+            // 40pt 热区贴近系统 44pt 最小触控目标，与编辑区/手戳拉开间距，降低误点。
+            Button {
+                feelingTarget = .action(
+                    dayKey: Date().dayKey(calendar: .current),
+                    planID: planID,
+                    actionID: action.id,
+                    planName: planName,
+                    actionName: action.name
+                )
+            } label: {
+                ActionFeelingIcon(hasFeeling: hasFeeling)
+                    .frame(width: 40, height: 40)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(String(localized: "Record how you feel now")))
+
+            // 右侧②：手戳一次，只记录这一行动作。
+            Button {
+                Task { await viewModel.recordAction(id: action.id) }
+            } label: {
+                Image(systemName: "hand.tap.fill")
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .frame(width: 40, height: 40)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(String(localized: "Record once")))
         }
-        // .plain 去掉系统 List 按钮的蓝色 tint，让上面的语义色生效；
-        // 系统 List 行点击仍自带高亮反馈，不是自绘按压样式。
-        .buttonStyle(.plain)
     }
 
     // MARK: - 操作块
@@ -300,48 +381,6 @@ struct PlanMainView: View {
                 .frame(maxWidth: .infinity)
                 .accessibilityLabel(Text(String(localized: "Record this time")))
             }
-
-            if let toast = viewModel.toast {
-                Text(toast)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
-            // ⓘ 标题行：系统 Button 切换展开态，默认收起、无 DisclosureGroup 自带的 > 箭头。
-            // 与上方操作按钮拉开距离，避免误点。
-            // 关键：toggle 不包 withAnimation——否则整个 cell 的布局变化（含按钮位置）
-            // 都被卷进同一个动画事务，按钮会跟着抖。按钮只切状态，动画分别绑在文字的
-            // 透明度和常驻容器上，按钮不进事务、位置固定。
-            Button {
-                toggleSetupGuide()
-            } label: {
-                Label(
-                    String(localized: "Set up the iPhone side Action Button to record with screen off"),
-                    systemImage: "info.circle"
-                )
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-            }
-            .buttonStyle(.plain)
-            // 与上方按钮行拉开距离，防止误点（toast 行在时同样保持这个间距）。
-            .padding(.top, 10)
-
-            // 展开区：容器始终存在，收起动画分两拍——
-            // ① guideContentOpacity 先降到 0（文字淡出，高度不变，按钮不受影响）；
-            // ② 延迟后再移除 Text，容器随 .animation(value:) 向上收起（不能包 withAnimation，
-            //    否则连按钮的布局一起动画）。transition 只做位移，淡出由透明度那拍负责。
-            VStack(spacing: 0) {
-                if isSetupGuideExpanded {
-                    Text(String(localized: "How to set up silent recording:\n1. Open Settings > Action Button, swipe to Shortcut.\n2. Tap Choose a Shortcut, select IDid's Done shortcut.\n3. Then press and hold the Action Button to record one round."))
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                        .opacity(guideContentOpacity)
-                        // 淡入/淡出动画挂在已存在的常驻 Beta：收起时 opacity 降 0 有动画，
-                        // 展开时先置 0、插入后升 1，配合下方容器完成「下滑 + 淡入」。
-                        .animation(.easeInOut(duration: 0.18), value: guideContentOpacity)
-                        .transition(.move(edge: .top))
-                }
-            }
-            .animation(.easeInOut(duration: 0.22), value: isSetupGuideExpanded)
         }
     }
 
@@ -365,36 +404,6 @@ struct PlanMainView: View {
     }
 
     // MARK: - 辅助
-
-    /// 设置说明展开/收起。收起两段式：先淡出文字（高度不变），再向上收起。
-    private func toggleSetupGuide() {
-        // 连续点击时取消上一次尚未完成的收起编排，避免竞态。
-        guideAnimationTask?.cancel()
-        guideAnimationTask = nil
-
-        if isSetupGuideExpanded {
-            // 收起 ①：透明度降到 0，文字原地淡出；此时 Text 仍在、高度不变，按钮不受影响。
-            // 这里只改状态，动画由 Text 上的 .animation(value: guideContentOpacity) 驱动。
-            guideContentOpacity = 0
-            // 收起 ②：等淡出结束再移除 Text，触发容器向上收起。
-            // 同样只改状态——若用 withAnimation 包，会把 cell 布局连同按钮一起动画导致抖动，
-            // 交给容器的 .animation(value: isSetupGuideExpanded) 驱动即可。
-            guideAnimationTask = Task { @MainActor in
-                try? await Task.sleep(nanoseconds: 180_000_000)
-                guard !Task.isCancelled else { return }
-                isSetupGuideExpanded = false
-            }
-        } else {
-            // 展开：先以透明态插入，容器下滑展开后再淡入；淡入与收起共用 opacity 动画。
-            guideContentOpacity = 0
-            isSetupGuideExpanded = true
-            guideAnimationTask = Task { @MainActor in
-                try? await Task.sleep(nanoseconds: 60_000_000)
-                guard !Task.isCancelled else { return }
-                guideContentOpacity = 1
-            }
-        }
-    }
 
     private func openAction(_ id: String) {
         editingActionID = id

@@ -48,8 +48,9 @@ public enum FeedbackPayloadBuilder {
     }
 
     /// 展开态只显示今日任务统计：
-    /// - 还能打卡：有限任务未达标且在有效时段内，或存在有效的无限次数动作。
-    /// - 全部完成：所有任务已达标，且当前没有可继续的无限次数动作。
+    /// - 还能打卡（canCheckIn）：有限任务未达标且在有效时段内，或存在有效的无限次数动作。只控制打卡按钮。
+    /// - 全部完成（allDone）：所有任务已达标（有限到达上限、无限打 1 次即完成）。控制打勾/👍与「很棒」文案。
+    ///   两者独立：无限动作打 1 次即算完成，但仍可继续打卡。
     public static func expandedSummary(
         plan: Plan,
         records: [ExecutionRecord],
@@ -60,6 +61,8 @@ public enum FeedbackPayloadBuilder {
         let weekday = Weekday(calendar: context.calendar, date: context.now)
         var completedTasks = 0
         var canCheckIn = false
+        /// 存在处于有效时段内的不限次数动作：打卡按钮与不限次数提示共用这一次判断。
+        var hasAvailableUnlimited = false
 
         for action in triggers {
             let count = counters[action.id] ?? 0
@@ -74,12 +77,15 @@ public enum FeedbackPayloadBuilder {
                 if count >= 1 { completedTasks += 1 }
                 if isAvailableNow(action, weekday: weekday, context: context) {
                     canCheckIn = true
+                    hasAvailableUnlimited = true
                 }
             }
         }
 
         let totalTasks = triggers.count
-        let allDone = totalTasks > 0 && completedTasks >= totalTasks && !canCheckIn
+        // 全部完成只看是否所有任务达标；无限动作打 1 次即达标。
+        // 不再用 !canCheckIn 否定完成态：能否继续打卡由 canCheckIn 独立控制，两者互不干扰。
+        let allDone = totalTasks > 0 && completedTasks >= totalTasks
         let statsLine: String
         if allDone {
             let format = NSLocalizedString(
@@ -105,9 +111,9 @@ public enum FeedbackPayloadBuilder {
             comment: "灵动岛：今日已记录次数"
         )
         let recordCountLine = String(format: countFormat, recordCount)
-        // 存在不限次数动作时，附一行小字提示仍可继续打卡。
-        let hasUnlimited = triggers.contains { $0.config.displayTotal == nil }
-        let unlimitedHint = hasUnlimited
+        // 存在处于有效时段内的不限次数动作时，附一行小字提示仍可继续打卡。
+        // 与打卡按钮共用同一次有效时段判断：不在有效时段内则不显示。
+        let unlimitedHint = hasAvailableUnlimited
             ? NSLocalizedString(
                 "Unlimited tasks can keep checking in",
                 bundle: .main,
