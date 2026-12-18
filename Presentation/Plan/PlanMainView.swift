@@ -37,6 +37,10 @@ struct PlanMainView: View {
     @State private var editingActionID: String?
     /// 动作「当下感受」编辑页的呈现目标：nil=不呈现。带齐联合键与快照名。
     @State private var feelingTarget: FeelingEditorTarget?
+    /// 长按已完成动作手戳：待确认清除的动作（确认弹窗前暂存 id 与名称）。
+    @State private var pendingClearActionID: String?
+    @State private var pendingClearActionName = ""
+    @State private var showClearActionConfirm = false
 
     private let container: AppContainer
 
@@ -117,6 +121,37 @@ struct PlanMainView: View {
         .overlay(alignment: .center) {
             toastHUD
         }
+        // 长按已完成动作手戳：与足印页清空确认同一套系统确认弹窗（取消左、清除右）。
+        .confirmAlert(
+            "Clear action check-in record",
+            isPresented: $showClearActionConfirm,
+            message: clearActionConfirmMessage,
+            confirmTitle: "Clear record"
+        ) {
+            guard let actionID = pendingClearActionID else { return }
+            pendingClearActionID = nil
+            Task { await viewModel.clearActionRecords(id: actionID) }
+        }
+    }
+
+    /// 确认正文：清除「动作名称」的当日打卡记录？（动作名用直角括号，与感受页副标题一致）。
+    private var clearActionConfirmMessage: LocalizedStringKey {
+        let format = NSLocalizedString(
+            "Clear today's check-in record for %@?",
+            comment: "清除动作当日打卡记录确认正文"
+        )
+        return LocalizedStringKey(String(format: format, pendingClearActionName))
+    }
+
+    /// 长按手戳：未完成 → 强制标记完成；已完成 → 弹确认清除该动作当日打卡记录。
+    private func handleStampLongPress(_ action: PlanViewModel.ActionProgress) {
+        if action.isDone {
+            pendingClearActionID = action.id
+            pendingClearActionName = action.name
+            showClearActionConfirm = true
+        } else {
+            Task { await viewModel.forceRecordAction(id: action.id) }
+        }
     }
 
     // MARK: - 居中轻提示 HUD
@@ -190,25 +225,51 @@ struct PlanMainView: View {
 
     private var planInfoBlock: some View {
         VStack(alignment: .leading, spacing: 8) {
-            // 计划名可点，进入「计划设置」草稿编辑（编辑当前计划）。
-            Button {
-                editorTarget = .edit(planID: viewModel.snapshot.plan?.id)
-            } label: {
-                HStack(spacing: 4) {
-                    Text(viewModel.snapshot.plan?.name ?? "")
-                        .font(.title3.weight(.semibold))
-                    Spacer()
+            // 计划名可点，进入「计划设置」草稿编辑（编辑当前计划）；
+            // 右侧「当日感受」图标与下方动作行的感受图标同一竖列：
+            // 行结构与动作行一致（左按钮 + 40pt 图标 + 40pt 占位 + 6pt 间距），
+            // 占位对应动作行最右的手戳图标宽度。
+            HStack(spacing: 6) {
+                Button {
+                    editorTarget = .edit(planID: viewModel.snapshot.plan?.id)
+                } label: {
+                    HStack(spacing: 4) {
+                        Text(viewModel.snapshot.plan?.name ?? "")
+                            .font(.title3.weight(.semibold))
+                        Spacer()
+                    }
+                    // 显式语义色覆盖系统 Button 的蓝色 tint：大字跟随主题（浅黑/深白），
+                    // 小字 .secondary 在内部覆盖为灰。不写死颜色。
+                    .foregroundStyle(.primary)
+                    .contentShape(Rectangle())
                 }
-                // 显式语义色覆盖系统 Button 的蓝色 tint：大字跟随主题（浅黑/深白），
-                // 小字 .secondary 在内部覆盖为灰。不写死颜色。
-                .foregroundStyle(.primary)
-                .contentShape(Rectangle())
+                .accessibilityLabel(Text(viewModel.snapshot.plan?.name ?? ""))
+                .accessibilityHint(Text(String(localized: "Plan settings")))
+                // .plain 去掉系统 List 按钮的蓝色 tint，让上面的语义色生效；
+                // 系统 List 行点击仍自带高亮反馈，不是自绘按压样式。
+                .buttonStyle(.plain)
+
+                // 当日感受入口：与足印页当日感受同源，已记录实心、未记录空心。
+                Button {
+                    feelingTarget = .day(
+                        dayKey: Date().dayKey(calendar: .current),
+                        planName: viewModel.snapshot.plan?.name ?? ""
+                    )
+                } label: {
+                    ActionFeelingIcon(hasFeeling: viewModel.snapshot.hasDayFeeling)
+                        .frame(width: 40, height: 40)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(String(localized: viewModel.snapshot.hasDayFeeling
+                    ? "Edit today's feeling"
+                    : "Record today's feeling")))
+
+                // 占位：与动作行最右侧手戳图标等宽，使感受图标纵向落在同一列。
+                Color.clear
+                    .frame(width: 40, height: 40)
+                    .accessibilityHidden(true)
             }
-            .accessibilityLabel(Text(viewModel.snapshot.plan?.name ?? ""))
-            .accessibilityHint(Text(String(localized: "Plan settings")))
-            // .plain 去掉系统 List 按钮的蓝色 tint，让上面的语义色生效；
-            // 系统 List 行点击仍自带高亮反馈，不是自绘按压样式。
-            .buttonStyle(.plain)
 
             if !viewModel.snapshot.actions.isEmpty {
                 Divider()
@@ -326,18 +387,12 @@ struct PlanMainView: View {
             .buttonStyle(.plain)
             .accessibilityLabel(Text(String(localized: "Record how you feel now")))
 
-            // 右侧②：手戳一次，只记录这一行动作。
-            Button {
-                Task { await viewModel.recordAction(id: action.id) }
-            } label: {
-                Image(systemName: "hand.tap.fill")
-                    .font(.body)
-                    .foregroundStyle(.secondary)
-                    .frame(width: 40, height: 40)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text(String(localized: "Record once")))
+            // 右侧②：点一下正常记录一次（受有效时段/星期限制）；
+            // 长按：未完成时强制标记为已完成（跳过有效时段限制）；已完成时弹确认清除当日打卡记录。
+            TapOnceIconButton(
+                onTap: { Task { await viewModel.recordAction(id: action.id) } },
+                onLongPress: { handleStampLongPress(action) }
+            )
         }
     }
 
@@ -416,5 +471,38 @@ struct PlanMainView: View {
         let updated = draft.commit(fallbackName: plan.name)
         try? await container.managePlan.save(updated)
         await viewModel.reload()
+    }
+}
+
+/// 动作行手戳图标：单击正常记录一次，长按强制标记为已完成（补打卡，不受有效时段限制）。
+/// 用互斥手势（长按优先）替代 Button，避免长按松手时同时触发单击导致重复记录。
+private struct TapOnceIconButton: View {
+    let onTap: () -> Void
+    let onLongPress: () -> Void
+
+    var body: some View {
+        Image(systemName: "hand.tap.fill")
+            .font(.body)
+            .foregroundStyle(.secondary)
+            .frame(width: 40, height: 40)
+            .contentShape(Rectangle())
+            .gesture(
+                LongPressGesture(minimumDuration: 0.5)
+                    .exclusively(before: TapGesture())
+                    .onEnded { value in
+                        switch value {
+                        case .first:
+                            onLongPress()
+                        case .second:
+                            onTap()
+                        }
+                    }
+            )
+            .accessibilityElement()
+            .accessibilityLabel(Text(String(localized: "Record once")))
+            .accessibilityHint(Text(String(localized: "Long press to mark as completed")))
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { onTap() }
+            .accessibilityAction(named: Text(String(localized: "Mark as completed"))) { onLongPress() }
     }
 }

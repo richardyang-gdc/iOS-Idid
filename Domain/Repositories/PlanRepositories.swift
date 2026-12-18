@@ -27,6 +27,8 @@ public protocol ExecutionRecordRepository: Sendable {
     /// 全量记录，供协调器统计「哪些动作哪天已完成」。
     func allRecords() async throws -> [ExecutionRecord]
     func clear(dayKey: String) async throws
+    /// 只清某动作某一天的执行记录（长按已完成动作确认后调用），不影响同天其他动作。
+    func clear(dayKey: String, actionID: String) async throws
     /// 清空全部执行记录（「清空足印」，开发阶段测试用）。
     func clearAllRecords() async throws
 }

@@ -27,7 +27,11 @@ struct PlanEditorView: View {
     private let needsOwnNavigationStack: Bool
 
     @State private var draft: PlanDraft?
+    /// 进入页面时的草稿快照，仅用于判断是否有未保存修改（返回时是否需要确认）。
+    @State private var initialDraft: PlanDraft?
     @State private var originalName = ""
+    /// 返回 / 关闭时若存在未保存修改，先弹确认是否放弃。
+    @State private var showDiscardAlert = false
     /// 新建 / 编辑动作共用的单一导航状态源，配合一条 navigationDestination(item:)。
     @State private var actionRoute: ActionEditorRoute?
     @State private var pendingDeleteID: String?
@@ -49,7 +53,9 @@ struct PlanEditorView: View {
         // 否则 push「添加动作」再 pop 回来时若 .task 重跑，会用空草稿覆盖用户已输入的名字。
         if isNew {
             _originalName = State(initialValue: String(localized: "New plan"))
-            _draft = State(initialValue: PlanDraft(plan: Plan(name: "")))
+            let emptyDraft = PlanDraft(plan: Plan(name: ""))
+            _draft = State(initialValue: emptyDraft)
+            _initialDraft = State(initialValue: emptyDraft)
         }
     }
 
@@ -124,7 +130,7 @@ struct PlanEditorView: View {
                 // 图标颜色跟随主题。不加 .plain、不用 circle.fill。
                 ToolbarItem(placement: .cancellationAction) {
                     Button {
-                        dismiss()
+                        requestClose()
                     } label: {
                         Image(systemName: "xmark")
                     }
@@ -156,6 +162,13 @@ struct PlanEditorView: View {
                 }
             }
         }
+        .discardChangesGuard(
+            hasChanges: hasUnsavedChanges,
+            isPresented: $showDiscardAlert,
+            isPush: !needsOwnNavigationStack
+        ) {
+            dismiss()
+        }
         .confirmAlert(
             "Delete plan",
             isPresented: Binding(
@@ -186,7 +199,9 @@ struct PlanEditorView: View {
         if isNew {
             // 新建：空计划草稿，保存时回退名用「新建计划」。
             originalName = String(localized: "New plan")
-            draft = PlanDraft(plan: Plan(name: ""))
+            let emptyDraft = PlanDraft(plan: Plan(name: ""))
+            draft = emptyDraft
+            initialDraft = emptyDraft
             return
         }
         let plans = (try? await container.planRepo.loadAll()) ?? []
@@ -199,7 +214,32 @@ struct PlanEditorView: View {
         }
         if let plan = target {
             originalName = plan.name
-            draft = PlanDraft(plan: plan)
+            let loaded = PlanDraft(plan: plan)
+            draft = loaded
+            initialDraft = loaded
+        }
+    }
+
+    /// 是否有尚未保存的修改：与进入页面时的草稿快照逐项比较。
+    /// 方案级提醒文本按落盘口径归一化（nil 与空串/纯空白等价），避免输入后清空仍误判为有修改。
+    private var hasUnsavedChanges: Bool {
+        guard let draft, let initialDraft else { return false }
+        return draft.name != initialDraft.name
+            || Self.normalizedReminderText(draft.reminderText) != Self.normalizedReminderText(initialDraft.reminderText)
+            || draft.actions != initialDraft.actions
+    }
+
+    private static func normalizedReminderText(_ text: String?) -> String {
+        (text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// 关闭入口（sheet 的 X）：有修改先确认，无修改直接离开。
+    /// push 场景由 discardChangesGuard 接管系统返回按钮与左缘右滑。
+    private func requestClose() {
+        if hasUnsavedChanges {
+            showDiscardAlert = true
+        } else {
+            dismiss()
         }
     }
 

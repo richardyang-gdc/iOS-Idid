@@ -227,6 +227,17 @@ public actor GRDBStore: ExecutionRecordRepository, FeelingRepository {
         postChange()
     }
 
+    public func clear(dayKey: String, actionID: String) async throws {
+        try await dbQueue.write { db in
+            // 只删该动作当天的执行记录，不动同天其他动作与感受。
+            try db.execute(
+                sql: "DELETE FROM execution_records WHERE day_key = ? AND action_id = ?",
+                arguments: [dayKey, actionID]
+            )
+        }
+        postChange()
+    }
+
     public func clearAllRecords() async throws {
         try await dbQueue.write { db in
             try db.execute(sql: "DELETE FROM execution_records")

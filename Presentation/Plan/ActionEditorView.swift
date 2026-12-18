@@ -24,6 +24,9 @@ struct ActionEditorView: View {
     @State private var weekdays: Set<Weekday>
     @State private var isEnabled: Bool
     @State private var reminders: [ReminderDraft]
+    /// 进入页面时的表单快照：返回 / 关闭时与当前值比较，判断是否需要提示放弃修改。
+    @State private var initialSnapshot: ActionEditorSnapshot
+    @State private var showDiscardAlert = false
     /// 点提醒行进入二级页编辑自定义文本（文本保留，但不占主行空间）。
     @State private var editingTextID: String?
     /// 是否需要自带 NavigationStack。push 呈现时外层已有导航栈，传 false；
@@ -56,23 +59,20 @@ struct ActionEditorView: View {
             defaultConfig = .checkIn(targetRounds: 1, window: nil, weekdays: [])
         }
         let resolved = action ?? ActionInstance(name: "", config: defaultConfig)
-        _name = State(initialValue: resolved.name)
-        _note = State(initialValue: resolved.note)
-        _selectedKind = State(initialValue: resolved.config.kind == .reminder ? kind : resolved.config.kind)
-        _roundsText = State(initialValue: Self.totalText(resolved.config))
-        _stepText = State(initialValue: {
+        let initialKind: ActionKind = resolved.config.kind == .reminder ? kind : resolved.config.kind
+        let initialRoundText = Self.totalText(resolved.config)
+        let initialStepText: String = {
             if case .counter(let step, _, _, _) = resolved.config { return String(step) }
             return "1"
-        }())
-        _windowEnabled = State(initialValue: resolved.config.window != nil)
-        _startMinutes = State(initialValue: resolved.config.window?.startMinutes ?? 7 * 60 + 30)
-        _endMinutes = State(initialValue: resolved.config.window?.endMinutes ?? 8 * 60 + 30)
-        _weekdays = State(initialValue: resolved.config.weekdays)
-        _isEnabled = State(initialValue: resolved.isEnabled)
+        }()
+        let initialWindowEnabled = resolved.config.window != nil
+        let initialStart = resolved.config.window?.startMinutes ?? 7 * 60 + 30
+        let initialEnd = resolved.config.window?.endMinutes ?? 8 * 60 + 30
+        let initialReminders: [ReminderDraft]
 
         // 编辑动作时，加载挂在该动作下的提醒；新建则为空。
         if let action {
-            let drafts = plan.actions.compactMap { other -> ReminderDraft? in
+            initialReminders = plan.actions.compactMap { other -> ReminderDraft? in
                 guard case .reminder(let target, let lead, _) = other.config,
                       target == action.id else { return nil }
                 return ReminderDraft(
@@ -82,10 +82,34 @@ struct ActionEditorView: View {
                     text: other.reminderText ?? ""
                 )
             }
-            _reminders = State(initialValue: drafts)
         } else {
-            _reminders = State(initialValue: [])
+            initialReminders = []
         }
+
+        _name = State(initialValue: resolved.name)
+        _note = State(initialValue: resolved.note)
+        _selectedKind = State(initialValue: initialKind)
+        _roundsText = State(initialValue: initialRoundText)
+        _stepText = State(initialValue: initialStepText)
+        _windowEnabled = State(initialValue: initialWindowEnabled)
+        _startMinutes = State(initialValue: initialStart)
+        _endMinutes = State(initialValue: initialEnd)
+        _weekdays = State(initialValue: resolved.config.weekdays)
+        _isEnabled = State(initialValue: resolved.isEnabled)
+        _reminders = State(initialValue: initialReminders)
+        _initialSnapshot = State(initialValue: ActionEditorSnapshot(
+            name: resolved.name,
+            note: resolved.note,
+            kind: initialKind,
+            roundsText: initialRoundText,
+            stepText: initialStepText,
+            windowEnabled: initialWindowEnabled,
+            startMinutes: initialStart,
+            endMinutes: initialEnd,
+            weekdays: resolved.config.weekdays,
+            isEnabled: resolved.isEnabled,
+            reminders: initialReminders
+        ))
     }
 
     var body: some View {
@@ -143,7 +167,7 @@ struct ActionEditorView: View {
                 // 图标颜色跟随主题。不加 .plain、不用 circle.fill。
                 ToolbarItem(placement: .cancellationAction) {
                     Button {
-                        dismiss()
+                        requestClose()
                     } label: {
                         Image(systemName: "xmark")
                     }
@@ -163,6 +187,40 @@ struct ActionEditorView: View {
         // 点提醒行的文本图标进入二级页编辑自定义文本。
         .navigationDestination(item: $editingTextID) { id in
             reminderTextEditor(id)
+        }
+        .discardChangesGuard(
+            hasChanges: hasUnsavedChanges,
+            isPresented: $showDiscardAlert,
+            isPush: !needsOwnNavigationStack
+        ) {
+            dismiss()
+        }
+    }
+
+    /// 是否存在尚未保存的修改：与进入页面时的快照逐项比较。
+    private var hasUnsavedChanges: Bool {
+        ActionEditorSnapshot(
+            name: name,
+            note: note,
+            kind: selectedKind,
+            roundsText: roundsText,
+            stepText: stepText,
+            windowEnabled: windowEnabled,
+            startMinutes: startMinutes,
+            endMinutes: endMinutes,
+            weekdays: weekdays,
+            isEnabled: isEnabled,
+            reminders: reminders
+        ) != initialSnapshot
+    }
+
+    /// 关闭入口（sheet 的 X）：有修改先确认，无修改直接离开。
+    /// push 场景由 discardChangesGuard 接管系统返回按钮与左缘右滑。
+    private func requestClose() {
+        if hasUnsavedChanges {
+            showDiscardAlert = true
+        } else {
+            dismiss()
         }
     }
 
@@ -502,9 +560,26 @@ struct ActionEditorView: View {
     }
 }
 
+// MARK: - 编辑态快照
+
+/// 动作编辑表单的完整可比较快照，仅供离开时判断是否有修改。
+private struct ActionEditorSnapshot: Equatable {
+    var name: String
+    var note: String
+    var kind: ActionKind
+    var roundsText: String
+    var stepText: String
+    var windowEnabled: Bool
+    var startMinutes: Int
+    var endMinutes: Int
+    var weekdays: Set<Weekday>
+    var isEnabled: Bool
+    var reminders: [ReminderDraft]
+}
+
 // MARK: - 提醒编辑草稿
 
-private struct ReminderDraft: Identifiable {
+private struct ReminderDraft: Identifiable, Equatable {
     let id: String
     var timing: ReminderTiming
     var leadMinutes: Int

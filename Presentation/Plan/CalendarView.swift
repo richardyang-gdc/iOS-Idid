@@ -21,6 +21,8 @@ struct CalendarView: View {
     @State private var existingPlanIDs: Set<String> = []
     /// 所选日期的当日感受（一天最多一份）。
     @State private var feeling: DailyFeeling?
+    /// 当前启用方案名：当日感受页副标题展示用，与计划页口径一致（activeStore 指向的方案）。
+    @State private var activePlanName = ""
     /// 所选日期里已记过感受的动作键（"planID|actionID"），驱动历史动作行图标空心/实心。
     @State private var recordedFeelingKeys: Set<String> = []
     /// 感受编辑页呈现目标：nil=不呈现。当日入口用 .day，历史动作行用 .action。
@@ -114,6 +116,8 @@ struct CalendarView: View {
             }
             .task { await reloadStates() }
             .task { await reloadRecords() }
+            // 切回足印 tab 时刷新当前启用方案名：方案切换不发 .planDidChange，需在出现时重取。
+            .onAppear { Task { await reloadActivePlanName() } }
             .onChange(of: monthAnchor) { _, _ in Task { await reloadStates() } }
             .onChange(of: selectedDate) { _, _ in Task { await reloadRecords() } }
             // 清空足印：统一确认弹窗（系统原生 .alert），确认后整体重置并刷新当前选中日。
@@ -584,7 +588,10 @@ struct CalendarView: View {
     /// 文案明确为「当日感受」，与动作行的「当下感受」区分。
     private var recordFeelingButton: some View {
         Button {
-            feelingTarget = .day(dayKey: selectedDate.dayKey(calendar: .current))
+            feelingTarget = .day(
+                dayKey: selectedDate.dayKey(calendar: .current),
+                planName: activePlanName
+            )
         } label: {
             let key = feeling == nil ? "Record today's feeling" : "Edit today's feeling"
             Text(LocalizedStringKey(key))
@@ -650,9 +657,21 @@ struct CalendarView: View {
         async let dayRecords = container.recordRepo.records(on: selectedDate.dayKey(calendar: .current))
         async let plans = container.planRepo.loadAll()
         records = (try? await dayRecords) ?? []
-        existingPlanIDs = Set((try? await plans)?.map(\.id) ?? [])
+        let loadedPlans = (try? await plans) ?? []
+        existingPlanIDs = Set(loadedPlans.map(\.id))
+        await reloadActivePlanName(from: loadedPlans)
         await reloadFeeling()
         await reloadActionFeelingKeys()
+    }
+
+    /// 当前启用方案名：与计划页同一口径（activeStore 指向的方案，缺失时回退第一个）。
+    private func reloadActivePlanName(from loadedPlans: [Plan]? = nil) async {
+        var plans = loadedPlans ?? []
+        if loadedPlans == nil {
+            plans = (try? await container.planRepo.loadAll()) ?? []
+        }
+        let activeID = try? await container.activeStore.loadID()
+        activePlanName = (plans.first { $0.id == activeID } ?? plans.first)?.name ?? ""
     }
 
     private func reloadFeeling() async {

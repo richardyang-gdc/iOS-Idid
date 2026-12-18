@@ -215,7 +215,11 @@ struct InterfaceGuideView: View {
             legendRow(5, "Record count", "Recorded / target times, for example 3/3.")
             legendRow(6, "First and last time", "Today's first and last check-in time.")
             legendRow(7, "Feeling icon", "Tap to record how you feel about this action right now.")
-            legendRow(8, "Tap icon", "Tap once to record just this action one time.")
+            legendRow(
+                8,
+                "Tap icon",
+                "Tap once to record just this action one time. Long press to mark it completed even outside the valid time window; long press again when completed to clear today's check-in record."
+            )
             legendRow(9, "Action buttons", "Clear today's records / record this time.")
         }
     }

@@ -1,7 +1,7 @@
 import Foundation
 
 /// 唯一的动作类型真相源。新增动作 = 加一个 case + 关联配置。
-public enum ActionConfig: Codable, Sendable {
+public enum ActionConfig: Codable, Equatable, Sendable {
     case checkIn(
         targetRounds: Int?, window: TimeWindow?, weekdays: Set<Weekday>
     )
@@ -25,7 +25,7 @@ public enum ActionKind: String, Codable, Sendable, CaseIterable {
 /// 提醒相对被监视动作有效时段的时机基准。
 /// 单独作为 ActionInstance 的可选字段存储（见 reminderTiming），
 /// 老数据缺字段时按 .beforeEnd 处理，无需数据迁移。
-public enum ReminderTiming: String, Codable, Sendable, CaseIterable {
+public enum ReminderTiming: String, Codable, Equatable, Sendable, CaseIterable {
     case afterStart   // 开始后 N 分钟
     case beforeEnd    // 结束前 N 分钟（历史默认）
 }

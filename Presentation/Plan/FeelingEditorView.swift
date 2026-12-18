@@ -6,7 +6,7 @@ import RyUI
 /// - `.action`：某动作在某天的当下感受，action_feelings 表，一天一动作一份，
 ///   带计划/动作快照名与连续情绪值，为后续影片生成留数据。
 enum FeelingEditorTarget: Sendable, Identifiable, Hashable {
-    case day(dayKey: String)
+    case day(dayKey: String, planName: String)
     case action(
         dayKey: String,
         planID: String,
@@ -18,7 +18,7 @@ enum FeelingEditorTarget: Sendable, Identifiable, Hashable {
     /// 供 navigationDestination(item:) 区分目标：同一天里「当日感受」与各动作互不冲突。
     var id: String {
         switch self {
-        case .day(let dayKey): return "day-\(dayKey)"
+        case .day(let dayKey, _): return "day-\(dayKey)"
         case .action(let dayKey, let planID, let actionID, _, _):
             return "action-\(dayKey)-\(planID)-\(actionID)"
         }
@@ -59,6 +59,10 @@ struct FeelingEditorView: View {
     @State private var createdAt = Date()
     @State private var isLoading = true
     @State private var hadFeeling = false
+    /// 载入完成时的初始值：与当前值比较，判断返回时是否需要提示放弃修改。
+    @State private var initialMoodValue = 0.5
+    @State private var initialText = ""
+    @State private var showDiscardAlert = false
 
     init(container: AppContainer, target: FeelingEditorTarget) {
         self.container = container
@@ -90,6 +94,59 @@ struct FeelingEditorView: View {
     }
 
     var body: some View {
+        listWithSubtitle
+        .toolbar {
+            // 与其它页一致：系统对勾按钮，图标颜色由系统按主题渲染，不写死颜色。
+            ToolbarItem(placement: .confirmationAction) {
+                Button {
+                    Task { await save() }
+                } label: {
+                    Image("DoneCheckmark")
+                        .renderingMode(.template)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 20, height: 20)
+                }
+                .accessibilityLabel(Text(String(localized: "Save")))
+            }
+        }
+        .opacity(isLoading ? 0 : 1)
+        .discardChangesGuard(
+            hasChanges: hasUnsavedChanges,
+            isPresented: $showDiscardAlert
+        ) {
+            dismiss()
+        }
+        .task {
+            await load()
+            isLoading = false
+        }
+    }
+
+    /// 导航标题下方副标题：动作感受显示动作名，当日感受显示计划名，统一用直角括号。
+    /// 名称为空（如尚无计划）时不显示副标题，导航头保持原样。
+    private var subtitleName: String {
+        switch target {
+        case .day(_, let planName): return planName
+        case .action(_, _, _, _, let actionName): return actionName
+        }
+    }
+
+    @ViewBuilder
+    private var listWithSubtitle: some View {
+        if subtitleName.isEmpty {
+            feelingList
+                .navigationTitle(LocalizedStringKey(titleKey))
+                .navigationBarTitleDisplayMode(.inline)
+        } else {
+            feelingList
+                .navigationTitle(LocalizedStringKey(titleKey))
+                .navigationBarTitleDisplayMode(.inline)
+                .navigationSubtitle(Text(verbatim: "「\(subtitleName)」"))
+        }
+    }
+
+    private var feelingList: some View {
         List {
             Section {
                 VStack(spacing: 24) {
@@ -133,28 +190,12 @@ struct FeelingEditorView: View {
                 }
             }
         }
-        .navigationTitle(LocalizedStringKey(titleKey))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            // 与其它页一致：系统对勾按钮，图标颜色由系统按主题渲染，不写死颜色。
-            ToolbarItem(placement: .confirmationAction) {
-                Button {
-                    Task { await save() }
-                } label: {
-                    Image("DoneCheckmark")
-                        .renderingMode(.template)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 20, height: 20)
-                }
-                .accessibilityLabel(Text(String(localized: "Save")))
-            }
-        }
-        .opacity(isLoading ? 0 : 1)
-        .task {
-            await load()
-            isLoading = false
-        }
+    }
+
+    /// 是否存在尚未保存的修改：情绪值或文字相对载入值发生变化即视为有修改。
+    private var hasUnsavedChanges: Bool {
+        guard !isLoading else { return false }
+        return moodValue != initialMoodValue || text != initialText
     }
 
     // MARK: - 圆形 + 光晕（自绘，已授权）
@@ -214,7 +255,7 @@ struct FeelingEditorView: View {
     /// 按 target 读取已有感受；两种表互不干扰。
     private func load() async {
         switch target {
-        case .day(let dayKey):
+        case .day(let dayKey, _):
             if let existing = try? await container.feelingRepo.feeling(on: dayKey) {
                 moodValue = existing.moodValue
                 text = existing.text
@@ -230,11 +271,14 @@ struct FeelingEditorView: View {
                 hadFeeling = true
             }
         }
+        // 基线取载入后的值：打开已有记录但未改动、或新建后直接返回，都不弹确认。
+        initialMoodValue = moodValue
+        initialText = text
     }
 
     private func save() async {
         switch target {
-        case .day(let dayKey):
+        case .day(let dayKey, _):
             let feeling = DailyFeeling(dayKey: dayKey, moodValue: moodValue, text: text)
             try? await container.feelingRepo.save(feeling)
         case .action(let dayKey, let planID, let actionID, let planName, let actionName):
@@ -255,7 +299,7 @@ struct FeelingEditorView: View {
 
     private func clearFeeling() async {
         switch target {
-        case .day(let dayKey):
+        case .day(let dayKey, _):
             try? await container.feelingRepo.delete(dayKey: dayKey)
         case .action(let dayKey, let planID, let actionID, _, _):
             try? await container.feelingRepo.deleteActionFeeling(

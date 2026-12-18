@@ -155,8 +155,10 @@ public struct RecordActionUseCase: Sendable {
         self.minimumInterval = minimumInterval
     }
 
+    /// - Parameter forced: 长按手戳触发的强制打卡：跳过星期/时段校验，
+    ///   一次补足该动作剩余次数直至完成；次数、首末时间等记录口径与普通打卡完全一致。
     @discardableResult
-    public func execute(actionID: String) async throws -> RecordActionOutcome {
+    public func execute(actionID: String, forced: Bool = false) async throws -> RecordActionOutcome {
         let context = TriggerContext(now: clock.now, calendar: clock.calendar)
 
         // 只在当前启用方案里找该动作，避免跨方案误记。
@@ -168,19 +170,29 @@ public struct RecordActionUseCase: Sendable {
               })
         else { return .ignored }
 
-        // 全局防连点：与 TriggerPlanUseCase 同口径，看当天最近一条记录。
-        let todayRecords = try await recordRepo.records(on: context.dayKey)
-        if let last = todayRecords.last?.timestamp,
-           context.now.timeIntervalSince(last) < minimumInterval {
-            return .ignored
-        }
-
         var runtime = try await runtimeRepo.load(actionID: action.id)
         if runtime.dayKey != context.dayKey {
             runtime = ActionRuntime(actionID: action.id, dayKey: context.dayKey, counter: 0)
         }
 
         guard let executor = registry.executor(for: action.config.kind) else { return .ignored }
+
+        if forced {
+            return try await executeForced(
+                action: action,
+                plan: plan,
+                executor: executor,
+                runtime: &runtime,
+                context: context
+            )
+        }
+
+        // 全局防连点：与 TriggerPlanUseCase 同口径，看当天最近一条记录。
+        let todayRecords = try await recordRepo.records(on: context.dayKey)
+        if let last = todayRecords.last?.timestamp,
+           context.now.timeIntervalSince(last) < minimumInterval {
+            return .ignored
+        }
 
         // canExecute 只由「星期/时段/上限」三者决定。不满足时按原因拆分：
         // 上限耗尽 → 已完成；排除上限后即为星期/时段问题 → 不在有效时段。
@@ -215,6 +227,60 @@ public struct RecordActionUseCase: Sendable {
         )
         try await recordRepo.append([record])
         let event = ActionsExecuted(records: [record], dayKey: context.dayKey)
+        return .recorded(plan: plan, feedback: feedback, event: event)
+    }
+
+    /// 强制完成：跳过星期/时段校验，逐次调用执行器补足剩余次数直至达到完成态
+    /// （无限动作只补一次）。每次仍写一条正常 ExecutionRecord，
+    /// 因此次数、首末时间、完成度、日历与灵动岛口径都无需特殊处理。
+    private func executeForced(
+        action: ActionInstance,
+        plan: Plan,
+        executor: any TriggerActionExecutor,
+        runtime: inout ActionRuntime,
+        context: TriggerContext
+    ) async throws -> RecordActionOutcome {
+        // 已达完成态：不再重复补记（无限动作记过一次即完成）。
+        if action.config.isExhausted(counter: runtime.counter)
+            || (action.config.displayTotal == nil && runtime.counter >= 1) {
+            return .rejected(.alreadyDone)
+        }
+
+        var records: [ExecutionRecord] = []
+        var lastFeedback: ActionFeedback?
+
+        while !action.config.isExhausted(counter: runtime.counter) {
+            var feedback = executor.execute(action.config, runtime: &runtime, context: context)
+            feedback = ActionFeedback(
+                actionID: action.id,
+                actionName: action.name,
+                kind: feedback.kind,
+                detail: feedback.detail
+            )
+            lastFeedback = feedback
+            records.append(ExecutionRecord(
+                planID: plan.id,
+                planName: plan.name,
+                actionID: action.id,
+                actionName: action.name,
+                kind: action.config.kind,
+                timestamp: context.now,
+                dayKey: context.dayKey,
+                delta: action.config.kind == .counter ? action.config.step : nil,
+                sequence: action.config.kind == .checkIn ? runtime.counter : nil,
+                note: action.note,
+                planSnapshot: PlanSnapshot(plan: plan, at: context.now)
+            ))
+            // 无限动作：补一次即完成，避免循环无上限。
+            if action.config.displayTotal == nil { break }
+        }
+
+        guard let feedback = lastFeedback, !records.isEmpty else {
+            return .rejected(.alreadyDone)
+        }
+        try await runtimeRepo.save(runtime)
+        try await recordRepo.append(records)
+        let event = ActionsExecuted(records: records, dayKey: context.dayKey)
         return .recorded(plan: plan, feedback: feedback, event: event)
     }
 }

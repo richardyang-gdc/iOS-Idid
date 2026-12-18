@@ -36,11 +36,13 @@ public final class PlanViewModel: ObservableObject {
         public let allComplete: Bool
         /// 当天已记过感受的动作键（"planID|actionID"），驱动动作行感受图标空心/实心。
         public let recordedFeelingKeys: Set<String>
+        /// 当天是否已记录「当日感受」，驱动计划名行右侧感受图标空心/实心（与足印页同源）。
+        public let hasDayFeeling: Bool
 
         public static let empty = Snapshot(
             plan: nil, allPlans: [], actions: [], todayRecords: [],
             doneCount: 0, totalCount: nil, unlimitedRecorded: 0, allComplete: false,
-            recordedFeelingKeys: []
+            recordedFeelingKeys: [], hasDayFeeling: false
         )
     }
 
@@ -69,8 +71,10 @@ public final class PlanViewModel: ObservableObject {
             let context = TriggerContext(now: clock.now, calendar: clock.calendar)
             async let dayRecords = container.recordRepo.records(on: context.dayKey)
             async let feelingKeys = container.feelingRepo.actionFeelingKeys(on: context.dayKey)
+            async let dayFeeling = container.feelingRepo.feeling(on: context.dayKey)
             let records = try await dayRecords
             let recordedFeelingKeys = try await feelingKeys
+            let hasDayFeeling = (try await dayFeeling) != nil
 
             let counters = ExecutionRecord.counters(from: records)
             // 一次分组同时取当天首末打卡时刻，避免为两个字段各遍历一遍。
@@ -126,7 +130,8 @@ public final class PlanViewModel: ObservableObject {
                 allComplete: activePlanCompletion(
                     planID: plan?.id, records: records
                 ),
-                recordedFeelingKeys: recordedFeelingKeys
+                recordedFeelingKeys: recordedFeelingKeys,
+                hasDayFeeling: hasDayFeeling
             )
             // 灵动岛常驻卡跟随当前计划与当天进度；开关关闭时控制器会直接收卡。
             await PlanLiveActivityController.refreshFromCurrentState()
@@ -187,7 +192,10 @@ public final class PlanViewModel: ObservableObject {
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
                 switch reason {
                 case .alreadyDone:
-                    showToast(NSLocalizedString("Completed", comment: "单动作打卡：已完成"))
+                    showToast(NSLocalizedString(
+                        "Completed. Long press to clear today's check-in record.",
+                        comment: "单动作打卡：已完成（提示可长按清除）"
+                    ))
                 case .outsideWindow:
                     showToast(NSLocalizedString(
                         "Not within the valid time window",
@@ -196,6 +204,40 @@ public final class PlanViewModel: ObservableObject {
                 }
             case .ignored:
                 // 防连点或动作失效：与全局触发一致，只给轻触觉、不显示文字。
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            }
+        } catch {
+            showToast(error.localizedDescription)
+        }
+    }
+
+    /// 长按手戳：绕过有效时段强制完成该动作，补足剩余次数；
+    /// 成功提示「已标记为完成」，次数与首末时间由正常记录派生，口径不变。
+    public func forceRecordAction(id actionID: String) async {
+        guard !isBusy else { return }
+        isBusy = true
+        defer { isBusy = false }
+        do {
+            let outcome = try await container.recordAction.execute(actionID: actionID, forced: true)
+            switch outcome {
+            case .recorded(let plan, let feedback, let event):
+                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                await container.reminderCoordinator.handle(event, plan: plan)
+                await reload()
+                await announce(plan: plan, feedbacks: [feedback])
+                showToast(NSLocalizedString("Marked as completed", comment: "长按手戳强制打卡成功提示"))
+            case .rejected(let reason):
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                switch reason {
+                case .alreadyDone:
+                    showToast(NSLocalizedString(
+                        "Completed. Long press to clear today's check-in record.",
+                        comment: "单动作打卡：已完成（提示可长按清除）"
+                    ))
+                case .outsideWindow:
+                    showToast(NSLocalizedString("Not within the valid time window", comment: "单动作打卡：不在有效时段"))
+                }
+            case .ignored:
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
             }
         } catch {
@@ -238,6 +280,20 @@ public final class PlanViewModel: ObservableObject {
     }
 
     // MARK: - 清空
+
+    /// 清除单个动作当天的全部打卡记录（长按已完成动作并确认后调用）；
+    /// 静默刷新次数/首末时间/完成度/灵动岛，不弹 toast。
+    public func clearActionRecords(id actionID: String) async {
+        guard !isBusy else { return }
+        isBusy = true
+        defer { isBusy = false }
+        do {
+            try await container.clearRecords.execute(actionID: actionID)
+            await reload()
+        } catch {
+            showToast(error.localizedDescription)
+        }
+    }
 
     public func clearRecords() async {
         guard !isBusy else { return }

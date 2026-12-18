@@ -1,7 +1,7 @@
 import Foundation
 
 /// 动作实例：基于类型创建、带用户参数的一条配置。
-public struct ActionInstance: Identifiable, Codable, Sendable {
+public struct ActionInstance: Identifiable, Codable, Equatable, Sendable {
     public let id: String
     public var name: String
     public var note: String

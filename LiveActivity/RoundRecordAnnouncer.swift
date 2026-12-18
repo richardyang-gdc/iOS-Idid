@@ -89,11 +89,34 @@ public enum LiveActivitySettingsStore {
 public enum PlanLiveActivityController {
     private static let logger = Logger(subsystem: "com.richard.idid", category: "LiveActivity")
 
+    /// 串行闸门：启动 / 更新 / 结束三类操作全部排队执行。
+    /// 设置开关快速关-开、打卡与前台刷新并发时，若不排队，先发出的 endAll 可能在
+    /// 后发出的 request 之后才落到系统，把刚启动的活动关掉——表现为「开关打开但灵动岛不显示」。
+    private actor SerialGate {
+        private var tail: Task<Void, Never>?
+
+        func run(_ operation: @escaping () async -> Void) async {
+            let previous = tail
+            let task = Task {
+                await previous?.value
+                await operation()
+            }
+            tail = task
+            await task.value
+        }
+    }
+
+    private static let gate = SerialGate()
+
     /// 从当前落盘数据重建卡片状态。用于 App 进入前台、设置页变更、计划切换后。
     public static func refreshFromCurrentState() async {
+        await gate.run { await refreshFromCurrentStateLocked() }
+    }
+
+    private static func refreshFromCurrentStateLocked() async {
         let settings = LiveActivitySettingsStore.load()
         guard settings.isEnabled else {
-            await endAll()
+            await endAllLocked()
             return
         }
 
@@ -101,7 +124,7 @@ public enum PlanLiveActivityController {
         let plans = (try? await container.planRepo.loadAll()) ?? []
         let activeID = try? await container.activeStore.loadID()
         guard let plan = plans.first(where: { $0.id == activeID }) ?? plans.first else {
-            await endAll()
+            await endAllLocked()
             return
         }
 
@@ -141,7 +164,7 @@ public enum PlanLiveActivityController {
             totalCount: hasFinite ? total : nil,
             unlimitedRecorded: unlimited
         )
-        await sync(plan: plan, payload: payload, settings: settings, records: records, context: context)
+        await syncLocked(plan: plan, payload: payload, settings: settings, records: records, context: context)
     }
 
     /// 打卡后精确更新：payload 带本轮短句，卡片不重启、不闪烁。
@@ -152,8 +175,22 @@ public enum PlanLiveActivityController {
         records: [ExecutionRecord],
         context: TriggerContext
     ) async {
+        await gate.run {
+            await syncLocked(
+                plan: plan, payload: payload, settings: settings, records: records, context: context
+            )
+        }
+    }
+
+    private static func syncLocked(
+        plan: Plan,
+        payload: FeedbackPayload,
+        settings: LiveActivitySettings,
+        records: [ExecutionRecord],
+        context: TriggerContext
+    ) async {
         guard settings.isEnabled else {
-            await endAll()
+            await endAllLocked()
             return
         }
 
@@ -173,14 +210,24 @@ public enum PlanLiveActivityController {
         let content = ActivityContent(state: state, staleDate: nil)
         let existing = Activity<RoundRecordAttributes>.activities
 
+        // 只认仍处于活跃态的同一张卡：系统约 8 小时会自动结束实时活动，
+        // 已结束（ended/dismissed）的活动可能残留在 activities 列表里。
+        // 若把它当作可更新对象，会一直走 update 而永远不重新 request，
+        // 表现为「灵动岛退出后关闭再开启也无效」。
         if let same = existing.first(where: {
-            $0.attributes.planID == plan.id && $0.attributes.planName == plan.name
+            $0.activityState == .active
+                && $0.attributes.planID == plan.id
+                && $0.attributes.planName == plan.name
         }) {
             await same.update(content)
             return
         }
 
-        await endAll()
+        await endAllLocked()
+        guard ActivityAuthorizationInfo().areActivitiesEnabled else {
+            logger.error("系统未开启本 App 的实时活动权限，无法启动灵动岛")
+            return
+        }
         do {
             _ = try Activity.request(attributes: attributes, content: content, pushType: nil)
             logger.info("常驻灵动岛已启动：\(plan.name, privacy: .public)")
@@ -191,9 +238,21 @@ public enum PlanLiveActivityController {
 
     /// 关闭开关、无计划、切换计划时收掉所有本 App 的实时活动。
     public static func endAll() async {
+        await gate.run { await endAllLocked() }
+    }
+
+    private static func endAllLocked() async {
         let content = ActivityContent(state: RoundRecordAttributes.ContentState.empty, staleDate: nil)
         for activity in Activity<RoundRecordAttributes>.activities {
-            await activity.end(content, dismissalPolicy: .immediate)
+            switch activity.activityState {
+            case .active, .stale, .pending:
+                await activity.end(content, dismissalPolicy: .immediate)
+            case .ended, .dismissed:
+                // 已经结束的活动无需再次 end，系统会自行清理。
+                break
+            @unknown default:
+                break
+            }
         }
     }
 }

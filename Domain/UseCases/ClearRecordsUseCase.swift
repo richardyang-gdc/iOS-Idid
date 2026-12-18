@@ -44,4 +44,13 @@ public struct ClearRecordsUseCase: Sendable {
         try await refreshReminders.execute()
         return context.dayKey
     }
+
+    /// 只清除单个动作当天的执行记录并归零其运行态；
+    /// 不影响同计划其他动作、历史日期与感受记录，随后按当前启用方案重排提醒。
+    public func execute(actionID: String) async throws {
+        let context = TriggerContext(now: clock.now, calendar: clock.calendar)
+        try await recordRepo.clear(dayKey: context.dayKey, actionID: actionID)
+        try await runtimeRepo.clear(actionID: actionID)
+        try await refreshReminders.execute()
+    }
 }

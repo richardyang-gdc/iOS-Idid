@@ -106,6 +106,15 @@ public actor UserDefaultsPlanRepository:
         postChange()
     }
 
+    public func clear(dayKey: String, actionID: String) async throws {
+        let remaining = (try? await allRecords())?.filter {
+            !($0.dayKey == dayKey && $0.actionID == actionID)
+        } ?? []
+        guard let data = try? encoder.encode(remaining) else { return }
+        defaults.set(data, forKey: recordsKey)
+        postChange()
+    }
+
     public func clearAllRecords() async throws {
         defaults.removeObject(forKey: recordsKey)
         postChange()

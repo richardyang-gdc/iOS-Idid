@@ -935,6 +935,30 @@
         }
       }
     },
+    "Back" : {
+      "comment" : "返回按钮无障碍标签",
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retour"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "戻る"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "返回"
+          }
+        }
+      }
+    },
     "Basic Info" : {
       "comment" : "表单分组",
       "extractionState" : "manual",
@@ -1176,6 +1200,30 @@
         }
       }
     },
+    "Clear action check-in record" : {
+      "comment" : "长按已完成动作确认弹窗标题",
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer l'enregistrement"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録を消去"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除记录"
+          }
+        }
+      }
+    },
     "Clear all footprint records?" : {
       "comment" : "清空足印确认正文",
       "extractionState" : "manual",
@@ -1308,6 +1356,30 @@
         }
       }
     },
+    "Clear record" : {
+      "comment" : "清除单个动作打卡记录确认按钮",
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "消去"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除"
+          }
+        }
+      }
+    },
     "Clear records" : {
       "comment" : "清空按钮",
       "extractionState" : "manual",
@@ -1352,6 +1424,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "清空当前场景记录"
+          }
+        }
+      }
+    },
+    "Clear today's check-in record for %@?" : {
+      "comment" : "清除动作当日打卡记录确认正文",
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer l'enregistrement du jour de « %@ » ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」の今日の記録を消去しますか？"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除「%@」的当日打卡记录？"
           }
         }
       }
@@ -1512,7 +1608,7 @@
       }
     },
     "Completed" : {
-      "comment" : "单动作打卡：已完成\n灵动岛：已完成",
+      "comment" : "灵动岛：已完成",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -1530,6 +1626,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已完成"
+          }
+        }
+      }
+    },
+    "Completed. Long press to clear today's check-in record." : {
+      "comment" : "单动作打卡：已完成（提示可长按清除）",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completed. Long press to clear today's check-in record."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminé. Appuyez longuement pour effacer l'enregistrement du jour."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了。長押しで今日の記録を消去できます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成，可长按清除打卡记录"
           }
         }
       }
@@ -2117,6 +2243,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已停用"
+          }
+        }
+      }
+    },
+    "Discard" : {
+      "comment" : "放弃修改",
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abandonner"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "破棄"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "放弃修改"
+          }
+        }
+      }
+    },
+    "Discard changes?" : {
+      "comment" : "编辑页返回时有未保存修改：确认放弃",
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abandonner les modifications ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "変更を破棄しますか？"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "放弃修改？"
           }
         }
       }
@@ -3033,6 +3207,30 @@
         }
       }
     },
+    "Keep editing" : {
+      "comment" : "继续编辑",
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer la modification"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編集を続ける"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "继续编辑"
+          }
+        }
+      }
+    },
     "Last: %@" : {
       "comment" : "最近一次时间",
       "extractionState" : "manual",
@@ -3265,6 +3463,52 @@
         }
       }
     },
+    "Long press to mark as completed" : {
+      "comment" : "动作行手戳按钮无障碍提示",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appui long pour marquer comme terminé"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長押しで完了としてマーク"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "长按可强制标记为已完成"
+          }
+        }
+      }
+    },
+    "Mark as completed" : {
+      "comment" : "动作行手戳按钮无障碍长按操作",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marquer comme terminé"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了としてマーク"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标记为已完成"
+          }
+        }
+      }
+    },
     "Mark done in \\(.applicationName)" : {
       "comment" : "Siri 短语（App 名占位符形式）",
       "extractionState" : "manual",
@@ -3309,6 +3553,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "用 %@ 标记已完成"
+          }
+        }
+      }
+    },
+    "Marked as completed" : {
+      "comment" : "长按手戳强制打卡成功提示",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marqué comme terminé"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了としてマークしました"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已标记为完成"
           }
         }
       }
@@ -3863,25 +4130,25 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not within the valid time window"
+            "value" : "Not within the valid time window. Long press to mark as completed."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En dehors de la plage horaire valide"
+            "value" : "En dehors de la plage horaire valide. Appuyez longuement pour la marquer comme terminée."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "有効な時間帯ではありません"
+            "value" : "有効な時間帯ではありません。長押しで完了としてマークできます。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不在有效时段"
+            "value" : "不在有效时段，可长按强制打卡"
           }
         }
       }
@@ -5327,25 +5594,25 @@
         }
       }
     },
-    "Tap once to record just this action one time." : {
+    "Tap once to record just this action one time. Long press to mark it completed even outside the valid time window; long press again when completed to clear today's check-in record." : {
       "comment" : "界面说明图例 8 说明",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touchez une fois pour enregistrer uniquement cette action."
+            "value" : "Touchez une fois pour enregistrer uniquement cette action. Appuyez longuement pour la marquer comme terminée, même en dehors de la plage horaire valide ; appuyez à nouveau longuement une fois terminée pour effacer l'enregistrement du jour."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 回タップするとこのアクションだけを 1 回記録します。"
+            "value" : "1 回タップするとこのアクションだけを 1 回記録します。長押しで有効な時間帯外でも完了としてマークでき、完了後に再度長押しすると今日の記録を消去できます。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "点一下只记录这一行动作一次。"
+            "value" : "点一下只记录这一行动作一次；长按可强制标记为已完成（不受有效时段限制）；已完成时再次长按可清除该动作当日打卡记录。"
           }
         }
       }
@@ -5903,6 +6170,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "很难过"
+          }
+        }
+      }
+    },
+    "Your changes will not be saved." : {
+      "comment" : "编辑页返回时有未保存修改：说明",
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos modifications ne seront pas enregistrées."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "変更は保存されません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "修改还未保存。"
           }
         }
       }

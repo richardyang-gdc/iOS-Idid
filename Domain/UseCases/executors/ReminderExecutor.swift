@@ -30,6 +30,11 @@ public struct ReminderExecutor: ScheduleAction, Sendable {
         guard let monitored = plan.actions.first(where: { $0.id == targetActionID }) else {
             return
         }
+        // 被监视动作停用（未启动）时，挂在其上的提醒不再排程；
+        // rescheduleAll 会先清掉全部旧 pending 再重排，所以这里跳过即等于取消。
+        guard monitored.isEnabled else {
+            return
+        }
         guard let window = monitored.config.window else {
             // 全天动作没有明确的开始/结束时刻，无法按「开始后 / 结束前 N 分钟」计算，跳过。
             return

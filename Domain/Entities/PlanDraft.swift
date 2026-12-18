@@ -8,7 +8,7 @@ import Foundation
 /// 存储层从未被触碰，因此「取消什么都不改」是结构性保证，而非靠调用方自觉。
 ///
 /// 值类型 + 纯方法：排序/级联删除等规则集中在一处，可单测，UI 层不重复实现。
-public struct PlanDraft: Sendable {
+public struct PlanDraft: Equatable, Sendable {
     public let id: String
     public var name: String
     public var reminderText: String?
@@ -55,13 +55,32 @@ public struct PlanDraft: Sendable {
     }
 
     /// 用一个编辑后的动作及其提醒替换草稿中的旧版本：
-    /// 删除同 ID 的旧触发动作 + 挂它的旧提醒，再写入新动作与新提醒。
-    /// 新建（草稿中无同 ID）与编辑走同一条路径。
+    /// 编辑已有动作时在原位置替换，保持用户手动调整好的动作顺序不变；
+    /// 新建动作插入到触发动作段末尾。挂在该动作下的旧提醒按 ID 原位更新，
+    /// 被移除的提醒删除，新增提醒追加到末尾。
     public mutating func apply(action: ActionInstance, reminders: [ActionInstance]) {
-        actions.removeAll { $0.id == action.id }
-        removeReminders(targeting: action.id)
-        actions.append(action)
-        actions.append(contentsOf: reminders)
+        // 提醒：同 ID 原位替换，旧列表里已不存在的删除。
+        let freshByID = Dictionary(uniqueKeysWithValues: reminders.map { ($0.id, $0) })
+        for index in actions.indices.reversed() {
+            guard case .reminder(let target, _, _) = actions[index].config, target == action.id else { continue }
+            if let fresh = freshByID[actions[index].id] {
+                actions[index] = fresh
+            } else {
+                actions.remove(at: index)
+            }
+        }
+        // 已处理过的提醒 ID（含原位替换与保留的），余下的为新提醒。
+        let handledIDs = Set(actions.map(\.id))
+        for reminder in reminders where !handledIDs.contains(reminder.id) {
+            actions.append(reminder)
+        }
+        // 触发动作：已有则原位置替换，不重排；新建则追加到触发动作段末尾。
+        if let index = actions.firstIndex(where: { $0.id == action.id && $0.config.channel == .trigger }) {
+            actions[index] = action
+        } else {
+            let insertIndex = actions.lastIndex(where: { $0.config.channel == .trigger }).map { $0 + 1 } ?? 0
+            actions.insert(action, at: insertIndex)
+        }
     }
 
     /// 产出最终方案；空名回退到原名，空提醒文本归一化为 nil。
