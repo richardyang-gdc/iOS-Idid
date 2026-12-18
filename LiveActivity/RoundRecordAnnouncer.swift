@@ -136,7 +136,8 @@ public enum PlanLiveActivityController {
         ) == .full
 
         let firstPending = plan.actions.first { action in
-            guard action.isEnabled, action.config.channel == .trigger else { return false }
+            guard action.isEnabled, action.config.channel == .trigger,
+                  action.isEffective(on: context.dayKey) else { return false }
             if let total = action.config.displayTotal { return (counters[action.id] ?? 0) < total }
             return true
         }
@@ -145,7 +146,9 @@ public enum PlanLiveActivityController {
         var total = 0
         var hasFinite = false
         var unlimited = 0
-        for action in plan.actions where action.isEnabled && action.config.channel == .trigger {
+        for action in plan.actions where action.isEnabled
+            && action.config.channel == .trigger
+            && action.isEffective(on: context.dayKey) {
             if let limit = action.config.displayTotal {
                 hasFinite = true
                 total += limit

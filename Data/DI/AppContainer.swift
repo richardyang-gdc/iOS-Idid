@@ -10,6 +10,8 @@ public final class AppContainer: Sendable {
     public let recordRepo: any ExecutionRecordRepository
     /// 当日感受仓储。GRDB 与执行记录共用同一个 store 实例。
     public let feelingRepo: any FeelingRepository
+    /// 感受照片附件的本地文件存储（Application Support/FeelingPhotos）。
+    public let photoStore: FeelingPhotoStore
 
     public let scheduling: any NotificationScheduling
     public let registry: ActionExecutorRegistry
@@ -17,6 +19,8 @@ public final class AppContainer: Sendable {
     public let reminderCoordinator: ReminderCoordinator
     /// 提醒刷新的唯一入口：所有会改变 pending 的写操作都经它按当前启用方案重排。
     public let refreshReminders: RefreshRemindersUseCase
+    /// 一次性动作过期收口：跨日后自动标记不启用并持久化。
+    public let expireOneTimeActions: ExpireOneTimeActionsUseCase
 
     public let triggerPlan: TriggerPlanUseCase
     /// 单动作打卡：只给指定 actionID 记一次，与 triggerPlan 共用执行器与防连点口径。
@@ -31,6 +35,7 @@ public final class AppContainer: Sendable {
         runtimeRepo: any ActionRuntimeRepository,
         recordRepo: any ExecutionRecordRepository,
         feelingRepo: any FeelingRepository,
+        photoStore: FeelingPhotoStore = FeelingPhotoStore(),
         scheduling: any NotificationScheduling,
         clock: any ClockProviding = SystemClock()
     ) {
@@ -39,6 +44,7 @@ public final class AppContainer: Sendable {
         self.runtimeRepo = runtimeRepo
         self.recordRepo = recordRepo
         self.feelingRepo = feelingRepo
+        self.photoStore = photoStore
         self.scheduling = scheduling
 
         let registry = ActionExecutorRegistry([CheckInExecutor(), CounterExecutor()])
@@ -58,6 +64,11 @@ public final class AppContainer: Sendable {
             clock: clock
         )
         self.refreshReminders = refreshReminders
+        self.expireOneTimeActions = ExpireOneTimeActionsUseCase(
+            planRepo: planRepo,
+            refreshReminders: refreshReminders,
+            clock: clock
+        )
 
         self.triggerPlan = TriggerPlanUseCase(
             planRepo: planRepo,
@@ -94,6 +105,7 @@ public final class AppContainer: Sendable {
             runtimeRepo: runtimeRepo,
             recordRepo: recordRepo,
             feelingRepo: feelingRepo,
+            photoStore: photoStore,
             planRepo: planRepo,
             refreshReminders: refreshReminders
         )
@@ -116,6 +128,7 @@ public final class AppContainer: Sendable {
             runtimeRepo: userDefaults,
             recordRepo: grdb,
             feelingRepo: grdb,
+            photoStore: FeelingPhotoStore(),
             scheduling: NotificationScheduler()
         )
     }

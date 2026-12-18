@@ -1,26 +1,56 @@
 import Foundation
 
-/// 一天的「当下感受」。dayKey 是唯一键：一天最多一份。
+/// 感受照片附件引用：只存文件 id 与创建时间，图片文件由 FeelingPhotoStore 管理。
+/// 图片落盘即压缩、摆正方向并去除 EXIF 元数据，数据库不存 blob。
+public struct FeelingPhoto: Codable, Sendable, Hashable, Identifiable {
+    /// 单条感受最多可附加的照片数量。
+    public static let maxCount = 9
+
+    public let id: String
+    public let createdAt: Date
+
+    public init(id: String = UUID().uuidString, createdAt: Date = Date()) {
+        self.id = id
+        self.createdAt = createdAt
+    }
+}
+
+/// 某计划某天的「当日感受」。联合唯一键 dayKey + planID：一个计划一天最多一份。
+/// planName 为记录时的计划名快照，改名/删除计划不丢历史；createdAt / updatedAt 双时间戳
+/// 与动作感受同口径，供影片生成按计划聚合时间轴与情绪曲线。
 /// moodValue 是唯一真相源（0...1 连续值）；档位文案与颜色都从它派生，不单独存库。
 public struct DailyFeeling: Codable, Sendable, Hashable {
     /// 「当下感受」文本上限，按用户可见字符（Character）计：中文一字、emoji 一个都算 1。
     public static let maxTextLength = 200
 
     public let dayKey: String
+    public let planID: String
+    /// 记录时的计划名快照，改名不丢历史；影片生成可直接取用当时的名字。
+    public let planName: String
     public var moodValue: Double
     public var text: String
-    public let updatedAt: Date
+    /// 照片附件引用（按添加顺序），文件由 FeelingPhotoStore 管理。
+    public var photos: [FeelingPhoto]
+    public let createdAt: Date
+    public var updatedAt: Date
 
     public init(
         dayKey: String,
+        planID: String = "",
+        planName: String = "",
         moodValue: Double,
         text: String = "",
+        photos: [FeelingPhoto] = [],
+        createdAt: Date = Date(),
         updatedAt: Date = Date()
     ) {
         self.dayKey = dayKey
-        // 裁剪到闭区间，仓库层不重复处理。
+        self.planID = planID
+        self.planName = planName
         self.moodValue = min(1, max(0, moodValue))
         self.text = Self.truncatedText(text)
+        self.photos = Array(photos.prefix(FeelingPhoto.maxCount))
+        self.createdAt = createdAt
         self.updatedAt = updatedAt
     }
 
@@ -31,7 +61,7 @@ public struct DailyFeeling: Codable, Sendable, Hashable {
 }
 
 /// 某个动作在某一天的「当下感受」：联合唯一键 dayKey + planID + actionID，每个动作每天一份、可反复编辑覆盖。
-/// 与 DailyFeeling（整体当日感受，dayKey 唯一键）并存、互不干扰。
+/// 与 DailyFeeling（计划级当日感受，dayKey + planID 唯一键）并存、互不干扰。
 /// 快照名让改名不丢历史；连续 moodValue + 双时间戳为将来影片生成保留时间轴与情绪曲线数据。
 public struct ActionFeeling: Codable, Sendable, Hashable {
     public static let maxTextLength = DailyFeeling.maxTextLength
@@ -44,6 +74,8 @@ public struct ActionFeeling: Codable, Sendable, Hashable {
     public let actionName: String
     public var moodValue: Double
     public var text: String
+    /// 照片附件引用（按添加顺序），文件由 FeelingPhotoStore 管理。
+    public var photos: [FeelingPhoto]
     public let createdAt: Date
     public let updatedAt: Date
 
@@ -55,6 +87,7 @@ public struct ActionFeeling: Codable, Sendable, Hashable {
         actionName: String,
         moodValue: Double,
         text: String = "",
+        photos: [FeelingPhoto] = [],
         createdAt: Date = Date(),
         updatedAt: Date = Date()
     ) {
@@ -65,6 +98,7 @@ public struct ActionFeeling: Codable, Sendable, Hashable {
         self.actionName = actionName
         self.moodValue = min(1, max(0, moodValue))
         self.text = Self.truncatedText(text)
+        self.photos = Array(photos.prefix(FeelingPhoto.maxCount))
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }

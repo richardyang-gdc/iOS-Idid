@@ -59,8 +59,11 @@ public struct TriggerPlanUseCase: Sendable {
         var newRecords: [ExecutionRecord] = []
         var feedbacks: [ActionFeedback] = []
 
-        // 按用户看到的配置顺序遍历；提醒动作 channel == .schedule，天然排除。
-        for action in plan.actions where action.isEnabled && action.config.channel == .trigger {
+        // 按用户看到的配置顺序遍历；提醒动作 channel == .schedule，天然排除；
+        // 过期的一次性动作（自动标记不启用前的窗口期）按生效日排除，不写历史记录。
+        for action in plan.actions where action.isEnabled
+            && action.config.channel == .trigger
+            && action.isEffective(on: context.dayKey) {
             guard let executor = registry.executor(for: action.config.kind) else { continue }
 
             var runtime = try await runtimeRepo.load(actionID: action.id)
@@ -161,12 +164,13 @@ public struct RecordActionUseCase: Sendable {
     public func execute(actionID: String, forced: Bool = false) async throws -> RecordActionOutcome {
         let context = TriggerContext(now: clock.now, calendar: clock.calendar)
 
-        // 只在当前启用方案里找该动作，避免跨方案误记。
+        // 只在当前启用方案里找该动作，避免跨方案误记；过期的一次性动作同样不可记。
         let plans = try await planRepo.loadAll()
         let activeID = try await activeStore.loadID()
         guard let plan = plans.first(where: { $0.id == activeID }) ?? plans.first,
               let action = plan.actions.first(where: {
                   $0.id == actionID && $0.isEnabled && $0.config.channel == .trigger
+                      && $0.isEffective(on: context.dayKey)
               })
         else { return .ignored }
 

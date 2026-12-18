@@ -7,29 +7,35 @@ public enum FeedbackPayloadBuilder {
         plan: Plan,
         feedbacks: [ActionFeedback],
         counters: [String: Int],
-        overwrites: [String: Int] = [:]
+        overwrites: [String: Int] = [:],
+        dayKey: String? = nil
     ) -> FeedbackPayload? {
         guard let first = feedbacks.first else { return nil }
 
         let merged = counters.merging(overwrites) { _, new in new }
+        let triggers = plan.actions.filter { action in
+            guard action.isEnabled, action.config.channel == .trigger else { return false }
+            if let dayKey { return action.isEffective(on: dayKey) }
+            return true
+        }
         var done = 0
         var total = 0
         var hasFinite = false
-        for action in plan.actions where action.isEnabled && action.config.channel == .trigger {
+        for action in triggers {
             guard let limit = action.config.displayTotal else { continue }
             hasFinite = true
             total += limit
             done += min(merged[action.id] ?? 0, limit)
         }
-        let unlimited = plan.actions
-            .filter { $0.isEnabled && $0.config.channel == .trigger && $0.config.displayTotal == nil }
+        let unlimited = triggers
+            .filter { $0.config.displayTotal == nil }
             .reduce(0) { $0 + (merged[$1.id] ?? 0) }
 
         return FeedbackPayload(
             planName: plan.name,
             actionName: first.actionName,
             detailText: detailText(for: first),
-            completed: plan.isComplete(counters: merged),
+            completed: plan.isComplete(counters: merged, onDayKey: dayKey),
             doneCount: done,
             totalCount: hasFinite ? total : nil,
             unlimitedRecorded: unlimited
@@ -57,7 +63,9 @@ public enum FeedbackPayloadBuilder {
         context: TriggerContext
     ) -> ExpandedSummary {
         let counters = ExecutionRecord.counters(from: records)
-        let triggers = plan.actions.filter { $0.isEnabled && $0.config.channel == .trigger }
+        let triggers = plan.actions.filter {
+            $0.isEnabled && $0.config.channel == .trigger && $0.isEffective(on: context.dayKey)
+        }
         let weekday = Weekday(calendar: context.calendar, date: context.now)
         var completedTasks = 0
         var canCheckIn = false
@@ -138,7 +146,10 @@ public enum FeedbackPayloadBuilder {
         context: TriggerContext
     ) -> Bool {
         let config = action.config
-        if !config.weekdays.isEmpty {
+        // 一次性动作只在生效日当天可用（不参与星期循环）。
+        if let oneTimeDayKey = action.oneTimeDayKey {
+            guard oneTimeDayKey == context.dayKey else { return false }
+        } else if !config.weekdays.isEmpty {
             guard let weekday, config.weekdays.contains(weekday) else { return false }
         }
         if let window = config.window,

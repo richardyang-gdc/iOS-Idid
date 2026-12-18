@@ -63,6 +63,8 @@
 		BB00000000000000000010B0 /* RefreshRemindersUseCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010B0 /* RefreshRemindersUseCase.swift */; };
 		BB00000000000000000010B1 /* QuickGuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010B1 /* QuickGuideView.swift */; };
 		BB00000000000000000010B2 /* InterfaceGuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010B2 /* InterfaceGuideView.swift */; };
+		BB00000000000000000010C0 /* FeelingPhotoStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010C0 /* FeelingPhotoStore.swift */; };
+		BB00000000000000000010C1 /* FeelingPhotoViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010C1 /* FeelingPhotoViews.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -145,6 +147,8 @@
 		AA00000000000000000010B0 /* RefreshRemindersUseCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RefreshRemindersUseCase.swift; sourceTree = "<group>"; };
 		AA00000000000000000010B1 /* QuickGuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickGuideView.swift; sourceTree = "<group>"; };
 		AA00000000000000000010B2 /* InterfaceGuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InterfaceGuideView.swift; sourceTree = "<group>"; };
+		AA00000000000000000010C0 /* FeelingPhotoStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeelingPhotoStore.swift; sourceTree = "<group>"; };
+		AA00000000000000000010C1 /* FeelingPhotoViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeelingPhotoViews.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -281,6 +285,7 @@
 			children = (
 				AA0000000000000000001031,
 				AA0000000000000000001048, /* GRDBStore.swift */
+				AA00000000000000000010C0, /* FeelingPhotoStore.swift */
 			);
 			path = Repositories;
 			sourceTree = "<group>";
@@ -322,6 +327,7 @@
 				AA000000000000000000103E,
 				AA0000000000000000001050, /* Color+Hex.swift */
 				AA0000000000000000001051, /* FeelingEditorView.swift */
+				AA00000000000000000010C1, /* FeelingPhotoViews.swift */
 				AA00000000000000000010B1, /* QuickGuideView.swift */
 				AA00000000000000000010B2, /* InterfaceGuideView.swift */
 			);
@@ -589,6 +595,8 @@
 				BB00000000000000000010B0 /* RefreshRemindersUseCase.swift in Sources */,
 				BB00000000000000000010B1 /* QuickGuideView.swift in Sources */,
 				BB00000000000000000010B2 /* InterfaceGuideView.swift in Sources */,
+				BB00000000000000000010C0 /* FeelingPhotoStore.swift in Sources */,
+				BB00000000000000000010C1 /* FeelingPhotoViews.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -694,6 +702,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = IDid;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Used to take a photo as an attachment to your feeling.";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -721,6 +730,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = IDid;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Used to take a photo as an attachment to your feeling.";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

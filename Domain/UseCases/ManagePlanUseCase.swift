@@ -72,3 +72,50 @@ public struct ManagePlanUseCase: Sendable {
         return result
     }
 }
+
+/// 一次性动作（「不重复」）过期收口：
+/// 跨过生效日之后，把动作自动标记为不启用并持久化，随后按当前启用方案重排提醒。
+/// 幂等：没有过期动作时不写存储。
+public struct ExpireOneTimeActionsUseCase: Sendable {
+    private let planRepo: any PlanRepository
+    private let refreshReminders: RefreshRemindersUseCase
+    private let clock: any ClockProviding
+
+    public init(
+        planRepo: any PlanRepository,
+        refreshReminders: RefreshRemindersUseCase,
+        clock: any ClockProviding = SystemClock()
+    ) {
+        self.planRepo = planRepo
+        self.refreshReminders = refreshReminders
+        self.clock = clock
+    }
+
+    /// 扫描全部方案，把所有已过期的一次性触发动作标记为不启用。
+    /// - Returns: 是否有动作被自动标记为不启用。
+    @discardableResult
+    public func execute() async throws -> Bool {
+        let todayKey = clock.now.dayKey(calendar: clock.calendar)
+        let plans = try await planRepo.loadAll()
+        var changed = false
+        for plan in plans {
+            var updated = plan
+            var planChanged = false
+            for index in updated.actions.indices {
+                let action = updated.actions[index]
+                guard action.config.channel == .trigger else { continue }
+                guard action.isEnabled, action.isExpired(onDayKey: todayKey) else { continue }
+                updated.actions[index].isEnabled = false
+                planChanged = true
+            }
+            if planChanged {
+                try await planRepo.upsert(updated)
+                changed = true
+            }
+        }
+        if changed {
+            try await refreshReminders.execute()
+        }
+        return changed
+    }
+}

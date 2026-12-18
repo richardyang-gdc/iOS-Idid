@@ -71,10 +71,16 @@ public final class PlanViewModel: ObservableObject {
             let context = TriggerContext(now: clock.now, calendar: clock.calendar)
             async let dayRecords = container.recordRepo.records(on: context.dayKey)
             async let feelingKeys = container.feelingRepo.actionFeelingKeys(on: context.dayKey)
-            async let dayFeeling = container.feelingRepo.feeling(on: context.dayKey)
+            // 当日感受按计划隔离：只读当前启用计划这一条，切换计划后图标状态才跟着切换。
+            var planDayFeeling: DailyFeeling?
+            if let plan {
+                planDayFeeling = try? await container.feelingRepo.feeling(
+                    on: context.dayKey, planID: plan.id
+                )
+            }
             let records = try await dayRecords
             let recordedFeelingKeys = try await feelingKeys
-            let hasDayFeeling = (try await dayFeeling) != nil
+            let hasDayFeeling = planDayFeeling != nil
 
             let counters = ExecutionRecord.counters(from: records)
             // 一次分组同时取当天首末打卡时刻，避免为两个字段各遍历一遍。
@@ -94,7 +100,9 @@ public final class PlanViewModel: ObservableObject {
                     guard case .reminder(let target, _, _) = action.config else { return nil }
                     return target
                 })
-                for action in plan.actions where action.isEnabled && action.config.channel == .trigger {
+                for action in plan.actions where action.isEnabled
+                    && action.config.channel == .trigger
+                    && action.isEffective(on: context.dayKey) {
                     let count = counters[action.id] ?? 0
                     let actionTotal = action.config.displayTotal
                     actionProgress.append(ActionProgress(
@@ -248,13 +256,14 @@ public final class PlanViewModel: ObservableObject {
     /// 灵动岛反馈：取数组顺序最靠前的命中动作反馈，构造纯值 payload。
     private func announce(plan: Plan, feedbacks: [ActionFeedback]) async {
         let counters = snapshot.actions.reduce(into: [String: Int]()) { $0[$1.id] = $1.count }
+        let context = TriggerContext(now: clock.now, calendar: clock.calendar)
         guard let payload = FeedbackPayloadBuilder.build(
             plan: plan,
             feedbacks: feedbacks,
             counters: counters,
-            overwrites: FeedbackPayloadBuilder.overwrites(from: feedbacks)
+            overwrites: FeedbackPayloadBuilder.overwrites(from: feedbacks),
+            dayKey: context.dayKey
         ) else { return }
-        let context = TriggerContext(now: clock.now, calendar: clock.calendar)
         await PlanLiveActivityController.sync(
             plan: plan,
             payload: payload,

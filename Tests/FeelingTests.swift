@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 import XCTest
 @testable import iOS_Idid
 
@@ -101,10 +102,10 @@ final class FeelingTests: XCTestCase {
     func testFeelingSaveOverwritesSameDay() async throws {
         let store = try makeStore()
         let day = "2026-12-07"
-        try await store.save(DailyFeeling(dayKey: day, moodValue: 0.2, text: "first"))
-        try await store.save(DailyFeeling(dayKey: day, moodValue: 0.8, text: "second"))
+        try await store.save(DailyFeeling(dayKey: day, planID: "p1", moodValue: 0.2, text: "first"))
+        try await store.save(DailyFeeling(dayKey: day, planID: "p1", moodValue: 0.8, text: "second"))
 
-        let feeling = try await store.feeling(on: day)
+        let feeling = try await store.feeling(on: day, planID: "p1")
         XCTAssertNotNil(feeling)
         XCTAssertEqual(feeling?.moodValue, 0.8)
         XCTAssertEqual(feeling?.text, "second")
@@ -122,19 +123,19 @@ final class FeelingTests: XCTestCase {
         let store = try makeStore()
         let day = "2026-12-08"
         let text = "第一行\n第二行\n\n第四行"
-        try await store.save(DailyFeeling(dayKey: day, moodValue: 0.6, text: text))
+        try await store.save(DailyFeeling(dayKey: day, planID: "p1", moodValue: 0.6, text: text))
 
-        let feeling = try await store.feeling(on: day)
+        let feeling = try await store.feeling(on: day, planID: "p1")
         XCTAssertEqual(feeling?.text, text, "多行文本与换行符应原样保留")
     }
 
     func testFeelingDeleteRemovesWholeRow() async throws {
         let store = try makeStore()
         let day = "2026-12-07"
-        try await store.save(DailyFeeling(dayKey: day, moodValue: 0.5, text: "note"))
-        try await store.delete(dayKey: day)
+        try await store.save(DailyFeeling(dayKey: day, planID: "p1", moodValue: 0.5, text: "note"))
+        try await store.delete(dayKey: day, planID: "p1")
 
-        XCTAssertNil(try await store.feeling(on: day))
+        XCTAssertNil(try await store.feeling(on: day, planID: "p1"))
     }
 
     func testCalendarDotPrefersFootprintCompletionOverFeeling() {
@@ -181,10 +182,10 @@ final class FeelingTests: XCTestCase {
 
     func testAllFeelingsReturnsEveryDayForCalendarDots() async throws {
         let store = try makeStore()
-        try await store.save(DailyFeeling(dayKey: "2026-12-05", moodValue: 0.2))
-        try await store.save(DailyFeeling(dayKey: "2026-12-09", moodValue: 0.9))
-        // 同一天覆盖：批量读取也应只剩一条
-        try await store.save(DailyFeeling(dayKey: "2026-12-09", moodValue: 0.4))
+        try await store.save(DailyFeeling(dayKey: "2026-12-05", planID: "p1", moodValue: 0.2))
+        try await store.save(DailyFeeling(dayKey: "2026-12-09", planID: "p1", moodValue: 0.9))
+        // 同一天同计划覆盖：批量读取也应只剩一条
+        try await store.save(DailyFeeling(dayKey: "2026-12-09", planID: "p1", moodValue: 0.4))
 
         let all = try await store.allFeelings()
         XCTAssertEqual(all.count, 2)
@@ -196,6 +197,45 @@ final class FeelingTests: XCTestCase {
             MoodPalette.interpolatedHex(at: 0.2),
             MoodPalette.interpolatedHex(at: 0.4)
         )
+    }
+
+    /// 当日感受按计划隔离：同一天不同计划各存一份，互不覆盖；删除也互不影响。
+    func testFeelingIsScopedByPlan() async throws {
+        let store = try makeStore()
+        let day = "2026-12-07"
+        try await store.save(DailyFeeling(
+            dayKey: day, planID: "p1", planName: "Plan A", moodValue: 0.2, text: "A"
+        ))
+        try await store.save(DailyFeeling(
+            dayKey: day, planID: "p2", planName: "Plan B", moodValue: 0.9, text: "B"
+        ))
+
+        let a = try await store.feeling(on: day, planID: "p1")
+        let b = try await store.feeling(on: day, planID: "p2")
+        XCTAssertEqual(a?.moodValue, 0.2)
+        XCTAssertEqual(a?.planName, "Plan A")
+        XCTAssertEqual(b?.moodValue, 0.9)
+        XCTAssertEqual(b?.planName, "Plan B")
+        XCTAssertEqual(try await store.allFeelings().count, 2)
+
+        try await store.delete(dayKey: day, planID: "p1")
+        XCTAssertNil(try await store.feeling(on: day, planID: "p1"))
+        XCTAssertNotNil(try await store.feeling(on: day, planID: "p2"), "删一个计划的感受不应影响其他计划")
+    }
+
+    /// 保留首次创建时间：编辑同一条时 updatedAt 刷新、createdAt 可用外部传入保留。
+    func testFeelingPreservesCreatedAt() async throws {
+        let store = try makeStore()
+        let day = "2026-12-07"
+        let created = date(8)
+        let updated = date(10)
+        try await store.save(DailyFeeling(
+            dayKey: day, planID: "p1", planName: "P", moodValue: 0.4,
+            createdAt: created, updatedAt: updated
+        ))
+        let loaded = try await store.feeling(on: day, planID: "p1")
+        XCTAssertEqual(loaded?.createdAt, created)
+        XCTAssertEqual(loaded?.updatedAt, updated)
     }
 
     // MARK: - 派生规则
@@ -238,11 +278,11 @@ final class FeelingTests: XCTestCase {
             delta: nil, sequence: 1
         )
         try await store.append([record])
-        try await store.save(DailyFeeling(dayKey: day, moodValue: 0.6))
+        try await store.save(DailyFeeling(dayKey: day, planID: "p", moodValue: 0.6))
 
         try await store.clear(dayKey: day)
         XCTAssertTrue((try await store.records(on: day)).isEmpty)
-        XCTAssertNotNil(try await store.feeling(on: day))
+        XCTAssertNotNil(try await store.feeling(on: day, planID: "p"))
     }
 
     func testDeletePlanKeepsFeeling() async throws {
@@ -252,10 +292,10 @@ final class FeelingTests: XCTestCase {
         try await planStore.upsert(plan)
 
         let store = try makeStore()
-        try await store.save(DailyFeeling(dayKey: "2026-12-07", moodValue: 0.4))
+        try await store.save(DailyFeeling(dayKey: "2026-12-07", planID: plan.id, moodValue: 0.4))
 
         try await planStore.delete(id: plan.id)
-        XCTAssertNotNil(try await store.feeling(on: "2026-12-07"))
+        XCTAssertNotNil(try await store.feeling(on: "2026-12-07", planID: plan.id))
     }
 
     // MARK: - 通知链
@@ -389,14 +429,91 @@ final class FeelingTests: XCTestCase {
         let day1 = record(plan: plan, action: plan.actions[0], day: "2026-12-06")
         let day2 = record(plan: plan, action: plan.actions[0], day: "2026-12-07")
         try await store.append([day1, day2])
-        try await store.save(DailyFeeling(dayKey: "2026-12-06", moodValue: 0.5))
-        try await store.save(DailyFeeling(dayKey: "2026-12-07", moodValue: 0.7))
+        try await store.save(DailyFeeling(dayKey: "2026-12-06", planID: "p", moodValue: 0.5))
+        try await store.save(DailyFeeling(dayKey: "2026-12-07", planID: "p", moodValue: 0.7))
 
         try await store.clearAllRecords()
         try await store.clearAllFeelings()
 
         XCTAssertTrue((try await store.allRecords()).isEmpty)
-        XCTAssertNil(try await store.feeling(on: "2026-12-06"))
-        XCTAssertNil(try await store.feeling(on: "2026-12-07"))
+        XCTAssertNil(try await store.feeling(on: "2026-12-06", planID: "p"))
+        XCTAssertNil(try await store.feeling(on: "2026-12-07", planID: "p"))
+    }
+
+    // MARK: - 照片附件
+
+    func testFeelingRoundTripWithPhotos() async throws {
+        let store = try makeStore()
+        let photos = [
+            FeelingPhoto(id: "photo-1", createdAt: date(9)),
+            FeelingPhoto(id: "photo-2", createdAt: date(10)),
+        ]
+        try await store.save(DailyFeeling(
+            dayKey: "2026-12-07", planID: "p1", planName: "P1",
+            moodValue: 0.6, text: "note", photos: photos
+        ))
+        let daily = try await store.feeling(on: "2026-12-07", planID: "p1")
+        XCTAssertEqual(daily?.photos.map(\.id), ["photo-1", "photo-2"])
+        XCTAssertEqual(
+            daily?.photos.first?.createdAt.timeIntervalSince1970 ?? 0,
+            date(9).timeIntervalSince1970,
+            accuracy: 0.001
+        )
+
+        try await store.saveActionFeeling(ActionFeeling(
+            dayKey: "2026-12-07", planID: "p1", actionID: "a1",
+            planName: "P1", actionName: "A1",
+            moodValue: 0.4, text: "", photos: [photos[1]]
+        ))
+        let action = try await store.actionFeeling(dayKey: "2026-12-07", planID: "p1", actionID: "a1")
+        XCTAssertEqual(action?.photos.map(\.id), ["photo-2"])
+    }
+
+    func testFeelingWithoutPhotosLoadsEmptyArray() async throws {
+        let store = try makeStore()
+        try await store.save(DailyFeeling(dayKey: "2026-12-07", planID: "p1", moodValue: 0.5))
+        let daily = try await store.feeling(on: "2026-12-07", planID: "p1")
+        XCTAssertEqual(daily?.photos, [])
+    }
+
+    func testPhotoStoreResizesAndDeletesFiles() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("idid-photo-store-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = FeelingPhotoStore(directory: directory)
+
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        let source = UIGraphicsImageRenderer(
+            size: CGSize(width: 2400, height: 1200),
+            format: format
+        ).image { context in
+            UIColor.systemTeal.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 2400, height: 1200))
+        }
+        let jpeg = try XCTUnwrap(source.jpegData(compressionQuality: 0.9))
+
+        let photo = try store.save(imageData: jpeg, createdAt: date(9))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: store.originalURL(for: photo).path))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: store.thumbnailURL(for: photo).path))
+
+        let original = try XCTUnwrap(UIImage(contentsOfFile: store.originalURL(for: photo).path))
+        XCTAssertEqual(max(original.size.width, original.size.height), FeelingPhotoStore.maxPixelDimension, accuracy: 1)
+        let thumb = try XCTUnwrap(UIImage(contentsOfFile: store.thumbnailURL(for: photo).path))
+        XCTAssertEqual(max(thumb.size.width, thumb.size.height), FeelingPhotoStore.thumbnailPixelDimension, accuracy: 1)
+
+        store.delete(photo)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: store.originalURL(for: photo).path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: store.thumbnailURL(for: photo).path))
+    }
+
+    func testPhotoStoreRejectsInvalidData() {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("idid-photo-store-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = FeelingPhotoStore(directory: directory)
+        XCTAssertThrowsError(try store.save(imageData: Data([0x00, 0x01, 0x02])))
     }
 }
+

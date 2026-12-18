@@ -6,6 +6,7 @@ public struct ClearEverythingUseCase: Sendable {
     private let runtimeRepo: any ActionRuntimeRepository
     private let recordRepo: any ExecutionRecordRepository
     private let feelingRepo: any FeelingRepository
+    private let photoStore: FeelingPhotoStore
     private let planRepo: any PlanRepository
     private let refreshReminders: RefreshRemindersUseCase
 
@@ -13,12 +14,14 @@ public struct ClearEverythingUseCase: Sendable {
         runtimeRepo: any ActionRuntimeRepository,
         recordRepo: any ExecutionRecordRepository,
         feelingRepo: any FeelingRepository,
+        photoStore: FeelingPhotoStore,
         planRepo: any PlanRepository,
         refreshReminders: RefreshRemindersUseCase
     ) {
         self.runtimeRepo = runtimeRepo
         self.recordRepo = recordRepo
         self.feelingRepo = feelingRepo
+        self.photoStore = photoStore
         self.planRepo = planRepo
         self.refreshReminders = refreshReminders
     }
@@ -35,6 +38,7 @@ public struct ClearEverythingUseCase: Sendable {
         try await recordRepo.clearAllRecords()
         try await feelingRepo.clearAllFeelings()
         try await feelingRepo.clearAllActionFeelings()
+        photoStore.deleteAll()
 
         // 经统一入口重排，避免清空后残留旧排程；真相源取当前启用方案。
         try await refreshReminders.execute()

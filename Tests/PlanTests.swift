@@ -519,4 +519,149 @@ final class PlanTests: XCTestCase {
         let after = await scheduler.pendingIdentifiers()
         XCTAssertTrue(after.isEmpty, "没有启用方案时应清空全部旧提醒 pending")
     }
+
+    // MARK: - 一次性动作（「不重复」）
+
+    // 过期的一次性动作不再触发，也不写历史记录；生效日当天的仍正常。
+    func testExpiredOneTimeActionIgnored() async throws {
+        let store = InMemoryPlanStore()
+        let expired = ActionInstance(
+            name: "过期", config: .checkIn(targetRounds: 1, window: nil, weekdays: []),
+            oneTimeDayKey: "2026-12-06"
+        )
+        let today = ActionInstance(
+            name: "当日", config: .checkIn(targetRounds: 1, window: nil, weekdays: []),
+            oneTimeDayKey: "2026-12-07"
+        )
+        let plan = Plan(name: "P", actions: [expired, today])
+        try await store.upsert(plan)
+        try await store.saveID(plan.id)
+
+        let outcome = try await makeUseCase(store, at: date(9, 0, day: 7), interval: 0).execute()
+        guard case .recorded(_, let feedbacks, let event) = outcome else {
+            return XCTFail("当日一次性动作应触发")
+        }
+        XCTAssertEqual(feedbacks.map(\.actionID), [today.id])
+        XCTAssertEqual(event.records.map(\.actionID), [today.id])
+
+        let recordUseCase = RecordActionUseCase(
+            planRepo: store, activeStore: store, runtimeRepo: store, recordRepo: store,
+            registry: ActionExecutorRegistry([CheckInExecutor(), CounterExecutor()]),
+            clock: FixedClock(now: date(9, 0, day: 7)), minimumInterval: 0
+        )
+        let expiredOutcome = try await recordUseCase.execute(actionID: expired.id, forced: true)
+        guard case .ignored = expiredOutcome else {
+            return XCTFail("过期动作长按也不应记入历史")
+        }
+    }
+
+    // 跨日后自动把过期的一次性动作标记为不启用，幂等；生效日当天与普通重复动作不受影响。
+    func testExpireOneTimeActionsMarksDisabledAndKeepsToday() async throws {
+        let store = InMemoryPlanStore()
+        let scheduler = RecordingScheduler()
+        let coordinator = ReminderCoordinator(
+            scheduling: scheduler, recordRepo: store, scheduleActions: [ReminderExecutor()]
+        )
+        let refresh = RefreshRemindersUseCase(
+            planRepo: store, activeStore: store,
+            coordinator: coordinator, clock: FixedClock(now: date(9, 0, day: 7))
+        )
+        let expire = ExpireOneTimeActionsUseCase(
+            planRepo: store, refreshReminders: refresh, clock: FixedClock(now: date(9, 0, day: 7))
+        )
+        let expired = ActionInstance(
+            name: "过期", config: .checkIn(targetRounds: 1, window: nil, weekdays: []),
+            oneTimeDayKey: "2026-12-06"
+        )
+        let today = ActionInstance(
+            name: "当日", config: .checkIn(targetRounds: 1, window: nil, weekdays: []),
+            oneTimeDayKey: "2026-12-07"
+        )
+        let repeating = ActionInstance(
+            name: "每天", config: .checkIn(targetRounds: 1, window: nil, weekdays: [])
+        )
+        let plan = Plan(name: "P", actions: [expired, today, repeating])
+        try await store.upsert(plan)
+        try await store.saveID(plan.id)
+
+        let changed = try await expire.execute()
+        XCTAssertTrue(changed)
+        let updated = try await store.loadAll().first
+        XCTAssertEqual(updated?.actions.first(where: { $0.id == expired.id })?.isEnabled, false)
+        XCTAssertEqual(updated?.actions.first(where: { $0.id == today.id })?.isEnabled, true)
+        XCTAssertEqual(updated?.actions.first(where: { $0.id == repeating.id })?.isEnabled, true)
+
+        let changedAgain = try await expire.execute()
+        XCTAssertFalse(changedAgain, "已收口后再次执行不应重复写存储")
+    }
+
+    // 一次性动作的提醒只在生效日当天排程，不排未来日期；过期后不排。
+    func testOneTimeReminderSchedulesOnlyEffectiveDay() async throws {
+        let scheduler = RecordingScheduler()
+        let window = TimeWindow(startHour: 8, startMinute: 0, endHour: 9, endMinute: 0)!
+        let trigger = ActionInstance(
+            name: "A", config: .checkIn(targetRounds: 1, window: window, weekdays: []),
+            oneTimeDayKey: "2026-12-07"
+        )
+        let reminder = ActionInstance(
+            name: "R", config: .reminder(targetActionID: trigger.id, leadMinutes: 15, sound: nil),
+            reminderTiming: .afterStart
+        )
+        let plan = Plan(name: "P", actions: [trigger, reminder])
+        let context = TriggerContext(now: date(0, 1, day: 7), calendar: FixedClock(now: date(0, 1, day: 7)).calendar)
+        try await ReminderExecutor().reschedule(
+            plan: plan, action: reminder, scheduling: scheduler,
+            context: context, completedDayKeys: [], capacity: 10
+        )
+        let scheduled = await scheduler.scheduled
+        XCTAssertEqual(scheduled.count, 1)
+        XCTAssertEqual(
+            scheduled.first?.identifier,
+            ReminderExecutor.identifier(reminderID: reminder.id, dayKey: "2026-12-07")
+        )
+
+        // 过期后（生效日为昨天）不再排程。
+        let expiredScheduler = RecordingScheduler()
+        var expired = plan
+        expired.actions[0].oneTimeDayKey = "2026-12-06"
+        try await ReminderExecutor().reschedule(
+            plan: expired, action: reminder, scheduling: expiredScheduler,
+            context: context, completedDayKeys: [], capacity: 10
+        )
+        let expiredScheduled = await expiredScheduler.scheduled
+        XCTAssertTrue(expiredScheduled.isEmpty)
+    }
+
+    // 历史过滤：停用 / 过期动作的记录不进入足印，快照同步剔除，完成度不被拖成部分完成。
+    func testHistoryHidesDisabledAndExpiredActions() {
+        let a = ActionInstance(
+            name: "重复", config: .checkIn(targetRounds: 1, window: nil, weekdays: [])
+        )
+        let b = ActionInstance(
+            name: "一次性", config: .checkIn(targetRounds: 1, window: nil, weekdays: []),
+            isEnabled: false, oneTimeDayKey: "2026-12-06"
+        )
+        let c = ActionInstance(
+            name: "手动停用", config: .checkIn(targetRounds: 1, window: nil, weekdays: []),
+            isEnabled: false
+        )
+        let aEnabled = a
+        var bEnabled = b; bEnabled.isEnabled = true
+        var cEnabled = c; cEnabled.isEnabled = true
+        let recordedPlan = Plan(name: "P", actions: [aEnabled, bEnabled, cEnabled])
+        let currentPlan = Plan(name: "P", actions: [a, b, c])
+        let snapshot = PlanSnapshot(plan: recordedPlan, at: date(9, 0, day: 6))
+        let records = [a, b, c].map { action in
+            ExecutionRecord(
+                planID: currentPlan.id, planName: currentPlan.name,
+                actionID: action.id, actionName: action.name, kind: .checkIn,
+                timestamp: date(9, 0, day: 6), dayKey: "2026-12-06",
+                delta: nil, sequence: 1, planSnapshot: snapshot
+            )
+        }
+        let visible = ExecutionRecord.visibleInHistory(records, plans: [currentPlan], todayKey: "2026-12-07")
+        XCTAssertEqual(visible.map(\.actionID), [a.id])
+        XCTAssertEqual(visible.first?.planSnapshot?.actions.map(\.actionID), [a.id])
+        XCTAssertEqual(ExecutionRecord.dayCompletion(from: visible), .full)
+    }
 }

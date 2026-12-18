@@ -32,7 +32,8 @@ struct DoneIntent: LiveActivityIntent {
                 plan: plan,
                 feedbacks: feedbacks,
                 counters: counters,
-                overwrites: FeedbackPayloadBuilder.overwrites(from: feedbacks)
+                overwrites: FeedbackPayloadBuilder.overwrites(from: feedbacks),
+                dayKey: context.dayKey
             ) {
                 // 常驻卡只做 update：后台打卡后图标和计划名仍在，进度与动作行刷新。
                 await PlanLiveActivityController.sync(

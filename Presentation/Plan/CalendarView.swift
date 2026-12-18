@@ -19,9 +19,10 @@ struct CalendarView: View {
     @State private var dayStates: [String: DayState] = [:]
     /// 现存方案 ID；记录的 planID 不在其中即来自已删除方案。
     @State private var existingPlanIDs: Set<String> = []
-    /// 所选日期的当日感受（一天最多一份）。
+    /// 所选日期的当日感受（当前启用计划的这一条，一天最多一份）。
     @State private var feeling: DailyFeeling?
-    /// 当前启用方案名：当日感受页副标题展示用，与计划页口径一致（activeStore 指向的方案）。
+    /// 当前启用方案 ID / 名称：当日感受页读写与副标题展示用，与计划页口径一致。
+    @State private var activePlanID = ""
     @State private var activePlanName = ""
     /// 所选日期里已记过感受的动作键（"planID|actionID"），驱动历史动作行图标空心/实心。
     @State private var recordedFeelingKeys: Set<String> = []
@@ -116,8 +117,13 @@ struct CalendarView: View {
             }
             .task { await reloadStates() }
             .task { await reloadRecords() }
-            // 切回足印 tab 时刷新当前启用方案名：方案切换不发 .planDidChange，需在出现时重取。
-            .onAppear { Task { await reloadActivePlanName() } }
+            // 切回足印 tab 时刷新当前启用方案及该计划当日感受：方案切换不发 .planDidChange。
+            .onAppear {
+                Task {
+                    await reloadActivePlanName()
+                    await reloadFeeling()
+                }
+            }
             .onChange(of: monthAnchor) { _, _ in Task { await reloadStates() } }
             .onChange(of: selectedDate) { _, _ in Task { await reloadRecords() } }
             // 清空足印：统一确认弹窗（系统原生 .alert），确认后整体重置并刷新当前选中日。
@@ -133,12 +139,11 @@ struct CalendarView: View {
             .navigationDestination(item: $feelingTarget) { target in
                 FeelingEditorView(container: container, target: target)
             }
-            // 保存或清除感受后，feelingRepo 会发 .planDidChange：刷新摘要、重算日历状态点
-            // （感受色点随编辑后的 moodValue 变化），并刷新动作感受键（图标空心/实心同步）。
+            // 保存或清除感受、方案/动作启用态变化后：刷新当前选中日明细、摘要、日历状态点
+            // （已停用/过期动作的记录不进入历史，日历状态点同步按过滤后的记录重算）。
             .onReceive(NotificationCenter.default.publisher(for: .planDidChange)) { _ in
                 Task {
-                    await reloadFeeling()
-                    await reloadActionFeelingKeys()
+                    await reloadRecords()
                     await reloadStates()
                 }
             }
@@ -590,6 +595,7 @@ struct CalendarView: View {
         Button {
             feelingTarget = .day(
                 dayKey: selectedDate.dayKey(calendar: .current),
+                planID: activePlanID,
                 planName: activePlanName
             )
         } label: {
@@ -624,18 +630,26 @@ struct CalendarView: View {
 
     private func reloadStates() async {
         let all = (try? await container.recordRepo.allRecords()) ?? []
+        let plans = (try? await container.planRepo.loadAll()) ?? []
         let feelings = (try? await container.feelingRepo.allFeelings()) ?? []
-
-        let recordsByKey = Dictionary(grouping: all, by: \.dayKey)
-        let feelingByKey = Dictionary(uniqueKeysWithValues: feelings.map { ($0.dayKey, $0) })
         let todayKey = Date().dayKey(calendar: .current)
-        let allKeys = Set(recordsByKey.keys).union(feelingByKey.keys)
+        // 已停用 / 过期动作的记录不进入历史（日历状态点与明细同一口径）。
+        let visible = ExecutionRecord.visibleInHistory(all, plans: plans, todayKey: todayKey)
+
+        let recordsByKey = Dictionary(grouping: visible, by: \.dayKey)
+        let feelingsByDay = Dictionary(grouping: feelings, by: \.dayKey)
+        let activeID = try? await container.activeStore.loadID()
+        let allKeys = Set(recordsByKey.keys).union(feelingsByDay.keys)
 
         var result: [String: DayState] = [:]
         for key in allKeys {
+            // 同一天多个计划都有当日感受时：当前启用计划优先，否则取最近更新的那条。
+            let dayFeelings = feelingsByDay[key] ?? []
+            let chosenFeeling = dayFeelings.first { $0.planID == activeID }
+                ?? dayFeelings.max { $0.updatedAt < $1.updatedAt }
             let state = Self.dotState(
                 records: recordsByKey[key] ?? [],
-                feeling: feelingByKey[key],
+                feeling: chosenFeeling,
                 isToday: key == todayKey
             )
             if state != .none { result[key] = state }
@@ -654,28 +668,41 @@ struct CalendarView: View {
     }
 
     private func reloadRecords() async {
-        async let dayRecords = container.recordRepo.records(on: selectedDate.dayKey(calendar: .current))
+        let dayKey = selectedDate.dayKey(calendar: .current)
+        async let dayRecords = container.recordRepo.records(on: dayKey)
         async let plans = container.planRepo.loadAll()
-        records = (try? await dayRecords) ?? []
+        let rawRecords = (try? await dayRecords) ?? []
         let loadedPlans = (try? await plans) ?? []
         existingPlanIDs = Set(loadedPlans.map(\.id))
+        let todayKey = Date().dayKey(calendar: .current)
+        // 已停用 / 过期动作不在历史里展示（与日历状态点、今日计划页同口径）。
+        records = ExecutionRecord.visibleInHistory(rawRecords, plans: loadedPlans, todayKey: todayKey)
         await reloadActivePlanName(from: loadedPlans)
         await reloadFeeling()
         await reloadActionFeelingKeys()
     }
 
-    /// 当前启用方案名：与计划页同一口径（activeStore 指向的方案，缺失时回退第一个）。
+    /// 当前启用方案 ID / 名称：与计划页同一口径（activeStore 指向的方案，缺失时回退第一个）。
     private func reloadActivePlanName(from loadedPlans: [Plan]? = nil) async {
         var plans = loadedPlans ?? []
         if loadedPlans == nil {
             plans = (try? await container.planRepo.loadAll()) ?? []
         }
-        let activeID = try? await container.activeStore.loadID()
-        activePlanName = (plans.first { $0.id == activeID } ?? plans.first)?.name ?? ""
+        let activeID = (try? await container.activeStore.loadID()) ?? ""
+        let target = plans.first { $0.id == activeID } ?? plans.first
+        activePlanID = target?.id ?? ""
+        activePlanName = target?.name ?? ""
     }
 
     private func reloadFeeling() async {
-        feeling = try? await container.feelingRepo.feeling(on: selectedDate.dayKey(calendar: .current))
+        guard !activePlanID.isEmpty else {
+            feeling = nil
+            return
+        }
+        feeling = try? await container.feelingRepo.feeling(
+            on: selectedDate.dayKey(calendar: .current),
+            planID: activePlanID
+        )
     }
 
     private func reloadActionFeelingKeys() async {

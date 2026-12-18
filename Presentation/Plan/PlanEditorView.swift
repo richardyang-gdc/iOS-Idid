@@ -347,12 +347,20 @@ struct PlanEditorView: View {
         .buttonStyle(.plain)
     }
 
-    /// 第二行只显示有效时段：无时段=全天；星期为空=每天。
+    /// 第二行只显示有效时段：无时段=全天；星期为空=每天；一次性动作显示「不重复」。
     private static func timeText(_ action: ActionInstance) -> String {
-        guard let window = action.config.window else {
-            return String(localized: "All day")
+        let scheduleText: String
+        if action.isOneTime {
+            scheduleText = String(localized: "No repeat")
+        } else {
+            scheduleText = weekdayText(action.config.weekdays)
         }
-        return "\(window.displayText) · \(weekdayText(action.config.weekdays))"
+        guard let window = action.config.window else {
+            return action.isOneTime
+                ? "\(String(localized: "All day")) · \(scheduleText)"
+                : String(localized: "All day")
+        }
+        return "\(window.displayText) · \(scheduleText)"
     }
 
     private static func weekdayText(_ weekdays: Set<Weekday>) -> String {

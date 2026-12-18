@@ -22,6 +22,8 @@ struct ActionEditorView: View {
     @State private var startMinutes: Int
     @State private var endMinutes: Int
     @State private var weekdays: Set<Weekday>
+    /// 「不重复」：一次性动作，只在设置当天有效；与 weekdays 互斥。
+    @State private var isOneTime: Bool
     @State private var isEnabled: Bool
     @State private var reminders: [ReminderDraft]
     /// 进入页面时的表单快照：返回 / 关闭时与当前值比较，判断是否需要提示放弃修改。
@@ -66,6 +68,7 @@ struct ActionEditorView: View {
             return "1"
         }()
         let initialWindowEnabled = resolved.config.window != nil
+        let initialOneTime = resolved.oneTimeDayKey != nil
         let initialStart = resolved.config.window?.startMinutes ?? 7 * 60 + 30
         let initialEnd = resolved.config.window?.endMinutes ?? 8 * 60 + 30
         let initialReminders: [ReminderDraft]
@@ -95,6 +98,7 @@ struct ActionEditorView: View {
         _startMinutes = State(initialValue: initialStart)
         _endMinutes = State(initialValue: initialEnd)
         _weekdays = State(initialValue: resolved.config.weekdays)
+        _isOneTime = State(initialValue: initialOneTime)
         _isEnabled = State(initialValue: resolved.isEnabled)
         _reminders = State(initialValue: initialReminders)
         _initialSnapshot = State(initialValue: ActionEditorSnapshot(
@@ -107,6 +111,7 @@ struct ActionEditorView: View {
             startMinutes: initialStart,
             endMinutes: initialEnd,
             weekdays: resolved.config.weekdays,
+            isOneTime: initialOneTime,
             isEnabled: resolved.isEnabled,
             reminders: initialReminders
         ))
@@ -209,6 +214,7 @@ struct ActionEditorView: View {
             startMinutes: startMinutes,
             endMinutes: endMinutes,
             weekdays: weekdays,
+            isOneTime: isOneTime,
             isEnabled: isEnabled,
             reminders: reminders
         ) != initialSnapshot
@@ -289,21 +295,28 @@ struct ActionEditorView: View {
 
     private var weekdaySection: some View {
         Section(String(localized: "Repeat Weekdays")) {
-            HStack(spacing: 6) {
+            HStack(spacing: 4) {
                 ForEach(Weekday.displayOrder, id: \.self) { day in
                     weekdayButton(day)
                 }
+                // 周日后面：不重复（一次性动作，只在当日有效）。
+                oneTimeButton
             }
-            Text(String(localized: "No selection means every day."))
+            Text(String(localized: "No selection means every day. No repeat is valid only today."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
     }
 
     private func weekdayButton(_ day: Weekday) -> some View {
-        let selected = weekdays.contains(day)
+        let selected = weekdays.contains(day) && !isOneTime
         return Button {
-            if selected { weekdays.remove(day) } else { weekdays.insert(day) }
+            if selected {
+                weekdays.remove(day)
+            } else {
+                weekdays.insert(day)
+                isOneTime = false
+            }
         } label: {
             Text(day.shortLabel)
                 .font(.caption)
@@ -320,6 +333,34 @@ struct ActionEditorView: View {
         }
         .buttonStyle(.borderless)
         .accessibilityLabel(Text(day.fullLabel))
+        .accessibilityAddTraits(selected ? [.isSelected] : [])
+    }
+
+    /// 「不重复」胶囊：与星期互斥；再点一次取消，回到「不选=每天」。
+    private var oneTimeButton: some View {
+        let selected = isOneTime
+        return Button {
+            if selected {
+                isOneTime = false
+            } else {
+                isOneTime = true
+                weekdays.removeAll()
+            }
+        } label: {
+            Text(String(localized: "No repeat"))
+                .font(.caption)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .padding(.horizontal, 4)
+                .frame(minWidth: 32, minHeight: 32)
+                .background(
+                    selected ? Color.accentColor : Color.secondary.opacity(0.15),
+                    in: Capsule()
+                )
+                .foregroundStyle(selected ? Color(uiColor: .systemBackground) : Color.primary)
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel(Text(String(localized: "No repeat")))
         .accessibilityAddTraits(selected ? [.isSelected] : [])
     }
 
@@ -501,6 +542,21 @@ struct ActionEditorView: View {
     /// 无时段时一律不产提醒——执行器也按「无 window 跳过」，避免留下永不触发的死数据。
     private func buildActions() -> (ActionInstance, [ActionInstance]) {
         let actionID = original?.id ?? UUID().uuidString
+        let todayKey = Date().dayKey(calendar: .current)
+        // 一次性动作的生效日：
+        // - 新选「不重复」→ 以保存当天为生效日；
+        // - 原本是一次性且已过期，用户手动重新打开 → 有效期刷新为今天；
+        // - 原本是一次性且仍停用（或陈旧数据仍启用但已过期）→ 保留原日期，维持过期状态。
+        let resolvedOneTimeDayKey: String? = {
+            guard isOneTime else { return nil }
+            if let stored = original?.oneTimeDayKey {
+                if isEnabled && stored < todayKey && original?.isEnabled == false {
+                    return todayKey
+                }
+                return stored
+            }
+            return todayKey
+        }()
         let config: ActionConfig
         switch selectedKind {
         case .counter:
@@ -508,13 +564,13 @@ struct ActionEditorView: View {
                 step: max(1, Int(stepText) ?? 1),
                 targetValue: totalValue == 0 ? nil : totalValue,
                 window: windowEnabled ? TimeWindow(startMinutes: startMinutes, endMinutes: endMinutes) : nil,
-                weekdays: weekdays
+                weekdays: isOneTime ? [] : weekdays
             )
         case .checkIn, .reminder:
             config = .checkIn(
                 targetRounds: totalValue == 0 ? nil : totalValue,
                 window: windowEnabled ? TimeWindow(startMinutes: startMinutes, endMinutes: endMinutes) : nil,
-                weekdays: weekdays
+                weekdays: isOneTime ? [] : weekdays
             )
         }
 
@@ -524,7 +580,8 @@ struct ActionEditorView: View {
             note: note,
             config: config,
             reminderText: nil,
-            isEnabled: isEnabled
+            isEnabled: isEnabled,
+            oneTimeDayKey: resolvedOneTimeDayKey
         )
 
         var reminderActions: [ActionInstance] = []
@@ -573,6 +630,7 @@ private struct ActionEditorSnapshot: Equatable {
     var startMinutes: Int
     var endMinutes: Int
     var weekdays: Set<Weekday>
+    var isOneTime: Bool
     var isEnabled: Bool
     var reminders: [ReminderDraft]
 }

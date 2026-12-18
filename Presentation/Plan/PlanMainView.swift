@@ -253,6 +253,7 @@ struct PlanMainView: View {
                 Button {
                     feelingTarget = .day(
                         dayKey: Date().dayKey(calendar: .current),
+                        planID: viewModel.snapshot.plan?.id ?? "",
                         planName: viewModel.snapshot.plan?.name ?? ""
                     )
                 } label: {

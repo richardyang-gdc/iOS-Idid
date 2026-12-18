@@ -1,8 +1,8 @@
 import Foundation
 import GRDB
 
-/// GRDB(SQLite) 实现：执行记录 + 当日感受。
-/// - 执行记录是不可变事实层；当日感受一天一份。
+/// 执行记录与感受的 GRDB(SQLite) 实现：执行记录 + 当日感受 + 动作当下感受。
+/// - 执行记录是不可变事实层；当日感受按 (day_key, plan_id) 一计划一天一份。
 /// - 写入后继续发 `.planDidChange`，保持上层 ViewModel 零改动。
 /// - schema 走 DatabaseMigrator；UserDefaults 旧数据用一次性 DTO 迁移，幂等。
 public actor GRDBStore: ExecutionRecordRepository, FeelingRepository {
@@ -41,6 +41,17 @@ public actor GRDBStore: ExecutionRecordRepository, FeelingRepository {
         return try? snapshotDecoder.decode(PlanSnapshot.self, from: data)
     }
 
+    /// 感受照片引用数组与 JSON 文本互转；列缺字段/坏数据时安全回落为空数组。
+    fileprivate static func encodePhotos(_ photos: [FeelingPhoto]) -> String {
+        guard let data = try? JSONEncoder().encode(photos),
+              let text = String(data: data, encoding: .utf8) else { return "[]" }
+        return text
+    }
+    fileprivate static func decodePhotos(_ text: String) -> [FeelingPhoto] {
+        guard let data = text.data(using: .utf8) else { return [] }
+        return (try? JSONDecoder().decode([FeelingPhoto].self, from: data)) ?? []
+    }
+
     // MARK: - 初始化与迁移
 
     /// - Parameter dbURL: sqlite 文件完整路径（含文件名）。
@@ -54,7 +65,7 @@ public actor GRDBStore: ExecutionRecordRepository, FeelingRepository {
         )
         self.dbQueue = try DatabaseQueue(path: dbURL.path)
 
-        try Self.migrator.migrate(dbQueue)
+        try Self.makeMigrator(defaults: defaults).migrate(dbQueue)
 
         // 只认 migratedKey 作为「迁移完成」的唯一真相源：
         // 迁移中途崩溃时标记未写，下次启动必须重试（INSERT OR REPLACE 幂等，不会重复）。
@@ -65,7 +76,10 @@ public actor GRDBStore: ExecutionRecordRepository, FeelingRepository {
         }
     }
 
-    private static let migrator: DatabaseMigrator = {
+    private static let plansDefaultsKey = "idid.plans.v2"
+    private static let activePlanDefaultsKey = "idid.plans.active.v2"
+
+    private static func makeMigrator(defaults: UserDefaults) -> DatabaseMigrator {
         var migrator = DatabaseMigrator()
         migrator.registerMigration("v1_createTables") { db in
             try db.create(table: "execution_records", ifNotExists: true) { table in
@@ -136,8 +150,99 @@ public actor GRDBStore: ExecutionRecordRepository, FeelingRepository {
                 ifNotExists: true
             )
         }
+        // v4：当日感受关联到具体计划，主键改为 (day_key, plan_id)，补 plan_name 快照与
+        // created_at，供计划切换隔离与按计划生成影片。旧行按当天记录/当前启用计划回填。
+        migrator.registerMigration("v4_planScopedDailyFeelings") { db in
+            try Self.migrateDailyFeelingsToPlanScoped(db: db, defaults: defaults)
+        }
+        // v5：感受照片附件引用（JSON 数组）。两表各加一列，旧行默认空数组；
+        // 图片文件由 FeelingPhotoStore 管理，数据库只存 id 与创建时间。
+        migrator.registerMigration("v5_feelingPhotos") { db in
+            try db.alter(table: "daily_feelings") { table in
+                table.add(column: "photos", .text).notNull().defaults(to: "[]")
+            }
+            try db.alter(table: "action_feelings") { table in
+                table.add(column: "photos", .text).notNull().defaults(to: "[]")
+            }
+        }
         return migrator
-    }()
+    }
+
+    /// v4 迁移：重建 daily_feelings 为计划级联合主键表并回填旧数据。
+    /// 归属规则：当天 execution_records 只含一个 planID 时归该计划（取当时名称快照）；
+    /// 跨多个计划或当天无记录时归迁移时的当前启用计划；都没有则留在空 planID 下。
+    /// createdAt 用旧行的 updated_at 回填，保证旧数据首次记录时间不丢。
+    private static func migrateDailyFeelingsToPlanScoped(db: Database, defaults: UserDefaults) throws {
+        var planNameByID: [String: String] = [:]
+        if let data = defaults.data(forKey: plansDefaultsKey),
+           let plans = try? JSONDecoder().decode([Plan].self, from: data) {
+            for plan in plans { planNameByID[plan.id] = plan.name }
+        }
+        let activeID = defaults.string(forKey: activePlanDefaultsKey) ?? ""
+
+        let legacyRows = try Row.fetchAll(
+            db,
+            sql: "SELECT day_key, mood_value, text, updated_at FROM daily_feelings"
+        )
+        try db.create(table: "daily_feelings_v4") { table in
+            table.column("day_key", .text).notNull()
+            table.column("plan_id", .text).notNull()
+            table.column("plan_name", .text).notNull().defaults(to: "")
+            table.column("mood_value", .double).notNull()
+            table.column("text", .text).notNull().defaults(to: "")
+            table.column("created_at", .text).notNull()
+            table.column("updated_at", .text).notNull()
+            table.primaryKey(["day_key", "plan_id"])
+        }
+        for row in legacyRows {
+            let dayKey: String = row["day_key"]
+            let moodValue: Double = row["mood_value"]
+            let text: String = row["text"]
+            let updatedAt: String = row["updated_at"]
+
+            let dayRecords = try Row.fetchAll(
+                db,
+                sql: """
+                SELECT plan_id, plan_name FROM execution_records
+                WHERE day_key = ? ORDER BY timestamp DESC
+                """,
+                arguments: [dayKey]
+            )
+            let distinctPlanIDs = Set(dayRecords.map { $0["plan_id"] as String })
+
+            var planID = ""
+            var planName = ""
+            if distinctPlanIDs.count == 1, let onlyID = distinctPlanIDs.first {
+                planID = onlyID
+                let recordedName = dayRecords.compactMap { record -> String? in
+                    let id: String = record["plan_id"]
+                    let name: String = record["plan_name"]
+                    return (id == onlyID && !name.isEmpty && name != legacyPlanName) ? name : nil
+                }.first
+                planName = recordedName ?? planNameByID[onlyID] ?? ""
+            } else if !activeID.isEmpty {
+                planID = activeID
+                planName = planNameByID[activeID] ?? ""
+            }
+            try db.execute(
+                sql: """
+                INSERT OR REPLACE INTO daily_feelings_v4
+                    (day_key, plan_id, plan_name, mood_value, text, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                arguments: [dayKey, planID, planName, moodValue, text, updatedAt, updatedAt]
+            )
+        }
+        try db.execute(sql: "DROP TABLE daily_feelings")
+        try db.execute(sql: "ALTER TABLE daily_feelings_v4 RENAME TO daily_feelings")
+        // 影片生成按计划跨天聚合当日情绪曲线，索引覆盖该读取路径。
+        try db.create(
+            index: "idx_daily_feelings_plan_day",
+            on: "daily_feelings",
+            columns: ["plan_id", "day_key"],
+            ifNotExists: true
+        )
+    }
 
     /// 旧 JSON 里没有 planName 字段，必须用专用 DTO 解码，否则整体解码失败、历史全丢。
     private struct LegacyExecutionRecord: Decodable {
@@ -254,12 +359,12 @@ public actor GRDBStore: ExecutionRecordRepository, FeelingRepository {
 
     // MARK: - FeelingRepository
 
-    public func feeling(on dayKey: String) async throws -> DailyFeeling? {
+    public func feeling(on dayKey: String, planID: String) async throws -> DailyFeeling? {
         try await dbQueue.read { db in
             guard let row = try DBDailyFeeling.fetchOne(
                 db,
-                sql: "SELECT * FROM daily_feelings WHERE day_key = ?",
-                arguments: [dayKey]
+                sql: "SELECT * FROM daily_feelings WHERE day_key = ? AND plan_id = ?",
+                arguments: [dayKey, planID]
             ) else { return nil }
             return row.toDomain()
         }
@@ -277,15 +382,19 @@ public actor GRDBStore: ExecutionRecordRepository, FeelingRepository {
         try await dbQueue.write { db in
             let arguments: [DatabaseValueConvertible?] = [
                 feeling.dayKey,
+                feeling.planID,
+                feeling.planName,
                 feeling.moodValue,
                 feeling.text,
+                GRDBStore.encodePhotos(feeling.photos),
+                GRDBStore.encodeDate(feeling.createdAt),
                 GRDBStore.encodeDate(feeling.updatedAt),
             ]
             try db.execute(
                 sql: """
                 INSERT OR REPLACE INTO daily_feelings
-                    (day_key, mood_value, text, updated_at)
-                VALUES (?, ?, ?, ?)
+                    (day_key, plan_id, plan_name, mood_value, text, photos, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 arguments: StatementArguments(arguments)
             )
@@ -293,9 +402,12 @@ public actor GRDBStore: ExecutionRecordRepository, FeelingRepository {
         postChange()
     }
 
-    public func delete(dayKey: String) async throws {
+    public func delete(dayKey: String, planID: String) async throws {
         try await dbQueue.write { db in
-            try db.execute(sql: "DELETE FROM daily_feelings WHERE day_key = ?", arguments: [dayKey])
+            try db.execute(
+                sql: "DELETE FROM daily_feelings WHERE day_key = ? AND plan_id = ?",
+                arguments: [dayKey, planID]
+            )
         }
         postChange()
     }
@@ -339,6 +451,7 @@ public actor GRDBStore: ExecutionRecordRepository, FeelingRepository {
                 feeling.actionName,
                 feeling.moodValue,
                 feeling.text,
+                GRDBStore.encodePhotos(feeling.photos),
                 GRDBStore.encodeDate(feeling.createdAt),
                 GRDBStore.encodeDate(feeling.updatedAt),
             ]
@@ -346,8 +459,8 @@ public actor GRDBStore: ExecutionRecordRepository, FeelingRepository {
                 sql: """
                 INSERT OR REPLACE INTO action_feelings
                     (day_key, plan_id, action_id, plan_name, action_name,
-                     mood_value, text, created_at, updated_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                     mood_value, text, photos, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 arguments: StatementArguments(arguments)
             )
@@ -471,22 +584,34 @@ private struct DBExecutionRecord: FetchableRecord, Decodable {
 
 private struct DBDailyFeeling: FetchableRecord, Decodable {
     let dayKey: String
+    let planID: String
+    let planName: String
     let moodValue: Double
     let text: String
+    let photos: String
+    let createdAt: String
     let updatedAt: String
 
     enum CodingKeys: String, CodingKey {
         case dayKey = "day_key"
+        case planID = "plan_id"
+        case planName = "plan_name"
         case moodValue = "mood_value"
         case text
+        case photos
+        case createdAt = "created_at"
         case updatedAt = "updated_at"
     }
 
     func toDomain() -> DailyFeeling {
         DailyFeeling(
             dayKey: dayKey,
+            planID: planID,
+            planName: planName,
             moodValue: moodValue,
             text: text,
+            photos: GRDBStore.decodePhotos(photos),
+            createdAt: GRDBStore.decodeDate(createdAt),
             updatedAt: GRDBStore.decodeDate(updatedAt)
         )
     }
@@ -500,6 +625,7 @@ private struct DBActionFeeling: FetchableRecord, Decodable {
     let actionName: String
     let moodValue: Double
     let text: String
+    let photos: String
     let createdAt: String
     let updatedAt: String
 
@@ -511,6 +637,7 @@ private struct DBActionFeeling: FetchableRecord, Decodable {
         case actionName = "action_name"
         case moodValue = "mood_value"
         case text
+        case photos
         case createdAt = "created_at"
         case updatedAt = "updated_at"
     }
@@ -524,6 +651,7 @@ private struct DBActionFeeling: FetchableRecord, Decodable {
             actionName: actionName,
             moodValue: moodValue,
             text: text,
+            photos: GRDBStore.decodePhotos(photos),
             createdAt: GRDBStore.decodeDate(createdAt),
             updatedAt: GRDBStore.decodeDate(updatedAt)
         )

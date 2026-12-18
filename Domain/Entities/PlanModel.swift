@@ -13,6 +13,9 @@ public struct ActionInstance: Identifiable, Codable, Equatable, Sendable {
     /// 可选以兼容老数据——缺失时按 .beforeEnd（历史唯一行为）处理。
     public var reminderTiming: ReminderTiming?
     public var isEnabled: Bool
+    /// 一次性动作（「不重复」）的生效日 dayKey；nil = 按星期重复（空星期=每天）。
+    /// 只在 oneTimeDayKey 当天有效，跨过该日自动标记为不启用；老数据缺字段解码为 nil。
+    public var oneTimeDayKey: String?
 
     public init(
         id: String = UUID().uuidString,
@@ -21,7 +24,8 @@ public struct ActionInstance: Identifiable, Codable, Equatable, Sendable {
         config: ActionConfig = ActionConfig(),
         reminderText: String? = nil,
         reminderTiming: ReminderTiming? = nil,
-        isEnabled: Bool = true
+        isEnabled: Bool = true,
+        oneTimeDayKey: String? = nil
     ) {
         self.id = id
         self.name = name
@@ -30,11 +34,35 @@ public struct ActionInstance: Identifiable, Codable, Equatable, Sendable {
         self.reminderText = reminderText
         self.reminderTiming = reminderTiming
         self.isEnabled = isEnabled
+        self.oneTimeDayKey = oneTimeDayKey
     }
 
     /// 解析后的提醒时机；老数据缺字段时回退「结束前」。
     public var resolvedReminderTiming: ReminderTiming {
         reminderTiming ?? .beforeEnd
+    }
+
+    /// 是否为一次性动作（「不重复」）。
+    public var isOneTime: Bool { oneTimeDayKey != nil }
+
+    /// 在指定 dayKey 当天是否有效：非一次性动作恒为 true；一次性动作仅生效日当天为 true。
+    public func isEffective(on dayKey: String) -> Bool {
+        guard let oneTimeDayKey else { return true }
+        return oneTimeDayKey == dayKey
+    }
+
+    /// 相对指定「今天」是否已过期的一次性动作。
+    public func isExpired(onDayKey todayKey: String) -> Bool {
+        guard let oneTimeDayKey else { return false }
+        return oneTimeDayKey < todayKey
+    }
+
+    /// 是否不应出现在历史（足印）中：
+    /// 已停用，或一次性动作已过期、或记录不在其生效日。
+    public func isHiddenInHistory(recordDayKey: String, todayKey: String) -> Bool {
+        guard isEnabled else { return true }
+        guard let oneTimeDayKey else { return false }
+        return oneTimeDayKey < todayKey || oneTimeDayKey != recordDayKey
     }
 }
 
@@ -66,8 +94,13 @@ public struct Plan: Identifiable, Codable, Sendable {
 
     /// 方案是否「已完成」：所有启用的触发动作都达标。
     /// 有上限动作需达到上限；无限动作打一次（count ≥ 1）即算完成。
-    public func isComplete(counters: [String: Int]) -> Bool {
-        let triggers = actions.filter { $0.isEnabled && $0.config.channel == .trigger }
+    /// - Parameter dayKey: 传入时排除该日无效的过期一次性动作。
+    public func isComplete(counters: [String: Int], onDayKey dayKey: String? = nil) -> Bool {
+        let triggers = actions.filter { action in
+            guard action.isEnabled, action.config.channel == .trigger else { return false }
+            if let dayKey { return action.isEffective(on: dayKey) }
+            return true
+        }
         guard !triggers.isEmpty else { return false }
         return triggers.allSatisfy { action in
             let count = counters[action.id] ?? 0
@@ -239,6 +272,51 @@ public struct ExecutionRecord: Identifiable, Codable, Sendable, Hashable {
         let byPlan = completionByPlan(from: records)
         if byPlan.isEmpty { return .none }
         return byPlan.values.allSatisfy { $0 == .full } ? .full : .partial
+    }
+
+    /// 足印历史过滤：剔除当前已停用或已过期动作的记录，并同步从记录快照里去掉这些动作，
+    /// 避免历史完成度被已隐藏的动作拖成「部分完成」。
+    /// 已删除方案 / 已删除动作的历史记录保持原样（仍按历史事实展示）。
+    public static func visibleInHistory(
+        _ records: [ExecutionRecord],
+        plans: [Plan],
+        todayKey: String
+    ) -> [ExecutionRecord] {
+        let plansByID = Dictionary(uniqueKeysWithValues: plans.map { ($0.id, $0) })
+        return records.compactMap { record in
+            guard let plan = plansByID[record.planID] else { return record }
+            let actionsByID = Dictionary(uniqueKeysWithValues: plan.actions.map { ($0.id, $0) })
+            if let action = actionsByID[record.actionID],
+               action.isHiddenInHistory(recordDayKey: record.dayKey, todayKey: todayKey) {
+                return nil
+            }
+            guard let snapshot = record.planSnapshot else { return record }
+            let visibleIDs = Set(snapshot.actions.map(\.actionID).filter { id in
+                guard let action = actionsByID[id] else { return true }
+                return !action.isHiddenInHistory(recordDayKey: record.dayKey, todayKey: todayKey)
+            })
+            guard visibleIDs.count != snapshot.actions.count else { return record }
+            let filteredSnapshot = PlanSnapshot(
+                planID: snapshot.planID,
+                planName: snapshot.planName,
+                capturedAt: snapshot.capturedAt,
+                actions: snapshot.actions.filter { visibleIDs.contains($0.actionID) }
+            )
+            return ExecutionRecord(
+                id: record.id,
+                planID: record.planID,
+                planName: record.planName,
+                actionID: record.actionID,
+                actionName: record.actionName,
+                kind: record.kind,
+                timestamp: record.timestamp,
+                dayKey: record.dayKey,
+                delta: record.delta,
+                sequence: record.sequence,
+                note: record.note,
+                planSnapshot: filteredSnapshot
+            )
+        }
     }
 }
 

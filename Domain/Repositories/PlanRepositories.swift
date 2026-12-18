@@ -33,13 +33,15 @@ public protocol ExecutionRecordRepository: Sendable {
     func clearAllRecords() async throws
 }
 
-/// 当日感受的持久化抽象。一天最多一份，save 为 upsert（同 dayKey 覆盖）。
+/// 当日感受的持久化抽象。dayKey + planID 联合唯一键，save 为 upsert（同联合键覆盖）。
 public protocol FeelingRepository: Sendable {
-    func feeling(on dayKey: String) async throws -> DailyFeeling?
-    /// 全部感受，供日历给「仅有感受」的日期上色。
+    /// 取指定计划某一天的当日感受；nil = 该计划这天还没记过。
+    func feeling(on dayKey: String, planID: String) async throws -> DailyFeeling?
+    /// 全部当日感受（按计划分属，供日历渲染状态点）。
     func allFeelings() async throws -> [DailyFeeling]
     func save(_ feeling: DailyFeeling) async throws
-    func delete(dayKey: String) async throws
+    /// 删除指定计划某一天的当日感受。
+    func delete(dayKey: String, planID: String) async throws
     /// 清空全部当日感受（「清空足印」，开发阶段测试用）。
     func clearAllFeelings() async throws
 

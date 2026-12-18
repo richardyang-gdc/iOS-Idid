@@ -30,9 +30,10 @@ public struct ReminderExecutor: ScheduleAction, Sendable {
         guard let monitored = plan.actions.first(where: { $0.id == targetActionID }) else {
             return
         }
-        // 被监视动作停用（未启动）时，挂在其上的提醒不再排程；
+        // 被监视动作停用（未启动）或一次性动作已不在生效日时，挂在其上的提醒不再排程；
         // rescheduleAll 会先清掉全部旧 pending 再重排，所以这里跳过即等于取消。
-        guard monitored.isEnabled else {
+        guard monitored.isEnabled,
+              monitored.isEffective(on: context.now.dayKey(calendar: context.calendar)) else {
             return
         }
         guard let window = monitored.config.window else {
@@ -60,6 +61,10 @@ public struct ReminderExecutor: ScheduleAction, Sendable {
                 continue
             }
             let dayKey = day.dayKey(calendar: calendar)
+            // 一次性动作只在生效日当天排提醒，不排未来日期。
+            if let oneTimeDayKey = monitored.oneTimeDayKey, dayKey != oneTimeDayKey {
+                continue
+            }
             if completedDayKeys.contains(dayKey) { continue }
             // 开始后 = 窗口开始 + N 分钟；结束前 = 窗口结束 − N 分钟。
             let anchor: Date?
